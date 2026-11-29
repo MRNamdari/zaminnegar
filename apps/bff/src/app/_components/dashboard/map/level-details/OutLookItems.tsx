@@ -75,7 +75,7 @@ export default function OutLookItems({ data, level }: OutLookItems) {
                     {parcel.name}
                   </span>
 
-                  <span>{faNum((parcel.areaM2 ?? 0)/1000)} هکتار</span>
+                  <span>{faNum((parcel.areaM2 ?? 0)/10000)} هکتار</span>
                 </div>
               </div>
 
@@ -123,5 +123,5 @@ export default function OutLookItems({ data, level }: OutLookItems) {
       break;
 
   }
-  return <div className='h-55.25 overflow-y-scroll'>{item}</div>;
+  return <div className='h-65 overflow-y-scroll'>{item}</div>;
 }
