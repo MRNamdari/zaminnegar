@@ -6,40 +6,45 @@ import type {
   UpdateProjectDto,
 } from '@zaminnegar/api-client';
 
+import { fromSafePromise } from 'neverthrow';
+
 export async function createProjectAction(value: CreateProjectDto) {
-  try {
-    const response = await getServerApi().client.post('/projects', {
+  const response = await fromSafePromise(
+    getServerApi().client.post('/projects', {
       body: {
         ...value,
         description: value.description ?? '',
       },
       withResponse: true,
-    });
-
-    if (!response.ok) {
-      console.log('Create Project Error:', response.status, response.data);
-
+    }),
+  );
+  if (response.isOk()) {
+    if (!response.value.ok)
       return {
         success: false,
-        message: 'خطا در ایجاد پروژه',
+        message: 'ارتباط با سرور برقرار نشد',
       };
-    }
 
     return {
       success: true,
-      data: response.data,
+      data: response.value.data,
     };
-  } catch (error) {
-    console.error('Create Project Error:', error);
-
+  }
+  if (response.isErr()) {
     return {
       success: false,
-      message: 'ارتباط با سرور برقرار نشد',
+      message: 'خطا در ایجاد پروژه',
     };
   }
 }
 
-export async function updateProjectAction(id: string, value: UpdateProjectDto) {
+export async function updateProjectAction({
+  id,
+  value,
+}: {
+  id: string;
+  value: UpdateProjectDto;
+}) {
   try {
     const response = await getServerApi().client.patch('/projects/{id}', {
       path: { id },
