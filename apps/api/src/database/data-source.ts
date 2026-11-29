@@ -1,3 +1,4 @@
+import 'tsconfig-paths/register';
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { typeormOptionsExample } from './typeorm-options.example';

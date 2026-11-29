@@ -11,10 +11,10 @@ import {
   Unique,
   VirtualColumn,
 } from 'typeorm';
-import { TimestampedEntity } from '../../../common/base/timestamped.entity';
-import { RegionStatus } from '../../../common/enums/region-status.enum';
-import { IRegion } from '../../../common/interfaces/region.interface';
-import { effectiveAreaSql } from '../../../common/utils/effective-area';
+import { TimestampedEntity } from '@/common/base/timestamped.entity';
+import { RegionStatus } from '@/common/enums/region-status.enum';
+import { IRegion } from '@/common/interfaces/region.interface';
+import { effectiveAreaSql } from '@/common/utils/effective-area';
 import { Block } from '../../block/entities/block.entity';
 import { Boundary } from '../../boundary/entities/boundary.entity';
 import { Parcel } from '../../parcel/entities/parcel.entity';
