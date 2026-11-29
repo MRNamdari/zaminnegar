@@ -35,6 +35,10 @@ body {
   transition-behavior: allow-discrete;
 }
 
+.Toastify__toast-container {
+  z-index: 2147483647 !important;
+}
+
 .ui-dialog[open] {
   opacity: 1;
   transform: translateY(0) scale(1);
@@ -113,6 +117,23 @@ body {
 [popover]:not(:popover-open) {
   opacity: 0;
   transform: scale(0.95);
+}
+
+.toast-layer[popover] {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  pointer-events: none;
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 
 /* =========================================
@@ -419,4 +440,3 @@ input[type='search'] {
 .split-root[data-dragging="true"] .split-handle {
   background-color: rgb(128 128 128 / 20%);
 }
-
