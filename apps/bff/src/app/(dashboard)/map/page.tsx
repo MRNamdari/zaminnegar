@@ -1,6 +1,9 @@
 
 'use client';
 
+import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'react-toastify';
 import { MapWorkspace } from '@/app/_components/dashboard/map/MapWorkspace';
 import { FeatureCreateForm } from '@/app/_components/dashboard/map/FeatureCreateForm';
 import SelectedParcels from '@/app/_components/dashboard/map/SelectedParcels';
@@ -8,7 +11,9 @@ import SelectedParcelsOwnersTable from '@/app/_components/dashboard/map/Selected
 import {
   DraftConfigurationFlow,
   MapEditor,
+  useWorkspaceActions,
   useWorkspaceState,
+  useViewState,
 } from '@/app/features/map-editor';
 import LevelDetails from '@/app/_components/dashboard/map/level-details/LevelDetails';
 import { ResizableSplit } from '@/app/_components/dashboard/map/ResizableSplit';
@@ -23,7 +28,44 @@ export default function MapPage() {
 }
 
 function MapPageContent() {
-  const { features, selectedFeatureId } = useWorkspaceState();
+  const router = useRouter();
+  const actions = useWorkspaceActions();
+  const { isMapReady } = useViewState();
+  const { activeLevel, features, selectedFeatureId } = useWorkspaceState();
+  const handledRegionCreate = useRef(false);
+
+  useEffect(() => {
+    const createLevel = new URLSearchParams(window.location.search).get(
+      'create',
+    );
+    if (
+      createLevel !== 'region' ||
+      !isMapReady ||
+      handledRegionCreate.current
+    ) {
+      return;
+    }
+
+    if (activeLevel !== 'region') {
+      const levelResult = actions.setActiveLevel('region');
+      if (levelResult.isErr()) {
+        handledRegionCreate.current = true;
+        toast.error('شروع رسم منطقه ممکن نشد');
+        router.replace('/map');
+      }
+      return;
+    }
+
+    handledRegionCreate.current = true;
+    const toolResult = actions.setActiveTool('polygon');
+    if (toolResult.isErr()) {
+      toast.error('ابزار رسم منطقه فعال نشد');
+    } else {
+      toast.info('مرز منطقه را روی نقشه رسم کنید');
+    }
+
+    router.replace('/map');
+  }, [actions, activeLevel, isMapReady, router]);
 
   const selectedFeature = features.features.find(
     (f) => f.id === selectedFeatureId,
