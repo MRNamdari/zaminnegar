@@ -53,7 +53,7 @@ export default function SelectedParcels() {
       </div>
 
       <div className="parcels_items flex gap-2 h-full w-full overflow-x-scroll overflow-y-hidden">
-        {parcelsBlock.length > 0 ? (
+        {/* {parcelsBlock.length > 0 ? (
           parcelsBlock.map((parcel) => (
             <div
               key={parcel.id}
@@ -86,7 +86,7 @@ export default function SelectedParcels() {
               ? 'هیچ قطعه‌ای برای این بخش پیدا نشد'
               : 'برای مشاهده قطعات، ابتدا یک بلوک یا منطقه انتخاب کنید'}
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
