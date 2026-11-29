@@ -1,17 +1,25 @@
+'use client';
+
 import { useAppForm } from '@/app/_components/form/hooks/form';
 import { useEffect } from 'react';
-import { OwnerResponseDto, UpdateOwnerDto as UpdateOwnerValues } from '@zaminnegar/api-client';
+
+import type {
+  OwnerResponseDto,
+  UpdateOwnerDto as UpdateOwnerValues,
+} from '@zaminnegar/api-client';
 
 interface OwnersUpdateFormProps {
-  owner: OwnerResponseDto;
+  owner?: OwnerResponseDto;
+  isOpen: boolean;
   onUpdate: (value: UpdateOwnerValues) => void | Promise<void>;
 }
 
 export default function OwnersUpdateForm({
   owner,
   onUpdate,
+  isOpen,
 }: OwnersUpdateFormProps) {
-  let defaultValues: UpdateOwnerValues = {
+  const defaultValues: UpdateOwnerValues = {
     name: owner?.name ?? '',
     phone: owner?.phone ?? '',
   };
@@ -22,12 +30,24 @@ export default function OwnersUpdateForm({
       await onUpdate(value);
     },
   });
+
+  // Reset Form Values
   useEffect(() => {
+    if (!isOpen) {
+      form.reset({
+        name: '',
+        phone: '',
+      });
+
+      return;
+    }
+
     form.reset({
       name: owner?.name ?? '',
       phone: owner?.phone ?? '',
     });
-  }, [owner]);
+  }, [isOpen, owner]);
+
   return (
     <form
       dir="rtl"
