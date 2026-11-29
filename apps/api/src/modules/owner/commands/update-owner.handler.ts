@@ -17,6 +17,7 @@ export class UpdateOwnerHandler implements ICommandHandler<UpdateOwnerCommand, O
     if (dto.phone !== undefined) owner.phone = dto.phone;
     if (dto.email !== undefined) owner.email = dto.email;
     if (dto.notes !== undefined) owner.notes = dto.notes;
+    if (dto.type !== undefined) owner.type = dto.type;
 
     return this.owners.save(owner);
   }

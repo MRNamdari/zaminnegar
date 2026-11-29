@@ -1,4 +1,5 @@
 import { OwnerStatus } from '../enums/owner-status.enum';
+import { OwnerType } from '../enums/owner-type.enum';
 import type { IParcelOwnership } from './parcel-ownership.interface';
 import type { IProject } from './project.interface';
 
@@ -14,6 +15,7 @@ export interface IOwner {
   nationalId: string;
   createdAt: Date;
   updatedAt: Date;
+  type: OwnerType;
   /** Only present when the relation is explicitly loaded. */
   project?: IProject;
   ownerships?: IParcelOwnership[];

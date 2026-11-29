@@ -30,6 +30,7 @@ export class CreateOwnerHandler implements ICommandHandler<
           notes: dto.notes ?? null,
           nationalId: dto.nationalId,
           status: dto.status,
+          type: dto.type,
         }),
         manager,
       );

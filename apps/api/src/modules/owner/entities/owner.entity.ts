@@ -13,6 +13,7 @@ import { IOwner } from '@/common/interfaces/owner.interface';
 import { ParcelOwnership } from '@/modules/parcel/entities/parcel-ownership.entity';
 import { Project } from '@/modules/project/entities/project.entity';
 import { OwnerStatus } from '@/common/enums/owner-status.enum';
+import { OwnerType } from '@/common/enums/owner-type.enum';
 
 @Entity({ name: 'owners' })
 @Index('ix_owners__project_id', ['projectId'])
@@ -46,6 +47,9 @@ export class Owner extends TimestampedEntity implements IOwner {
 
   @Column({ type: 'enum', enum: OwnerStatus, enumName: 'owners_status_enum' })
   status!: OwnerStatus;
+
+  @Column({ type: 'enum', enum: OwnerType, enumName: 'owners_type_enum' })
+  type!: OwnerType;
 
   @ManyToOne(() => Project, (project) => project.owners, {
     nullable: false,

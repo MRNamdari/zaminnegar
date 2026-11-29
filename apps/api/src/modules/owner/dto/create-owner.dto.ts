@@ -8,6 +8,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { OwnerType } from '@/common/enums/owner-type.enum';
 
 export class CreateOwnerDto {
   @ApiProperty({ maxLength: 200 })
@@ -50,4 +51,8 @@ export class CreateOwnerDto {
   @ApiProperty({ enum: OwnerStatus, default: OwnerStatus.pending })
   @IsEnum(OwnerStatus)
   status!: OwnerStatus;
+
+  @ApiProperty({ enum: OwnerType, default: OwnerType.owner })
+  @IsEnum(OwnerType)
+  type!: OwnerType;
 }
