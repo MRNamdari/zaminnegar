@@ -8,29 +8,23 @@ import {
 
 import { useMutation } from '@tanstack/react-query';
 
-import type {
-  CreateProjectDto,
-  UpdateProjectDto,
-} from '@zaminnegar/api-client';
-
 export function useCreateProjectMutation() {
   return useMutation({
     mutationKey: ['project', 'create'],
-    mutationFn: (value: CreateProjectDto) => createProjectAction(value),
+    mutationFn: createProjectAction,
   });
 }
 
 export function useUpdateProjectMutation() {
   return useMutation({
     mutationKey: ['project', 'update'],
-    mutationFn: ({ id, value }: { id: string; value: UpdateProjectDto }) =>
-      updateProjectAction(id, value),
+    mutationFn: updateProjectAction,
   });
 }
 
 export function useDeleteProjectMutation() {
   return useMutation({
     mutationKey: ['project', 'delete'],
-    mutationFn: (id: string) => deleteProjectAction(id),
+    mutationFn: deleteProjectAction,
   });
 }
