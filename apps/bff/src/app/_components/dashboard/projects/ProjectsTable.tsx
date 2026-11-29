@@ -12,7 +12,7 @@ import { useTable, type ColumnDef } from '@tanstack/react-table';
 
 import { Pencil, Trash2 } from 'lucide-react';
 
-import type { ProjectResponseDto as Project } from '@zaminnegar/api-client';
+import type { ProjectResponseDto as Project,UpdateProjectDto } from '@zaminnegar/api-client';
 
 import { api } from '@/app/_lib/api.client';
 
@@ -129,10 +129,7 @@ export default function ProjectsTable() {
     }
   };
 
-  const handleUpdateProject = async (value: {
-    name: string;
-    description: string;
-  }) => {
+  const handleUpdateProject = async (value: UpdateProjectDto) => {
     if (!selectedProject) return;
 
     try {
