@@ -2,7 +2,7 @@ type Position = [longitude: number, latitude: number];
 
 type PolygonGeometry = {
   type: 'Polygon';
-  coordinates: Position[][];
+  coordinates: Position[][][] | Position[][];
 };
 
 interface SvgPolygonProps {
@@ -23,7 +23,9 @@ export function SvgPolygon({
   strokeWidth = 1,
   ...opt
 }: SvgPolygonProps): React.JSX.Element {
-  const positions = polygon.coordinates.flat();
+  // console.log(polygon.coordinates.flat(2))
+// return <></>
+  const positions = polygon.coordinates.flat(2);
 
   if (!positions.length) {
     return <svg />;
@@ -41,7 +43,7 @@ export function SvgPolygon({
   const viewWidth = Math.max(maxX - minX, 0.000001);
   const viewHeight = Math.max(maxY - minY, 0.000001);
 
-  const paths = polygon.coordinates.map(
+  const paths = polygon.coordinates.flat().map(
     (ring) =>
       ring
         .map(([lng, lat], index) => {
