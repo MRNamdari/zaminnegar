@@ -326,3 +326,97 @@ input[type='search'] {
     cursor: not-allowed;
   }
 }
+
+/* -----------------------------------------
+                Split Panel
+   -----------------------------------------
+*/
+
+.split-root {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.split-root[data-direction="vertical"] {
+  flex-direction: column;
+}
+
+.split-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.split-handle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  outline: none;
+
+  background: transparent;
+  color: inherit;
+
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  box-sizing: border-box;
+
+  z-index: 1;
+  transition: background-color 150ms ease;
+}
+
+.split-root[data-direction="vertical"] .split-handle {
+  cursor: row-resize;
+}
+
+.split-handle:hover {
+  background-color: rgb(128 128 128 / 12%);
+}
+
+.split-handle:active {
+  background-color: rgb(128 128 128 / 20%);
+}
+
+.split-handle:focus-visible {
+  outline: 2px solid var(--primary, #3b82f6);
+  outline-offset: -2px;
+}
+
+.split-handle-grip {
+  display: block;
+  width: 3px;
+  height: 28px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.3;
+  transition: opacity 150ms ease;
+}
+
+.split-root[data-direction="vertical"] .split-handle-grip {
+  width: 28px;
+  height: 3px;
+}
+
+.split-handle:hover .split-handle-grip {
+  opacity: 0.7;
+}
+
+.split-root[data-dragging="true"] {
+  cursor: inherit;
+}
+
+.split-root[data-dragging="true"] .split-handle {
+  background-color: rgb(128 128 128 / 20%);
+}
+
