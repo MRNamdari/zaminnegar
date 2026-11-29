@@ -78,16 +78,20 @@ export async function deleteOwnerAction(id: string) {
       return {
         success: false,
         message: 'خطا در حذف',
-      };
+      } as const;
     return {
       success: true,
       message: 'با موفقیت حذف شد',
-    };
+    } as const;
   } else if (response.isErr()) {
     console.error(response.error);
     return {
       success: false,
       message: 'خطا در برقراری ارتباط با سرور',
-    };
+    } as const;
   }
+  return {
+      success: false,
+      message: 'خطایی رخ داده است',
+    } as const;
 }
