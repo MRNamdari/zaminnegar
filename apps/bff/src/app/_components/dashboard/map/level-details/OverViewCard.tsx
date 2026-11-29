@@ -15,8 +15,8 @@ interface CardOverViewProps {
 export default function OverViewCard({data, level}: CardOverViewProps) {
 
   return (
-    <div className="bg-(--app-surface) w-full h-40 rounded-xl p-4">
-      <div className="h-full flex flex-col justify-between items-start">
+    <div className="bg-surface w-full h-40 rounded-xl p-4 grid lg:grid-cols-2 ">
+      <div className="h-full flex flex-col justify-between items-start shrink-0">
         <span className="text-text text-sm">
           { level === 'parcel' ? (
             <p>قطعه</p>
@@ -33,8 +33,8 @@ export default function OverViewCard({data, level}: CardOverViewProps) {
         <span className="text-text text-3xl font-semibold">{toPersianNumber(data.areaM2/10000)}</span>
         <span>هکتار</span>
       </div>
-      <div>
-        {/* <SvgPolygon polygon={data.boundary.geometry} /> */}
+      <div className=" w-32 h-32">
+        <SvgPolygon className="" polygon={data.boundary.geometry} />
       </div>
     </div>
   );
