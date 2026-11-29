@@ -1,24 +1,96 @@
+
 'use client';
-import DetailsLevel from '@/app/_components/dashboard/map/DetailsLevel';
-import LevelManagement from '@/app/_components/dashboard/map/LevelManagement';
+
 import { MapWorkspace } from '@/app/_components/dashboard/map/MapWorkspace';
 import { FeatureCreateForm } from '@/app/_components/dashboard/map/FeatureCreateForm';
 import SelectedParcels from '@/app/_components/dashboard/map/SelectedParcels';
 import SelectedParcelsOwnersTable from '@/app/_components/dashboard/map/SelectedParcelsOwnersTable';
-import { DraftConfigurationFlow, MapEditor } from '@/app/features/map-editor';
+import {
+  DraftConfigurationFlow,
+  MapEditor,
+  useWorkspaceState,
+} from '@/app/features/map-editor';
 import LevelDetails from '@/app/_components/dashboard/map/level-details/LevelDetails';
+import { ResizableSplit } from '@/app/_components/dashboard/map/ResizableSplit';
+import { Table } from '@/app/_components/dashboard/table/Table';
 
 export default function MapPage() {
   return (
     <MapWorkspace>
-      <div className="grid grid-cols-12 h-full">
-        <div className="col-span-3 h-full overflow-y-auto scrollbar-gutter-stable px-5">
+      <MapPageContent />
+    </MapWorkspace>
+  );
+}
+
+function MapPageContent() {
+  const { features, selectedFeatureId } = useWorkspaceState();
+
+  const selectedFeature = features.features.find(
+    (f) => f.id === selectedFeatureId,
+  );
+
+  const hasSelection = !!selectedFeatureId && !!selectedFeature;
+
+  return (
+    <div className="flex h-full overflow-hidden">
+
+      {/* Level Details */}
+      <div
+        className={`
+          h-full shrink-0 overflow-hidden
+          transition-[width,flex-basis,opacity]
+          duration-500
+          ease-[cubic-bezier(0.22,1,0.36,1)]
+          ${
+            hasSelection
+              ? 'w-1/4 basis-1/4 opacity-100'
+              : 'w-0 basis-0 opacity-0'
+          }
+        `}
+        style={{
+          pointerEvents: hasSelection ? 'auto' : 'none',
+        }}
+        aria-hidden={!hasSelection}
+      >
+        <div
+          className={`
+            h-full w-[calc(25vw)]
+            overflow-y-auto scrollbar-gutter-stable
+            px-5 -mt-3 pt-3
+            transition-transform duration-500
+            ease-[cubic-bezier(0.22,1,0.36,1)]
+            ${
+              hasSelection
+                ? 'translate-x-0'
+                : '-translate-x-4'
+            }
+          `}
+        >
           <LevelDetails />
         </div>
-        <div className="col-span-7 h-full grid grid-rows-[1fr_auto]">
-          <div className="row-span-9 min-h-0">
-            <div className="h-full rounded-xl overflow-hidden">
+      </div>
+
+      {/* Map & Table */}
+      <div
+        className={`
+          h-full min-w-0 flex-1
+          transition-[padding]
+          duration-500
+          ease-[cubic-bezier(0.22,1,0.36,1)]
+          px-5
+        `}
+      >
+        <ResizableSplit
+          className="h-full w-full"
+          collapsible="second"
+          collapseAt={200}
+          direction="vertical"
+          size={{ panel: 'first', initial: '70%' }}
+          firstClassName="rounded-xl"
+          first={
+            <>
               <MapEditor />
+
               <DraftConfigurationFlow
                 steps={[
                   {
@@ -29,63 +101,20 @@ export default function MapPage() {
                   },
                 ]}
               />
-            </div>
-          </div>
-          <div className="row-span-3 grid grid-cols-12 gap-2 p-2">
-            <SelectedParcelsOwnersTable
-              data={
-                [
-                  {
-                    parcel: { areaM2: '8000', name: 'P450' },
-                    block: { name: 'B516' },
-                    owner: { name: 'نوید نورزاد' },
-                    region: { name: 'R65' },
-                  },
-                  {
-                    parcel: { areaM2: '8000', name: 'P450' },
-                    block: { name: 'B516' },
-                    owner: { name: 'نوید نورزاد' },
-                    region: { name: 'R65' },
-                  },
-                  {
-                    parcel: { areaM2: '8000', name: 'P450' },
-                    block: { name: 'B516' },
-                    owner: { name: 'نوید نورزاد' },
-                    region: { name: 'R65' },
-                  },
-                  {
-                    parcel: { areaM2: '8000', name: 'P450' },
-                    block: { name: 'B516' },
-                    owner: { name: 'نوید نورزاد' },
-                    region: { name: 'R65' },
-                  },
-                  {
-                    parcel: { areaM2: '8000', name: 'P450' },
-                    block: { name: 'B516' },
-                    owner: { name: 'نوید نورزاد' },
-                    region: { name: 'R65' },
-                  },
-                  {
-                    parcel: { areaM2: '8000', name: 'P450' },
-                    block: { name: 'B516' },
-                    owner: { name: 'نوید نورزاد' },
-                    region: { name: 'R65' },
-                  },
-                ] as any
-              }
-              onDelete={console.log}
-              onEdit={console.log}
-              onRowClick={console.log}
-            />
-            <div className="col-span-4 border border-border rounded-lg">
-              <SelectedParcels />
-            </div>
-          </div>
-        </div>
-        <div className="col-span-2 h-full overflow-y-auto scrollbar-gutter-stable">
-          <LevelManagement />
-        </div>
+            </>
+          }
+          secondClassName="flex"
+          second={
+            <>
+              {/* add table owners ----- */}
+
+              <div className="border border-border rounded-lg">
+                <SelectedParcels />
+              </div>
+            </>
+          }
+        />
       </div>
-    </MapWorkspace>
+    </div>
   );
 }
