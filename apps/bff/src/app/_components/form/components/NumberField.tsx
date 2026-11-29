@@ -8,6 +8,7 @@ interface NumberFieldProps {
   min?: number;
   max?: number;
   step?: number;
+  className?: string;
 }
 
 export function NumberField({
@@ -16,6 +17,7 @@ export function NumberField({
   required = false,
   min,
   max,
+  className,
   step = 1,
 }: NumberFieldProps) {
   const field = useFieldContext<number | "">();
@@ -23,7 +25,7 @@ export function NumberField({
   const errors = useSelector(field.store, (state) => state.meta.errors);
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col w-full">
       {label && (
         <label className="block text-foreground text-sm mb-2">
           {label}
@@ -45,7 +47,7 @@ export function NumberField({
           )
         }
         placeholder={placeholder}
-        className="w-full p-2.5 rounded-lg bg-surface text-foreground border border-border outline-none"
+        className={`w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none ${className ?? ''}`}
       />
 
       {errors.length > 0 && (
