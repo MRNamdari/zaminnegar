@@ -6,7 +6,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useTable, type ColumnDef } from '@tanstack/react-table';
 
-import type { OwnerResponseDto as Owner, UpdateOwnerDto } from '@zaminnegar/api-client';
+import type {
+  OwnerResponseDto as Owner,
+  UpdateOwnerDto,
+} from '@zaminnegar/api-client';
 
 import { api } from '@/app/_lib/api.client';
 
@@ -26,6 +29,7 @@ import DialogPopup from '../../DeletePopup';
 import { toast } from 'react-toastify';
 import { Dialog } from '../../Dialog';
 import OwnersUpdateForm from './owners-forms/OwnersUpdateForm';
+import { fromSafePromise } from 'neverthrow';
 
 // ========================================
 // Component
@@ -72,7 +76,7 @@ export default function OwnersTable() {
   // ========================================
 
   const handleEditOwner = (owner: Owner) => {
-    setSelectedOwner(owner)
+    setSelectedOwner(owner);
     setIsEditDialogOpen(true);
   };
 
@@ -95,39 +99,45 @@ export default function OwnersTable() {
   const handleConfirmDelete = async () => {
     if (!selectedOwner) return;
 
-    try {
-      await deleteOwnerMutation.mutateAsync(selectedOwner.id);
+    const res = await fromSafePromise(
+      deleteOwnerMutation.mutateAsync(selectedOwner.id),
+    );
 
-      await queryClient.invalidateQueries({
-        queryKey: ownersQuery.queryKey,
-      });
+    if (res.isOk()) {
+      await fromSafePromise(
+        queryClient.invalidateQueries({
+          queryKey: ownersQuery.queryKey,
+        }),
+      );
 
       toast.success('پروژه با موفقیت حذف شد');
-    } catch (error) {
+    } else {
       toast.error('حذف پروژه با خطا مواجه شد');
-      throw error;
     }
   };
-
   const handleUpdateOwner = async (value: UpdateOwnerDto) => {
     if (!selectedOwner) return;
 
-    try {
-      await updateOwnerMutation.mutateAsync({
+    const res = await fromSafePromise(
+      updateOwnerMutation.mutateAsync({
         id: selectedOwner.id,
         value,
-      });
+      }),
+    );
 
-      await queryClient.invalidateQueries({
-        queryKey: ownersQuery.queryKey,
-      });
+    if (res.isOk()) {
+      await fromSafePromise(
+        queryClient.invalidateQueries({
+          queryKey: ownersQuery.queryKey,
+        }),
+      );
 
       setIsEditDialogOpen(false);
       setSelectedOwner(undefined);
 
       toast.success('مالک با موفقیت ویرایش شد');
-    } catch (error) {
-      console.error('خطا در ویرایش مالک:', error);
+    } else {
+      console.error('خطا در ویرایش مالک:', res.error);
       toast.error('ویرایش مالک با خطا مواجه شد');
     }
   };
@@ -281,8 +291,11 @@ export default function OwnersTable() {
         title="ویرایش مالک"
         description={`ویرایش اطلاعات مالک ${selectedOwner?.name ?? ''}`}
       >
-        {selectedOwner&&
-        <OwnersUpdateForm owner={selectedOwner} onUpdate={handleUpdateOwner} />}
+        <OwnersUpdateForm
+          owner={selectedOwner}
+          onUpdate={handleUpdateOwner}
+          isOpen={isEditDialogOpen}
+        />
       </Dialog>
 
       {/* Delete Project Dialog */}
