@@ -227,7 +227,7 @@ export default function LevelManagement() {
   // ------------------------------------------------
 
   return (
-    <aside className="flex gap-3 h-full max-h-full flex-col overflow-hidden py-3 pl-2 pr-3">
+    <aside className="flex gap-3 h-full max-h-full flex-col overflow-hidden pt-3 pl-2 pr-3">
       <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
