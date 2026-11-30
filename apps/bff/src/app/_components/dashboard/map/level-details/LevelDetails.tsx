@@ -35,7 +35,7 @@ export default function LevelDetails() {
             onClick={() => clearSelection()}
             className="w-fit mb-3 cursor-pointer"
           >
-            <PanelLeftClose color="var(--app-error)" />
+            <PanelLeftClose className='text-surface-muted' />
           </button>
           {levelFeature === 'parcel' && (<>
             <OverViewParcel id={selectedFeatureId} level={levelFeature} />
