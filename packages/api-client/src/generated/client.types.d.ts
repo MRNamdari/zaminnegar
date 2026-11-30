@@ -429,6 +429,7 @@ export namespace Schemas {
     notes?: string | null;
     nationalId: string;
     status: "active" | "inactive" | "pending";
+    type: "representative" | "heir" | "owner";
     parcelsCount?: number;
     totalArea?: number;
     createdAt: Date;
@@ -675,6 +676,7 @@ export namespace Schemas {
     notes?: string | null;
     nationalId: string;
     status: "active" | "inactive" | "pending";
+    type: "representative" | "heir" | "owner";
   };
   export type UpdateOwnerDto = Partial<{
     name: string;
@@ -683,6 +685,7 @@ export namespace Schemas {
     notes: string | null;
     nationalId: string;
     status: "active" | "inactive" | "pending";
+    type: "representative" | "heir" | "owner";
   }>;
   export type OwnershipWithParcelResponseDto = {
     parcelId: string;
@@ -1593,7 +1596,7 @@ export namespace Endpoints {
     responses: { 200: Array<Schemas.OwnershipWithParcelResponseDto> };
   };
   /**
-   * Returns a cached 256×256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.
+   * Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.
    */
   export type get_TilesController_getTile = {
     method: "GET";

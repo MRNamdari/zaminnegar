@@ -6,6 +6,7 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  MinLength,
   ValidateIf,
 } from 'class-validator';
 import { ManualAreaField } from '@/common/decorators/manual-area-field.decorator';
@@ -23,9 +24,10 @@ interface CreateDtoShape {
 }
 
 export class CreateParcelDto {
-  @ApiProperty({ maxLength: 200, minLength: 1 })
+  @ApiProperty({ maxLength: 200, minLength: 3 })
   @IsString()
   @IsNotEmpty()
+  @MinLength(3)
   @MaxLength(200)
   name!: string;
 

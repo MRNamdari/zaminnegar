@@ -3931,7 +3931,7 @@
     },
     "/tiles/{z}/{x}/{y}": {
       "get": {
-        "description": "Returns a cached 256×256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.",
+        "description": "Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.",
         "operationId": "TilesController_getTile",
         "parameters": [
           {
@@ -4173,6 +4173,7 @@
         "properties": {
           "username": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 64,
             "example": "farmer_ali",
             "description": "Case-insensitive"
@@ -4180,6 +4181,7 @@
           "password": {
             "type": "string",
             "format": "password",
+            "minLength": 10,
             "maxLength": 128,
             "writeOnly": true
           }
@@ -4249,7 +4251,9 @@
           },
           "name": {
             "type": "string",
-            "example": "manager"
+            "example": "manager",
+            "minLength": 3,
+            "maxLength": 100
           },
           "isSystem": {
             "type": "boolean",
@@ -4794,11 +4798,13 @@
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 200
           },
           "description": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "maxLength": 200
           }
         },
         "required": [
@@ -4856,11 +4862,13 @@
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 200
           },
           "description": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "maxLength": 200
           }
         }
       },
@@ -4873,7 +4881,8 @@
           },
           "name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "minLength": 3
           },
           "geometry": {
             "type": "object",
@@ -5057,7 +5066,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "minLength": 3
           },
           "geometry": {
             "type": "object",
@@ -5328,7 +5338,8 @@
           },
           "name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "minLength": 3
           },
           "description": {
             "type": "string",
@@ -5398,11 +5409,13 @@
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 200
           },
           "description": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "maxLength": 200
           },
           "status": {
             "default": "active",
@@ -5824,11 +5837,13 @@
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 200
           },
           "description": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "maxLength": 200
           },
           "status": {
             "default": "active",
@@ -5909,11 +5924,13 @@
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 200
           },
           "description": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "maxLength": 200
           },
           "status": {
             "default": "active",
@@ -6084,11 +6101,13 @@
         "properties": {
           "name": {
             "type": "string",
+            "minLength": 3,
             "maxLength": 200
           },
           "description": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "maxLength": 200
           },
           "status": {
             "default": "active",
@@ -6170,7 +6189,7 @@
           "name": {
             "type": "string",
             "maxLength": 200,
-            "minLength": 1
+            "minLength": 3
           },
           "status": {
             "default": "active",
@@ -6291,6 +6310,14 @@
               "pending"
             ]
           },
+          "type": {
+            "type": "string",
+            "enum": [
+              "representative",
+              "heir",
+              "owner"
+            ]
+          },
           "parcelsCount": {
             "type": "number"
           },
@@ -6312,6 +6339,7 @@
           "name",
           "nationalId",
           "status",
+          "type",
           "createdAt",
           "updatedAt"
         ]
@@ -6467,7 +6495,7 @@
           "name": {
             "type": "string",
             "maxLength": 200,
-            "minLength": 1
+            "minLength": 3
           },
           "status": {
             "default": "active",
@@ -6615,7 +6643,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "minLength": 3
           },
           "phone": {
             "type": "string",
@@ -6642,12 +6671,22 @@
               "pending"
             ],
             "default": "pending"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "representative",
+              "heir",
+              "owner"
+            ],
+            "default": "owner"
           }
         },
         "required": [
           "name",
           "nationalId",
-          "status"
+          "status",
+          "type"
         ]
       },
       "UpdateOwnerDto": {
@@ -6655,7 +6694,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "minLength": 3
           },
           "phone": {
             "type": "string",
@@ -6682,6 +6722,15 @@
               "pending"
             ],
             "default": "pending"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "representative",
+              "heir",
+              "owner"
+            ],
+            "default": "owner"
           }
         }
       },

@@ -75,8 +75,8 @@ export const VerifyRegistrationDto = z.strictObject({
 
 export type LoginDto = __TypedOpenapi.Schemas.LoginDto;
 export const LoginDto = z.strictObject({
-  username: z.string().max(64).describe("Case-insensitive"),
-  password: z.string().max(128),
+  username: z.string().min(3).max(64).describe("Case-insensitive"),
+  password: z.string().min(10).max(128),
 });
 
 export type UserSummaryDto = __TypedOpenapi.Schemas.UserSummaryDto;
@@ -111,7 +111,7 @@ export const SessionResponseDto = z.strictObject({
 export type RoleSummaryDto = __TypedOpenapi.Schemas.RoleSummaryDto;
 export const RoleSummaryDto = z.strictObject({
   id: z.uuid(),
-  name: z.string(),
+  name: z.string().min(3).max(100),
   isSystem: z.boolean().describe("Predefined (seeded) role"),
 });
 
@@ -317,7 +317,10 @@ export const UpdateMemberDto = z.strictObject({
 });
 
 export type CreateProjectDto = __TypedOpenapi.Schemas.CreateProjectDto;
-export const CreateProjectDto = z.strictObject({ name: z.string().max(200), description: z.string().default("") });
+export const CreateProjectDto = z.strictObject({
+  name: z.string().min(3).max(200),
+  description: z.string().max(200).default(""),
+});
 
 export type ProjectResponseDto = __TypedOpenapi.Schemas.ProjectResponseDto;
 export const ProjectResponseDto = z.strictObject({
@@ -342,13 +345,13 @@ export const ProjectResponseDto = z.strictObject({
 
 export type UpdateProjectDto = __TypedOpenapi.Schemas.UpdateProjectDto;
 export const UpdateProjectDto = z
-  .strictObject({ name: z.string().max(200), description: z.string().default("") })
+  .strictObject({ name: z.string().min(3).max(200), description: z.string().max(200).default("") })
   .partial();
 
 export type CreateBoundaryDto = __TypedOpenapi.Schemas.CreateBoundaryDto;
 export const CreateBoundaryDto = z.strictObject({
   projectId: z.uuid(),
-  name: z.string().max(200),
+  name: z.string().min(3).max(200),
   geometry: z
     .strictObject({
       type: z.enum(["MultiPolygon", "Polygon"]),
@@ -403,7 +406,7 @@ export const BoundaryResponseDto = z.strictObject({
 export type UpdateBoundaryDto = __TypedOpenapi.Schemas.UpdateBoundaryDto;
 export const UpdateBoundaryDto = z
   .strictObject({
-    name: z.string().max(200),
+    name: z.string().min(3).max(200),
     geometry: z
       .strictObject({
         type: z.enum(["MultiPolygon", "Polygon"]),
@@ -475,7 +478,7 @@ export const MapPolygon = z.strictObject({
 export type CreateMapFeatureDto = __TypedOpenapi.Schemas.CreateMapFeatureDto;
 export const CreateMapFeatureDto = z.strictObject({
   level: z.enum(["region", "block", "parcel"]),
-  name: z.string().max(200),
+  name: z.string().min(3).max(200),
   description: z.string().describe("Ignored for parcels, which have no description").optional(),
   status: z.enum(["active", "inactive"]).optional(),
   geometry: MapPolygon,
@@ -517,8 +520,8 @@ export const RegionStatus = z.enum(["active", "inactive"]);
 
 export type CreateRegionDto = __TypedOpenapi.Schemas.CreateRegionDto;
 export const CreateRegionDto = z.strictObject({
-  name: z.string().max(200),
-  description: z.string().default(""),
+  name: z.string().min(3).max(200),
+  description: z.string().max(200).default(""),
   status: RegionStatus.optional(),
   boundaryId: z.uuid().describe("Existing draft boundary to use instead of geometry").optional(),
   geometry: z
@@ -609,6 +612,7 @@ export const OwnerResponseDto = z.strictObject({
   notes: z.string().nullable().optional(),
   nationalId: z.string(),
   status: z.enum(["active", "inactive", "pending"]),
+  type: z.enum(["representative", "heir", "owner"]),
   parcelsCount: z.number().optional(),
   totalArea: z.number().optional(),
   createdAt: z.iso.datetime().transform((s) => {
@@ -723,8 +727,8 @@ export const RegionDetailResponseDto = z.strictObject({
 export type UpdateRegionDto = __TypedOpenapi.Schemas.UpdateRegionDto;
 export const UpdateRegionDto = z
   .strictObject({
-    name: z.string().max(200),
-    description: z.string().default(""),
+    name: z.string().min(3).max(200),
+    description: z.string().max(200).default(""),
     status: RegionStatus,
     geometry: z
       .strictObject({
@@ -748,8 +752,8 @@ export const UpdateRegionDto = z
 
 export type CreateBlockDto = __TypedOpenapi.Schemas.CreateBlockDto;
 export const CreateBlockDto = z.strictObject({
-  name: z.string().max(200),
-  description: z.string().default(""),
+  name: z.string().min(3).max(200),
+  description: z.string().max(200).default(""),
   status: BlockStatus.optional(),
   boundaryId: z.uuid().describe("Existing draft boundary to use instead of geometry").optional(),
   geometry: z
@@ -805,8 +809,8 @@ export const BlockDetailResponseDto = z.strictObject({
 export type UpdateBlockDto = __TypedOpenapi.Schemas.UpdateBlockDto;
 export const UpdateBlockDto = z
   .strictObject({
-    name: z.string().max(200),
-    description: z.string().default(""),
+    name: z.string().min(3).max(200),
+    description: z.string().max(200).default(""),
     status: BlockStatus,
     geometry: z
       .strictObject({
@@ -830,7 +834,7 @@ export const UpdateBlockDto = z
 
 export type CreateParcelDto = __TypedOpenapi.Schemas.CreateParcelDto;
 export const CreateParcelDto = z.strictObject({
-  name: z.string().min(1).max(200),
+  name: z.string().min(3).max(200),
   status: ParcelStatus.optional(),
   boundaryId: z.uuid().describe("Existing draft boundary to use instead of geometry").optional(),
   geometry: z
@@ -905,7 +909,7 @@ export const ParcelDetailResponseDto = z.strictObject({
 export type UpdateParcelDto = __TypedOpenapi.Schemas.UpdateParcelDto;
 export const UpdateParcelDto = z
   .strictObject({
-    name: z.string().min(1).max(200),
+    name: z.string().min(3).max(200),
     status: ParcelStatus,
     geometry: z
       .strictObject({
@@ -957,23 +961,25 @@ export const UpdateOwnershipDto = z.strictObject({
 
 export type CreateOwnerDto = __TypedOpenapi.Schemas.CreateOwnerDto;
 export const CreateOwnerDto = z.strictObject({
-  name: z.string().max(200),
+  name: z.string().min(3).max(200),
   phone: z.string().max(50).nullable().optional(),
   email: z.string().max(320).nullable().optional(),
   notes: z.string().nullable().optional(),
   nationalId: z.string(),
   status: z.enum(["active", "inactive", "pending"]).default("pending"),
+  type: z.enum(["representative", "heir", "owner"]).default("owner"),
 });
 
 export type UpdateOwnerDto = __TypedOpenapi.Schemas.UpdateOwnerDto;
 export const UpdateOwnerDto = z
   .strictObject({
-    name: z.string().max(200),
+    name: z.string().min(3).max(200),
     phone: z.string().max(50).nullable(),
     email: z.string().max(320).nullable(),
     notes: z.string().nullable(),
     nationalId: z.string(),
     status: z.enum(["active", "inactive", "pending"]).default("pending"),
+    type: z.enum(["representative", "heir", "owner"]).default("owner"),
   })
   .partial();
 

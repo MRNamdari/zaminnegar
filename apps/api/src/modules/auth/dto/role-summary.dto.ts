@@ -6,7 +6,12 @@ export class RoleSummaryDto {
   @Expose()
   id!: string;
 
-  @ApiProperty({ example: 'manager' })
+  @ApiProperty({
+    example: 'manager',
+    required: true,
+    minLength: 3,
+    maxLength: 100,
+  })
   @Expose()
   name!: string;
 

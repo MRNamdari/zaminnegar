@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { ManualAreaField } from '../../../common/decorators/manual-area-field.decorator';
 import { PolygonField } from '../decorators/polygon-field.decorator';
 import { MAP_FEATURE_LEVELS, MAP_FEATURE_STATUSES, MapFeatureStatusValue } from '../map-feature-level';
@@ -15,9 +15,10 @@ export class CreateMapFeatureDto {
   @IsIn(MAP_FEATURE_LEVELS)
   level!: MapFeatureLevel;
 
-  @ApiProperty({ maxLength: 200 })
+  @ApiProperty({ maxLength: 200, minLength:3 })
   @IsString()
   @IsNotEmpty()
+  @MinLength(3)
   @MaxLength(200)
   name!: string;
 

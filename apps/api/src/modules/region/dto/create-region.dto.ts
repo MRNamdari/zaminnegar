@@ -1,9 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
-import { ManualAreaField } from '../../../common/decorators/manual-area-field.decorator';
-import { MultiPolygonField } from '../../../common/decorators/multi-polygon-field.decorator';
-import { RegionStatus } from '../../../common/enums/region-status.enum';
-import { IMultiPolygon } from '../../../common/interfaces/geometry.interface';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Length,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
+import { ManualAreaField } from '@/common/decorators/manual-area-field.decorator';
+import { MultiPolygonField } from '@/common/decorators/multi-polygon-field.decorator';
+import { RegionStatus } from '@/common/enums/region-status.enum';
+import { IMultiPolygon } from '@/common/interfaces/geometry.interface';
 
 interface CreateDtoShape {
   boundaryId?: string;
@@ -11,18 +20,23 @@ interface CreateDtoShape {
 }
 
 export class CreateRegionDto {
-  @ApiProperty({ maxLength: 200 })
+  @ApiProperty({ minLength: 3, maxLength: 200 })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(200)
+  @Length(3, 200)
   name!: string;
 
-  @ApiPropertyOptional({ default: '' })
+  @ApiPropertyOptional({ default: '', maxLength: 200 })
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   description?: string;
 
-  @ApiPropertyOptional({ enum: RegionStatus, enumName: 'RegionStatus', default: RegionStatus.active })
+  @ApiPropertyOptional({
+    enum: RegionStatus,
+    enumName: 'RegionStatus',
+    default: RegionStatus.active,
+  })
   @IsOptional()
   @IsEnum(RegionStatus)
   status?: RegionStatus;
@@ -31,7 +45,10 @@ export class CreateRegionDto {
    * A finished draft boundary of the same project that no region, block or parcel owns yet.
    * Send either `boundaryId` or `geometry`.
    */
-  @ApiPropertyOptional({ format: 'uuid', description: 'Existing draft boundary to use instead of geometry' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Existing draft boundary to use instead of geometry',
+  })
   @ValidateIf((o: CreateDtoShape) => o.geometry === undefined)
   @IsUUID()
   boundaryId?: string;

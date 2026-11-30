@@ -7,13 +7,15 @@ import {
   IsOptional,
   IsString,
   MaxLength,
+  MinLength,
 } from 'class-validator';
 import { OwnerType } from '@/common/enums/owner-type.enum';
 
 export class CreateOwnerDto {
-  @ApiProperty({ maxLength: 200 })
+  @ApiProperty({ maxLength: 200, minLength: 3 })
   @IsString()
   @IsNotEmpty()
+  @MinLength(3)
   @MaxLength(200)
   name!: string;
 
@@ -25,7 +27,8 @@ export class CreateOwnerDto {
   })
   @IsOptional()
   @IsString()
-  @MaxLength(50)
+  @MinLength(10)
+  @MaxLength(13)
   phone?: string | null;
 
   @ApiPropertyOptional({
