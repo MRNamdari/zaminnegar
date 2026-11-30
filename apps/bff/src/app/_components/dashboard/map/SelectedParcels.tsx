@@ -70,7 +70,7 @@ export default function SelectedParcels() {
               className="relative flex min-w-0 flex-col justify-between rounded-lg bg-surface p-3 text-right transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-map-yellow"
               title={parcel.properties.name}
             >
-              <span className="truncate text-lg font-medium">
+              <span className="truncate text-base font-medium">
                 {parcel.properties.name}
               </span>
 
