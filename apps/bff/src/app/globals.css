@@ -66,6 +66,10 @@ html[data-theme='dark'] .global-scroll-indicator {
   transition-behavior: allow-discrete;
 }
 
+dialog.ui-dialog:not([open]) {
+  display: none;
+}
+
 .Toastify__toast-container {
   z-index: 2147483647 !important;
 }
