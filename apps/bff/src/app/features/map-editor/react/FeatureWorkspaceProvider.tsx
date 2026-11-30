@@ -651,20 +651,22 @@ export function FeatureWorkspaceProvider({
       completeDraftConfiguration(properties) {
         const { lifecycle: lc } = latest.current;
         if (lc.status !== 'configuring') {
-          return failNow(
-            domainError('no_active_session', { what: 'configuration' }),
-            'complete-draft-configuration',
+          return errAsync(
+            reported('complete-draft-configuration')(
+              domainError('no_active_session', { what: 'configuration' }),
+            ),
           );
         }
 
         const parsed = draftConfigurationPropertiesSchema.safeParse(properties);
         if (!parsed.success) {
-          return failNow(
-            validationError('invalid_schema', {
-              subject: 'configuration',
-              issues: issuesFromZod(parsed.error),
-            }),
-            'complete-draft-configuration',
+          return errAsync(
+            reported('complete-draft-configuration')(
+              validationError('invalid_schema', {
+                subject: 'configuration',
+                issues: issuesFromZod(parsed.error),
+              }),
+            ),
           );
         }
 
@@ -682,8 +684,7 @@ export function FeatureWorkspaceProvider({
         dispatch({ type: 'configuration-completed', draft });
         // This workflow always saves after the final form, independent of the
         // legacy autoSaveDrafts setting (which previously saved on draw-completed).
-        void runDraftSave(draft);
-        return ok(undefined);
+        return runDraftSave(draft);
       },
       dismissDraftConfiguration() {
         const { lifecycle: lc } = latest.current;
