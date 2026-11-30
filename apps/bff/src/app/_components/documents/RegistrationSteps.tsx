@@ -1,3 +1,4 @@
+import { faNum } from '@/app/util';
 import { Check, ShieldCheck } from 'lucide-react';
 
 const steps = [
@@ -71,7 +72,7 @@ export default function RegistrationSteps() {
                   {completed ? (
                     <Check size={18} aria-hidden="true" />
                   ) : (
-                    String(index + 1).padStart(2, '0')
+                    faNum(String(index + 1).padStart(2, '0'))
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
