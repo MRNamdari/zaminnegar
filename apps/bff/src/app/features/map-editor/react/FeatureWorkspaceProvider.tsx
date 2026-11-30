@@ -610,16 +610,10 @@ export function FeatureWorkspaceProvider({
             domainError('feature_not_found', { featureId: id }),
             'select',
           );
-        if (target.properties.level !== latest.current.activeLevel)
-          return failNow(
-            domainError('invalid_state', {
-                reason: 'inactive_layer',
-                layer: target.properties.level,
-                activeLayer: latest.current.activeLevel,
-                featureId: id,
-              }),
-            'select',
-          );
+        if (target.properties.level !== latest.current.activeLevel) {
+          const levelResult = changeActiveLevel(target.properties.level);
+          if (levelResult.isErr()) return levelResult;
+        }
         if (latest.current.activeTool !== 'select') {
           const switched = setActiveTool('select');
           if (switched.isErr()) return switched;
