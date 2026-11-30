@@ -1,0 +1,235 @@
+'use client';
+
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTable, type ColumnDef } from '@tanstack/react-table';
+import type {
+  BlockResponseDto as Block,
+  UpdateBlockDto,
+} from '@zaminnegar/api-client';
+import { Pencil, Trash2 } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { api } from '@/app/_lib/api.client';
+import Search from '@/app/_components/dashboard/Search';
+import DialogPopup from '../../DeletePopup';
+import { Dialog } from '../../Dialog';
+import {
+  Table,
+  BASIC_TABLE_FEATURES,
+  type BasicTableFeatures,
+} from '../table/Table';
+import {
+  useDeleteBlockMutation,
+  useUpdateBlockMutation,
+} from '@/app/features/blocks/mutation';
+import BlocksUpdateForm from './BlocksUpdateForm';
+
+export default function BlocksTable() {
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [selectedBlock, setSelectedBlock] = useState<Block>();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  const blocksQuery = api.get('/blocks').queryOptions;
+  const {
+    data: blocks,
+    isPending,
+    isError,
+  } = useQuery(blocksQuery);
+
+  const deleteBlockMutation = useDeleteBlockMutation();
+  const updateBlockMutation = useUpdateBlockMutation();
+
+  const handleEditBlock = (block: Block) => {
+    setSelectedBlock(block);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDeleteBlock = (block: Block) => {
+    setSelectedBlock(block);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCloseDeleteDialog = (open: boolean) => {
+    setIsDeleteDialogOpen(open);
+    if (!open) {
+      setSelectedBlock(undefined);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!selectedBlock) return;
+
+    const result = await deleteBlockMutation.mutateAsync(selectedBlock.id);
+    if (!result.success) {
+      toast.error(result.message);
+      throw new Error(result.message);
+    }
+
+    await queryClient.invalidateQueries({
+      queryKey: blocksQuery.queryKey,
+    });
+    toast.success('بلوک با موفقیت حذف شد');
+  };
+
+  const handleUpdateBlock = async (value: UpdateBlockDto) => {
+    if (!selectedBlock) return;
+
+    const result = await updateBlockMutation.mutateAsync({
+      id: selectedBlock.id,
+      value,
+    });
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
+
+    await queryClient.invalidateQueries({
+      queryKey: blocksQuery.queryKey,
+    });
+    setIsEditDialogOpen(false);
+    setSelectedBlock(undefined);
+    toast.success('بلوک با موفقیت ویرایش شد');
+  };
+
+  const query = search.trim().toLocaleLowerCase();
+  const filteredBlocks = (blocks?.items ?? []).filter((block) =>
+    `${block.name} ${block.description ?? ''} ${block.region?.name ?? ''}`
+      .toLocaleLowerCase()
+      .includes(query),
+  );
+
+  const columns: ColumnDef<BasicTableFeatures, Block>[] = [
+    {
+      accessorKey: 'name',
+      header: 'نام بلوک',
+      cell: ({ getValue }) => (
+        <span className="font-medium text-primary">{getValue<string>()}</span>
+      ),
+    },
+    {
+      accessorFn: (block) => block.region?.name ?? '',
+      id: 'region',
+      header: 'منطقه',
+    },
+    {
+      accessorKey: 'parcelsCount',
+      header: 'تعداد قطعات',
+      cell: ({ getValue }) => (
+        <span>{getValue<number | undefined>() ?? 0}</span>
+      ),
+    },
+    {
+      accessorKey: 'areaM2',
+      header: 'مساحت',
+      cell: ({ getValue }) => (
+        <span>{getValue<number>().toLocaleString('fa-IR')} متر مربع</span>
+      ),
+    },
+    {
+      accessorKey: 'status',
+      header: 'وضعیت بلوک',
+      cell: ({ getValue }) => {
+        const status = getValue<Block['status']>();
+        const statusConfig = {
+          active: {
+            label: 'فعال',
+            className: 'bg-green-500/10 text-green-600',
+          },
+          inactive: {
+            label: 'غیرفعال',
+            className: 'bg-red-500/10 text-red-600',
+          },
+        } as const;
+        const config = statusConfig[status];
+
+        return (
+          <span
+            className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${config.className}`}
+          >
+            {config.label}
+          </span>
+        );
+      },
+    },
+    {
+      id: 'actions',
+      header: 'عملیات',
+      enableSorting: false,
+      cell: ({ row }) => {
+        const block = row.original;
+
+        return (
+          <div className="flex items-center justify-start gap-2.5">
+            <button
+              type="button"
+              title="ویرایش بلوک"
+              onClick={() => handleEditBlock(block)}
+              className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
+            >
+              <Pencil size={17} />
+              <span>ویرایش</span>
+            </button>
+
+            <button
+              type="button"
+              title="حذف بلوک"
+              onClick={() => handleDeleteBlock(block)}
+              className="rounded-xl p-3 text-action-error bg-action-error/10 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover hover:bg-action-error/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
+            >
+              <Trash2 size={17} />
+              <span>حذف</span>
+            </button>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const table = useTable({
+    features: BASIC_TABLE_FEATURES,
+    columns,
+    data: filteredBlocks,
+  });
+
+  return (
+    <div className="space-y-4">
+      <Search onSearch={setSearch} />
+
+      {isError ? (
+        <div className="py-10 text-center text-red-400">
+          خطا در دریافت اطلاعات بلوک‌ها
+        </div>
+      ) : (
+        <Table table={table} isLoading={isPending} />
+      )}
+
+      <Dialog
+        open={isEditDialogOpen}
+        onOpenChange={(open) => {
+          setIsEditDialogOpen(open);
+          if (!open) setSelectedBlock(undefined);
+        }}
+        title="ویرایش بلوک"
+        description={`ویرایش اطلاعات بلوک ${selectedBlock?.name ?? ''}`}
+      >
+        <BlocksUpdateForm
+          block={selectedBlock}
+          onUpdate={handleUpdateBlock}
+          isOpen={isEditDialogOpen}
+        />
+      </Dialog>
+
+      <DialogPopup
+        open={isDeleteDialogOpen}
+        onOpenChange={handleCloseDeleteDialog}
+        title="حذف بلوک"
+        description={`آیا از حذف بلوک «${selectedBlock?.name ?? ''}» اطمینان دارید؟`}
+        confirmText="حذف بلوک"
+        isLoading={deleteBlockMutation.isPending}
+        onConfirm={handleConfirmDelete}
+      />
+    </div>
+  );
+}
