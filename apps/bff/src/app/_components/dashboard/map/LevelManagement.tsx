@@ -11,6 +11,7 @@ import {
 
 import { FiEye, FiEyeOff, FiLock, FiUnlock } from 'react-icons/fi';
 import { HiOutlineCheck } from 'react-icons/hi';
+import { Layers2 } from 'lucide-react';
 
 // --------------------------------------------------
 // Constants
@@ -36,6 +37,7 @@ const LEVEL_COLORS = {
 // --------------------------------------------------
 
 interface LevelProps {
+  active: boolean;
   visible: boolean;
   setLayerVisibility: (visible: boolean) => void;
   selectedFeatureId: string | null;
@@ -64,7 +66,7 @@ interface FeatureRowProps {
 // --------------------------------------------------
 
 export default function LevelManagement() {
-  const { features, selectedFeatureId, editableFeatureIds } =
+  const { activeLevel, features, selectedFeatureId, editableFeatureIds } =
     useWorkspaceState();
 
   const actions = useWorkspaceActions();
@@ -201,7 +203,8 @@ export default function LevelManagement() {
       const current = selectedFeatureIdRef.current;
 
       if (selected && level.id !== current) {
-        actionsRef.current.selectFeature(level.id);
+        const selectionResult = actionsRef.current.selectFeature(level.id);
+        if (selectionResult.isErr()) return;
         actionsRef.current.focusFeature(level.id);
       } else if (!selected && level.id === current) {
         actionsRef.current.clearSelection();
@@ -216,12 +219,16 @@ export default function LevelManagement() {
 
   return (
     <aside className="py-3 pl-2 pr-3">
-      <h3 className="border-b border-border text-xs pb-2 block">
-        مدیریت لایه ها
-      </h3>
+      <div className='border-b border-border flex itams-center gap-2'>
+        <Layers2 size={20}/>
+        <h3 className="text-medium font-semibold pb-2 block">
+          مدیریت لایه ها
+        </h3>
+      </div>
 
       <div className="select-none">
         <Level
+          active={activeLevel === 'region'}
           colors={LEVEL_COLORS.region}
           data={regions}
           label="مناطق"
@@ -234,6 +241,7 @@ export default function LevelManagement() {
         />
 
         <Level
+          active={activeLevel === 'block'}
           colors={LEVEL_COLORS.block}
           data={blocks}
           label="بلوک‌ها"
@@ -246,6 +254,7 @@ export default function LevelManagement() {
         />
 
         <Level
+          active={activeLevel === 'parcel'}
           colors={LEVEL_COLORS.parcel}
           data={parcels}
           label="قطعه‌ها"
@@ -273,24 +282,26 @@ const Level = memo(function Layer(props: LevelProps) {
       } border-b border-border cursor-pointer`}
     >
       <div
-        className="title_feature flex items-center justify-end py-3 gap-2 relative"
+        className={`title_feature flex items-center py-3 gap-2 relative rounded-md px-2 transition-colors ${
+          props.active ? 'bg-background-hover font-medium' : ''
+        }`}
         onClick={() => props.setLayerVisibility(!props.visible)}
       >
         {!props.visible ? (
           <FiEyeOff
-            className="absolute right-1.5"
+            className="absolute left-1.5"
             stroke={`var(${props.colors.icon})`}
           />
         ) : (
           <FiEye
-            className="absolute right-1.5"
+            className="absolute left-1.5"
             stroke={`var(${props.colors.icon})`}
           />
         )}
 
-        <h4 className="text-xs font-medium">{props.label}</h4>
-
         <PolygonIcon fillColor={`var(${props.colors.icon})`} />
+        <h4 className="text-base font-light">{props.label}</h4>
+
       </div>
 
       <div
@@ -332,26 +343,7 @@ const FeatureRow = memo(function FeatureRow({
 }: FeatureRowProps) {
   return (
     <div className="flex items-center">
-      <label className="relative min-w-fit shrink-0 rounded-full transition-colors hover:bg-background-hover p-2">
-        <input
-          name="mode"
-          type="checkbox"
-          className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          checked={editable}
-          onChange={(e) => {
-            onModeChange({
-              level: item,
-              mode: e.target.checked ? 'edit' : 'view',
-            });
-          }}
-        />
-
-        <FiUnlock className="peer-not-checked:hidden text-border-strong" />
-        <FiLock className="peer-checked:hidden text-border-strong" />
-      </label>
-
-      <label className="w-full flex items-center justify-end cursor-pointer gap-3 text-xs select-none">
-        <span>{item.properties.name}</span>
+      <label className="w-full flex items-center cursor-pointer gap-3 text-sm font-medium select-none">
 
         <div className="relative">
           <input
@@ -370,12 +362,32 @@ const FeatureRow = memo(function FeatureRow({
                 '--input': `var(${colors.input})`,
               } as React.CSSProperties
             }
-            className="peer appearance-none w-4 h-4 border border-border checked:border-0 rounded-sm cursor-pointer transition-colors duration-200 checked:bg-(--input)"
-          />
+            className="peer appearance-none w-4 h-4 border border-border-strong checked:border-0 rounded-sm cursor-pointer transition-colors duration-200 checked:bg-(--input)"
+            />
 
           <HiOutlineCheck className="peer-checked:block hidden absolute inset-x-0.5 inset-y-0.5 text-background" />
         </div>
+            <span>{item.properties.name}</span>
       </label>
+
+      <label className="relative min-w-fit shrink-0 rounded-full transition-colors hover:bg-background-hover p-2">
+        <input
+          name="mode"
+          type="checkbox"
+          className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          checked={editable}
+          onChange={(e) => {
+            onModeChange({
+              level: item,
+              mode: e.target.checked ? 'edit' : 'view',
+            });
+          }}
+        />
+
+        <FiUnlock className="peer-not-checked:hidden text-border-strong" />
+        <FiLock className="peer-checked:hidden text-border-strong" />
+      </label>
+
     </div>
   );
 });
