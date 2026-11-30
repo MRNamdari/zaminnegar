@@ -4,80 +4,161 @@ import type {
   ParcelResponseDto,
   UpdateParcelDto as UpdateParcelValues,
 } from '@zaminnegar/api-client';
-import { useEffect } from 'react';
-import { useAppForm } from '@/app/_components/form/hooks/form';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { api } from '@/app/_lib/api.client';
+import {
+  ParcelCreateForm,
+  type ParcelCreateFormProps,
+} from '@/app/_components/dashboard/map/ParcelCreateForm';
+import {
+  ParcelOwnersForm,
+  type ParcelOwnersFormProps,
+} from '@/app/_components/dashboard/map/ParcelOwnersForm';
+import type { FeatureCreateValues } from '@/app/_components/dashboard/map/feature-create-form.types';
+import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
 
 interface ParcelsUpdateFormProps {
   parcel?: ParcelResponseDto;
   isOpen: boolean;
-  onUpdate: (value: UpdateParcelValues) => void | Promise<void>;
+  isSubmitting: boolean;
+  onCancel: () => void;
+  onStepChange: (step: 0 | 1) => void;
+  onUpdate: (
+    value: UpdateParcelValues,
+    ownerships: ParcelOwnershipShare[],
+    initialOwnerships: ParcelOwnershipShare[],
+  ) => void | Promise<void>;
 }
 
 export default function ParcelsUpdateForm({
   parcel,
   isOpen,
+  isSubmitting,
+  onCancel,
+  onStepChange,
   onUpdate,
 }: ParcelsUpdateFormProps) {
-  const form = useAppForm({
-    defaultValues: {
-      name: parcel?.name ?? '',
-      status: parcel?.status ?? 'active',
-    },
-    onSubmit: async ({ value }) => {
-      await onUpdate(value);
-    },
+  const [activeStep, setActiveStep] = useState<0 | 1>(0);
+  const [values, setValues] = useState<Partial<FeatureCreateValues>>({
+    name: parcel?.name ?? '',
+    status: parcel?.status ?? 'active',
   });
+
+  const parcelOwnershipsQuery = api.get('/parcels/{id}/owners', {
+    path: { id: parcel?.id ?? '' },
+  }).queryOptions;
+  const {
+    data: parcelOwnerships,
+    isPending: areParcelOwnershipsPending,
+    isError: areParcelOwnershipsError,
+  } = useQuery({
+    ...parcelOwnershipsQuery,
+    enabled: isOpen && Boolean(parcel?.id),
+  });
+  const initialOwnerships: ParcelOwnershipShare[] =
+    parcelOwnerships?.map(({ ownerId, sharePct }) => ({ ownerId, sharePct })) ??
+    [];
 
   useEffect(() => {
     if (!isOpen) {
-      form.reset({
-        name: '',
-        status: 'active',
-      });
+      setActiveStep(0);
+      setValues({});
+      onStepChange(0);
       return;
     }
 
-    form.reset({
+    setActiveStep(0);
+    setValues({
       name: parcel?.name ?? '',
       status: parcel?.status ?? 'active',
     });
-  }, [form, isOpen, parcel]);
+    onStepChange(0);
+  }, [isOpen, onStepChange, parcel?.id, parcel?.name, parcel?.status]);
+
+  const handleParcelInformationSubmit: ParcelCreateFormProps['onSubmit'] = (
+    nextValues,
+  ) => {
+    setValues((current) => ({ ...current, ...nextValues }));
+    setActiveStep(1);
+    onStepChange(1);
+  };
+
+  const handleOwnersSubmit: ParcelOwnersFormProps['onSubmit'] = async (
+    nextValues,
+  ) => {
+    const updatedValues = { ...values, ...nextValues };
+    setValues(updatedValues);
+
+    if (!updatedValues.name || !updatedValues.status) {
+      return;
+    }
+
+    const ownerships =
+      'ownerships' in updatedValues ? updatedValues.ownerships ?? [] : [];
+
+    await onUpdate(
+      { name: updatedValues.name, status: updatedValues.status },
+      ownerships,
+      initialOwnerships,
+    );
+  };
+
+  const formProps: Omit<ParcelCreateFormProps, 'values' | 'onSubmit'> = {
+    onBack: () => {
+      setActiveStep(0);
+      onStepChange(0);
+    },
+    onCancel,
+    isFirst: activeStep === 0,
+    isLast: false,
+    isSubmitting,
+    errorMessage: undefined,
+  };
+
+  if (!isOpen || !parcel) return null;
+
+  if (activeStep === 0) {
+    return (
+      <ParcelCreateForm
+        {...formProps}
+        values={values}
+        onSubmit={handleParcelInformationSubmit}
+      />
+    );
+  }
+
+  const ownerFormProps: Omit<ParcelOwnersFormProps, 'values' | 'onSubmit'> = {
+    onBack: (backValues) => {
+      if (backValues) {
+        setValues((current) => ({ ...current, ...backValues }));
+      }
+      setActiveStep(0);
+      onStepChange(0);
+    },
+    onCancel,
+    isFirst: false,
+    isLast: true,
+    isSubmitting,
+    errorMessage: areParcelOwnershipsError
+      ? 'دریافت مالکان فعلی قطعه ناموفق بود. لطفاً دوباره تلاش کنید.'
+      : undefined,
+    submitLabel: 'ذخیره تغییرات',
+    submitDisabled: areParcelOwnershipsPending || areParcelOwnershipsError,
+  };
 
   return (
-    <form
-      dir="rtl"
-      onSubmit={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        void form.handleSubmit();
+    <ParcelOwnersForm
+      {...ownerFormProps}
+      key={`${parcel.id}-${parcelOwnerships ? 'loaded' : 'loading'}`}
+      values={{
+        ...values,
+        ownerships:
+          'ownerships' in values
+            ? values.ownerships ?? initialOwnerships
+            : initialOwnerships,
       }}
-      className="space-y-5"
-    >
-      <form.AppField name="name">
-        {(field) => (
-          <field.TextField
-            label="نام قطعه"
-            placeholder="نام قطعه را وارد کنید"
-          />
-        )}
-      </form.AppField>
-
-      <form.AppField name="status">
-        {(field) => (
-          <field.SelectField
-            label="وضعیت قطعه"
-            required
-            options={[
-              { label: 'فعال', value: 'active' },
-              { label: 'غیرفعال', value: 'inactive' },
-            ]}
-          />
-        )}
-      </form.AppField>
-
-      <form.AppForm>
-        <form.SubmitButton label="ذخیره تغییرات" />
-      </form.AppForm>
-    </form>
+      onSubmit={handleOwnersSubmit}
+    />
   );
 }
