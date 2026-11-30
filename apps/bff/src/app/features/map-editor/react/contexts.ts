@@ -60,7 +60,7 @@ export interface WorkspaceActions {
   /** Completes the sequential draft forms and automatically starts creation. */
   completeDraftConfiguration(
     properties: Readonly<Record<string, unknown>>,
-  ): Cmd;
+  ): Op<AreaFeature>;
   /**
    * Closes the draft's forms without discarding anything: the drawn geometry stays on the map and the values already
    * entered are kept. Fails when no draft is awaiting its forms.
