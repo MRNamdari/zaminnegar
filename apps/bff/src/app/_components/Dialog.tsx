@@ -181,9 +181,10 @@ export function Dialog({
       onClose={handleClose}
       onClick={handleBackdropClick}
       className={`
+        max-h-[80%]
         ui-dialog
         m-0 mt-auto w-full max-w-none
-        max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)]
+        
         overflow-y-auto overscroll-contain
         rounded-t-2xl border-0
         bg-background p-5 
