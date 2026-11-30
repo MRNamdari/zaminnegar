@@ -1,86 +1,194 @@
 'use client';
 
-import { useAppForm } from '@/app/_components/form/hooks/form';
-import { useEffect } from 'react';
-
+import { useEffect, useState } from 'react';
 import type {
   OwnerResponseDto,
   UpdateOwnerDto as UpdateOwnerValues,
 } from '@zaminnegar/api-client';
+import { useAppForm } from '@/app/_components/form/hooks/form';
+import OwnerParcelsStep, { type OwnerParcelShare } from './OwnerParcelsStep';
 
 interface OwnersUpdateFormProps {
   owner?: OwnerResponseDto;
   isOpen: boolean;
-  onUpdate: (value: UpdateOwnerValues) => void | Promise<void>;
+  isSubmitting?: boolean;
+  onUpdate: (
+    value: UpdateOwnerValues,
+    shares: OwnerParcelShare[],
+    initialShares: OwnerParcelShare[],
+  ) => void | Promise<void>;
+  onStepChange: (step: 0 | 1) => void;
 }
 
 export default function OwnersUpdateForm({
   owner,
   onUpdate,
+  onStepChange,
   isOpen,
+  isSubmitting = false,
 }: OwnersUpdateFormProps) {
-  const defaultValues: UpdateOwnerValues = {
-    name: owner?.name ?? '',
-    phone: owner?.phone ?? '',
-  };
+  const [activeStep, setActiveStep] = useState<0 | 1>(0);
+  const [ownerValues, setOwnerValues] = useState<UpdateOwnerValues>();
 
   const form = useAppForm({
-    defaultValues,
+    defaultValues: {
+      name: owner?.name ?? '',
+      nationalId: owner?.nationalId ?? '',
+      phone: owner?.phone ?? '',
+      email: owner?.email ?? '',
+      notes: owner?.notes ?? '',
+      status: owner?.status ?? 'pending',
+      type: owner?.type ?? 'owner',
+    },
     onSubmit: async ({ value }) => {
-      await onUpdate(value);
+      setOwnerValues({
+        ...value,
+        phone: value.phone || null,
+        email: value.email || null,
+        notes: value.notes || null,
+      });
+      setActiveStep(1);
+      onStepChange(1);
     },
   });
 
-  // Reset Form Values
   useEffect(() => {
     if (!isOpen) {
       form.reset({
         name: '',
+        nationalId: '',
         phone: '',
+        email: '',
+        notes: '',
+        status: 'pending',
+        type: 'owner',
       });
-
+      setOwnerValues(undefined);
+      setActiveStep(0);
+      onStepChange(0);
       return;
     }
 
     form.reset({
       name: owner?.name ?? '',
+      nationalId: owner?.nationalId ?? '',
       phone: owner?.phone ?? '',
+      email: owner?.email ?? '',
+      notes: owner?.notes ?? '',
+      status: owner?.status ?? 'pending',
+      type: owner?.type ?? 'owner',
     });
-  }, [isOpen, owner]);
+    setOwnerValues(undefined);
+    setActiveStep(0);
+    onStepChange(0);
+  }, [form, isOpen, onStepChange, owner]);
+
+  if (!isOpen || !owner) return null;
 
   return (
-    <form
-      dir="rtl"
-      onSubmit={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        void form.handleSubmit();
-      }}
-      className="space-y-5"
-    >
-      <div className="flex items-center gap-2">
-        <form.AppField name="name">
-          {(field) => (
-            <field.TextField
-              label="نام مالک"
-              placeholder="نام مالک را وارد کنید"
-            />
-          )}
-        </form.AppField>
+    <form.AppForm>
+      {activeStep === 0 ? (
+        <form
+          dir="rtl"
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
+          }}
+          className="space-y-4"
+        >
+          <form.AppField name="name">
+            {(field) => (
+              <field.TextField
+                label="نام مالک"
+                placeholder="نام مالک را وارد کنید"
+                required
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="nationalId">
+            {(field) => (
+              <field.TextField
+                label="شناسه ملی"
+                placeholder="شناسه ملی را وارد کنید"
+                required
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="phone">
+            {(field) => (
+              <field.TextField
+                label="شماره تلفن"
+                placeholder="شماره تلفن مالک را وارد کنید"
+                type="tel"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label="ایمیل"
+                placeholder="ایمیل مالک را وارد کنید"
+                type="email"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="notes">
+            {(field) => (
+              <field.TextareaField
+                label="یادداشت"
+                placeholder="یادداشت اختیاری"
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="status">
+            {(field) => (
+              <field.SelectField
+                label="وضعیت مالک"
+                required
+                options={[
+                  { label: 'در انتظار تأیید', value: 'pending' },
+                  { label: 'فعال', value: 'active' },
+                  { label: 'غیرفعال', value: 'inactive' },
+                ]}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="type">
+            {(field) => (
+              <field.SelectField
+                label="نوع مالک"
+                required
+                options={[
+                  { label: 'مالک', value: 'owner' },
+                  { label: 'نماینده', value: 'representative' },
+                  { label: 'وارث', value: 'heir' },
+                ]}
+              />
+            )}
+          </form.AppField>
 
-        <form.AppField name="phone">
-          {(field) => (
-            <field.TextField
-              label="شماره تلفن مالک"
-              placeholder="شماره تلفن مالک را وارد کنید"
-            />
-          )}
-        </form.AppField>
-      </div>
-
-      <form.AppForm>
-        <form.SubmitButton label="ذخیره تغییرات" />
-      </form.AppForm>
-    </form>
+          <form.SubmitButton
+            label="مرحله بعد"
+            disabled={isSubmitting}
+          />
+        </form>
+      ) : (
+        <OwnerParcelsStep
+          key={owner.id}
+          ownerId={owner.id}
+          isSubmitting={isSubmitting}
+          onBack={() => {
+            setActiveStep(0);
+            onStepChange(0);
+          }}
+          onSubmit={async (shares, initialShares) => {
+            if (!ownerValues) return;
+            await onUpdate(ownerValues, shares, initialShares);
+          }}
+          submitLabel="ذخیره تغییرات"
+        />
+      )}
+    </form.AppForm>
   );
 }

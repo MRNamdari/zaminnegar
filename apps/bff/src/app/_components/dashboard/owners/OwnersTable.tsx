@@ -30,6 +30,7 @@ import { toast } from 'react-toastify';
 import { Dialog } from '../../Dialog';
 import OwnersUpdateForm from './owners-forms/OwnersUpdateForm';
 import { fromSafePromise } from 'neverthrow';
+import type { OwnerParcelShare } from './owners-forms/OwnerParcelsStep';
 
 // ========================================
 // Component
@@ -46,6 +47,7 @@ export default function OwnersTable() {
   const [selectedOwner, setSelectedOwner] = useState<Owner>();
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editStep, setEditStep] = useState<0 | 1>(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   // ========================================
@@ -77,6 +79,7 @@ export default function OwnersTable() {
 
   const handleEditOwner = (owner: Owner) => {
     setSelectedOwner(owner);
+    setEditStep(0);
     setIsEditDialogOpen(true);
   };
 
@@ -103,43 +106,85 @@ export default function OwnersTable() {
       deleteOwnerMutation.mutateAsync(selectedOwner.id),
     );
 
-    if (res.isOk()) {
-      await fromSafePromise(
-        queryClient.invalidateQueries({
-          queryKey: ownersQuery.queryKey,
-        }),
-      );
-
-      toast.success('پروژه با موفقیت حذف شد');
-    } else {
-      toast.error('حذف پروژه با خطا مواجه شد');
+    if (res.isErr()) {
+      console.error('خطا در حذف مالک:', res.error);
+      toast.error('حذف مالک با خطا مواجه شد');
+      return;
     }
+
+    if (!res.value.success) {
+      toast.error(res.value.message || 'حذف مالک با خطا مواجه شد');
+      return;
+    }
+
+    await queryClient.invalidateQueries({
+      queryKey: ownersQuery.queryKey,
+    });
+    setIsDeleteDialogOpen(false);
+    setSelectedOwner(undefined);
+    toast.success('مالک با موفقیت حذف شد');
   };
-  const handleUpdateOwner = async (value: UpdateOwnerDto) => {
+  const handleUpdateOwner = async (
+    value: UpdateOwnerDto,
+    shares: OwnerParcelShare[],
+    initialShares: OwnerParcelShare[],
+  ) => {
     if (!selectedOwner) return;
 
-    const res = await fromSafePromise(
-      updateOwnerMutation.mutateAsync({
-        id: selectedOwner.id,
-        value,
-      }),
-    );
-
-    if (res.isOk()) {
-      await fromSafePromise(
-        queryClient.invalidateQueries({
-          queryKey: ownersQuery.queryKey,
+    try {
+      const res = await fromSafePromise(
+        updateOwnerMutation.mutateAsync({
+          id: selectedOwner.id,
+          value,
         }),
       );
 
+      if (res.isErr() || !res.value?.success) {
+        console.error('خطا در ویرایش مالک:', res.isErr() ? res.error : res.value);
+        toast.error(
+          res.isErr()
+            ? 'ویرایش مالک با خطا مواجه شد'
+            : res.value?.message ?? 'ویرایش مالک با خطا مواجه شد',
+        );
+        return;
+      }
+
+      try {
+        await saveOwnerParcelShares(selectedOwner.id, initialShares, shares);
+      } catch (error) {
+        console.error('خطا در ذخیره سهم قطعه‌های مالک:', error);
+        await invalidateOwnerAndParcelQueries();
+        setIsEditDialogOpen(false);
+        setSelectedOwner(undefined);
+        setEditStep(0);
+        toast.error(
+          `اطلاعات مالک ذخیره شد، اما بروزرسانی قطعه‌ها کامل نشد${
+            error instanceof Error ? `: ${error.message}` : '.'
+          }`,
+        );
+        return;
+      }
+
+      await invalidateOwnerAndParcelQueries();
       setIsEditDialogOpen(false);
       setSelectedOwner(undefined);
-
-      toast.success('مالک با موفقیت ویرایش شد');
-    } else {
-      console.error('خطا در ویرایش مالک:', res.error);
-      toast.error('ویرایش مالک با خطا مواجه شد');
+      setEditStep(0);
+      toast.success('اطلاعات مالک و قطعه‌های او با موفقیت ویرایش شد');
+    } catch (error) {
+      console.error('خطا در ویرایش مالک:', error);
+      toast.error(
+        error instanceof Error ? error.message : 'ویرایش مالک با خطا مواجه شد',
+      );
     }
+  };
+
+  const invalidateOwnerAndParcelQueries = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ownersQuery.queryKey }),
+      queryClient.invalidateQueries({
+        queryKey: api.get('/parcels').queryOptions.queryKey,
+      }),
+    ]);
   };
 
   // ========================================
@@ -283,18 +328,25 @@ export default function OwnersTable() {
         open={isEditDialogOpen}
         onOpenChange={(open) => {
           setIsEditDialogOpen(open);
-
           if (!open) {
             setSelectedOwner(undefined);
+            setEditStep(0);
           }
         }}
-        title="ویرایش مالک"
-        description={`ویرایش اطلاعات مالک ${selectedOwner?.name ?? ''}`}
+        title={editStep === 0 ? 'اطلاعات مالک' : 'قطعه‌های مالک'}
+        description={
+          editStep === 0
+            ? `ویرایش اطلاعات مالک ${selectedOwner?.name ?? ''}`
+            : 'قطعه‌ها و درصد سهم مالک در هرکدام را مشخص کنید.'
+        }
+        className="sm:max-w-3xl"
       >
         <OwnersUpdateForm
           owner={selectedOwner}
           onUpdate={handleUpdateOwner}
           isOpen={isEditDialogOpen}
+          isSubmitting={updateOwnerMutation.isPending}
+          onStepChange={setEditStep}
         />
       </Dialog>
 
@@ -310,4 +362,63 @@ export default function OwnersTable() {
       />
     </div>
   );
+}
+
+async function saveOwnerParcelShares(
+  ownerId: string,
+  initialShares: OwnerParcelShare[],
+  shares: OwnerParcelShare[],
+) {
+  const initialByParcelId = new Map(
+    initialShares.map((share) => [share.parcelId, share]),
+  );
+  const updatedByParcelId = new Map(
+    shares.map((share) => [share.parcelId, share]),
+  );
+
+  for (const parcelId of initialByParcelId.keys()) {
+    if (!updatedByParcelId.has(parcelId)) {
+      await api.client.delete('/parcels/{id}/owners/{ownerId}', {
+        path: { id: parcelId, ownerId },
+      });
+    }
+  }
+
+  const changedShares = shares
+    .map((share) => ({
+      share,
+      initial: initialByParcelId.get(share.parcelId),
+    }))
+    .filter(
+      (
+        entry,
+      ): entry is {
+        share: OwnerParcelShare;
+        initial: OwnerParcelShare;
+      } =>
+        entry.initial !== undefined &&
+        Math.round(entry.initial.sharePct * 10000) !==
+          Math.round(entry.share.sharePct * 10000),
+    )
+    .sort(
+      (left, right) =>
+        Number(left.share.sharePct > left.initial.sharePct) -
+        Number(right.share.sharePct > right.initial.sharePct),
+    );
+
+  for (const { share } of changedShares) {
+    await api.client.patch('/parcels/{id}/owners/{ownerId}', {
+      path: { id: share.parcelId, ownerId },
+      body: { sharePct: share.sharePct },
+    });
+  }
+
+  for (const share of shares) {
+    if (!initialByParcelId.has(share.parcelId)) {
+      await api.client.post('/parcels/{id}/owners', {
+        path: { id: share.parcelId },
+        body: { ownerId, sharePct: share.sharePct },
+      });
+    }
+  }
 }

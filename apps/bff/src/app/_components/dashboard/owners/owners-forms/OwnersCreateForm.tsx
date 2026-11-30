@@ -1,14 +1,30 @@
 'use client';
 
+import { useState } from 'react';
 import { CreateOwnerDto } from '@zaminnegar/api-client';
 import type { z } from 'zod';
 import { useAppForm } from '@/app/_components/form/hooks/form';
+import OwnerParcelsStep, { type OwnerParcelShare } from './OwnerParcelsStep';
 
 interface OwnersCreateFormProps {
-  onCreate: (value: z.output<typeof CreateOwnerDto>) => void | Promise<void>;
+  isSubmitting?: boolean;
+  onCreate: (
+    value: z.output<typeof CreateOwnerDto>,
+    shares: OwnerParcelShare[],
+  ) => void | Promise<void>;
+  onStepChange: (step: 0 | 1) => void;
 }
 
-export default function OwnersCreateForm({ onCreate }: OwnersCreateFormProps) {
+export default function OwnersCreateForm({
+  isSubmitting = false,
+  onCreate,
+  onStepChange,
+}: OwnersCreateFormProps) {
+  const [activeStep, setActiveStep] = useState<0 | 1>(0);
+  const [ownerValues, setOwnerValues] = useState<z.output<
+    typeof CreateOwnerDto
+  >>();
+
   const defaultValues: z.input<typeof CreateOwnerDto> = {
     name: '',
     nationalId: '',
@@ -16,6 +32,7 @@ export default function OwnersCreateForm({ onCreate }: OwnersCreateFormProps) {
     email: '',
     notes: '',
     status: 'pending',
+    type: 'owner',
   };
 
   const form = useAppForm({
@@ -30,98 +47,121 @@ export default function OwnersCreateForm({ onCreate }: OwnersCreateFormProps) {
         email: value.email || null,
         notes: value.notes || null,
       });
-      await onCreate(owner);
+      setOwnerValues(owner);
+      setActiveStep(1);
+      onStepChange(1);
     },
   });
 
   return (
-    <form
-      dir="rtl"
-      onSubmit={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        void form.handleSubmit();
-      }}
-      className="space-y-5"
-    >
-      <form.AppField
-        name="name"
-        validators={{
-          onBlur: ({ value }) =>
-            value.trim() ? undefined : 'نام مالک را وارد کنید',
-        }}
-      >
-        {(field) => (
-          <field.TextField
-            label="نام مالک"
-            placeholder="نام مالک را وارد کنید"
-            required
-          />
-        )}
-      </form.AppField>
+    <form.AppForm>
+      {activeStep === 0 ? (
+        <form
+          dir="rtl"
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void form.handleSubmit();
+          }}
+          className="space-y-4"
+        >
+          <form.AppField name="name">
+            {(field) => (
+              <field.TextField
+                label="نام مالک"
+                placeholder="نام مالک را وارد کنید"
+                required
+              />
+            )}
+          </form.AppField>
 
-      <form.AppField
-        name="nationalId"
-        validators={{
-          onBlur: ({ value }) =>
-            value.trim() ? undefined : 'شناسه ملی را وارد کنید',
-        }}
-      >
-        {(field) => (
-          <field.TextField
-            label="شناسه ملی"
-            placeholder="شناسه ملی را وارد کنید"
-            required
-          />
-        )}
-      </form.AppField>
+          <form.AppField name="nationalId">
+            {(field) => (
+              <field.TextField
+                label="شناسه ملی"
+                placeholder="شناسه ملی را وارد کنید"
+                required
+              />
+            )}
+          </form.AppField>
 
-      <form.AppField name="phone">
-        {(field) => (
-          <field.TextField
-            label="شماره تلفن"
-            placeholder="شماره تلفن مالک را وارد کنید"
-            type="tel"
-          />
-        )}
-      </form.AppField>
+          <form.AppField name="phone">
+            {(field) => (
+              <field.TextField
+                label="شماره تلفن"
+                placeholder="شماره تلفن مالک را وارد کنید"
+                type="tel"
+              />
+            )}
+          </form.AppField>
 
-      <form.AppField name="email">
-        {(field) => (
-          <field.TextField
-            label="ایمیل"
-            placeholder="ایمیل مالک را وارد کنید"
-            type="email"
-          />
-        )}
-      </form.AppField>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label="ایمیل"
+                placeholder="ایمیل مالک را وارد کنید"
+                type="email"
+              />
+            )}
+          </form.AppField>
 
-      <form.AppField name="notes">
-        {(field) => (
-          <field.TextareaField
-            label="یادداشت"
-            placeholder="یادداشت اختیاری"
-          />
-        )}
-      </form.AppField>
+          <form.AppField name="notes">
+            {(field) => (
+              <field.TextareaField
+                label="یادداشت"
+                placeholder="یادداشت اختیاری"
+              />
+            )}
+          </form.AppField>
 
-      <form.AppField name="status">
-        {(field) => (
-          <field.SelectField
-            label="وضعیت مالک"
-            required
-            options={[
-              { label: 'در انتظار تأیید', value: 'pending' },
-              { label: 'فعال', value: 'active' },
-              { label: 'غیرفعال', value: 'inactive' },
-            ]}
-          />
-        )}
-      </form.AppField>
+          <form.AppField name="status">
+            {(field) => (
+              <field.SelectField
+                label="وضعیت مالک"
+                required
+                options={[
+                  { label: 'در انتظار تأیید', value: 'pending' },
+                  { label: 'فعال', value: 'active' },
+                  { label: 'غیرفعال', value: 'inactive' },
+                ]}
+              />
+            )}
+          </form.AppField>
 
-      <form.AppForm>
-        <form.SubmitButton label="ایجاد مالک" />
-      </form.AppForm>
-    </form>
+          <form.AppField name="type">
+            {(field) => (
+              <field.SelectField
+                label="نوع مالک"
+                required
+                options={[
+                  { label: 'مالک', value: 'owner' },
+                  { label: 'نماینده', value: 'representative' },
+                  { label: 'وارث', value: 'heir' },
+                ]}
+              />
+            )}
+          </form.AppField>
+
+          <form.SubmitButton
+            label="مرحله بعد"
+            disabled={isSubmitting}
+          />
+        </form>
+      ) : (
+        <OwnerParcelsStep
+          key="owner-parcels-create"
+          isSubmitting={isSubmitting}
+          onBack={() => {
+            setActiveStep(0);
+            onStepChange(0);
+          }}
+          onSubmit={async (shares) => {
+            if (!ownerValues) return;
+            await onCreate(ownerValues, shares);
+          }}
+          submitLabel="ایجاد مالک و ثبت قطعه‌ها"
+        />
+      )}
+    </form.AppForm>
   );
 }

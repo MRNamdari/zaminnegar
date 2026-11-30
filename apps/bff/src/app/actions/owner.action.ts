@@ -21,6 +21,7 @@ export async function createOwnerAction(value: CreateOwnerDto) {
     return {
       success: true,
       message: 'با موفقیت ایجاد شد',
+      data: response.value.data,
     };
   } else if (response.isErr()) {
     console.error(response.error);

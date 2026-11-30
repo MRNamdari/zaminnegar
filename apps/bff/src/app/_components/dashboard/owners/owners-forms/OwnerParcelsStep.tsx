@@ -1,0 +1,346 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Trash2, UserPlus } from 'lucide-react';
+import { useAppForm } from '@/app/_components/form/hooks/form';
+import { api } from '@/app/_lib/api.client';
+
+export type OwnerParcelShare = {
+  parcelId: string;
+  sharePct: number;
+};
+
+interface OwnerParcelsStepProps {
+  ownerId?: string;
+  isSubmitting: boolean;
+  onBack: (shares: OwnerParcelShare[]) => void;
+  onSubmit: (
+    shares: OwnerParcelShare[],
+    initialShares: OwnerParcelShare[],
+  ) => void | Promise<void>;
+  submitLabel: string;
+}
+
+export default function OwnerParcelsStep({
+  ownerId,
+  isSubmitting,
+  onBack,
+  onSubmit,
+  submitLabel,
+}: OwnerParcelsStepProps) {
+  const [selectedParcels, setSelectedParcels] = useState<OwnerParcelShare[]>(
+    [],
+  );
+  const [initializedOwnerId, setInitializedOwnerId] = useState<string>();
+  const [formError, setFormError] = useState<string>();
+  const [parcelSearch, setParcelSearch] = useState('');
+  const [selectedParcelId, setSelectedParcelId] = useState('');
+
+  const currentUserQuery = api.get('/auth/me').queryOptions;
+  const { data: currentUser, isPending: isCurrentUserPending } =
+    useQuery(currentUserQuery);
+  const projectId = currentUser?.activeProjectId;
+  const parcelsQuery = api.get('/parcels', {
+    query: { projectId: projectId ?? undefined, limit: 100 },
+  }).queryOptions;
+  const {
+    data: parcelsResponse,
+    isPending: areParcelsPending,
+    isError: areParcelsError,
+  } = useQuery({ ...parcelsQuery, enabled: Boolean(projectId) });
+  const availableParcels = parcelsResponse?.items ?? [];
+
+  const initialShares = useMemo<OwnerParcelShare[]>(
+    () =>
+      ownerId
+        ? availableParcels.flatMap((parcel) =>
+            (parcel.ownerships ?? [])
+              .filter((ownership) => ownership.ownerId === ownerId)
+              .map(({ parcelId, sharePct }) => ({ parcelId, sharePct })),
+          )
+        : [],
+    [availableParcels, ownerId],
+  );
+
+  useEffect(() => {
+    if (!ownerId) {
+      if (initializedOwnerId !== undefined) {
+        setSelectedParcels([]);
+        setInitializedOwnerId(undefined);
+      }
+      return;
+    }
+    if (!parcelsResponse || initializedOwnerId === ownerId) return;
+
+    setSelectedParcels(initialShares);
+    setInitializedOwnerId(ownerId);
+  }, [ownerId, parcelsResponse, initializedOwnerId, initialShares]);
+
+  const form = useAppForm({
+    defaultValues: {
+      sharePct: '' as number | '',
+    },
+    onSubmit: async ({ value, formApi }) => {
+      setFormError(undefined);
+      if (
+        !selectedParcelId ||
+        value.sharePct === '' ||
+        !Number.isFinite(value.sharePct) ||
+        value.sharePct < 0.0001 ||
+        value.sharePct > 100 ||
+        Number(value.sharePct.toFixed(4)) !== value.sharePct
+      ) {
+        setFormError('قطعه و درصد سهم معتبر را وارد کنید.');
+        return;
+      }
+      if (
+        selectedParcels.some(({ parcelId }) => parcelId === selectedParcelId)
+      ) {
+        setFormError('این قطعه قبلاً به مالک اختصاص داده شده است.');
+        return;
+      }
+
+      const parcel = availableParcels.find(({ id }) => id === selectedParcelId);
+      const allocatedShare = (parcel?.ownerships ?? []).reduce(
+        (total, ownership) => total + Math.round(ownership.sharePct * 10_000),
+        0,
+      );
+      const requestedShare = Math.round(value.sharePct * 10_000);
+      if (allocatedShare + requestedShare > 1_000_000) {
+        setFormError('مجموع سهم مالکان این قطعه نمی‌تواند بیشتر از ۱۰۰٪ شود.');
+        return;
+      }
+
+      setSelectedParcels((current) => [
+        ...current,
+        { parcelId: selectedParcelId, sharePct: value.sharePct as number },
+      ]);
+      setSelectedParcelId('');
+      setParcelSearch('');
+      formApi.reset({ sharePct: '' });
+    },
+  });
+
+  const isLoading =
+    isCurrentUserPending ||
+    Boolean(projectId && areParcelsPending) ||
+    (Boolean(ownerId) && !parcelsResponse);
+  const isError = areParcelsError || (!isCurrentUserPending && !projectId);
+  const parcelById = new Map(
+    availableParcels.map((parcel) => [parcel.id, parcel]),
+  );
+  const searchQuery = parcelSearch.trim().toLocaleLowerCase();
+  const matchingParcels = availableParcels.filter((parcel) => {
+    const allocatedShare = (parcel.ownerships ?? []).reduce(
+      (total, ownership) => total + Math.round(ownership.sharePct * 10_000),
+      0,
+    );
+    return (
+      allocatedShare < 1_000_000 &&
+      !selectedParcels.some((selected) => selected.parcelId === parcel.id) &&
+      (!searchQuery || parcel.name.toLocaleLowerCase().includes(searchQuery))
+    );
+  });
+  const selectableParcels = (
+    searchQuery ? matchingParcels : matchingParcels.slice(0, 3)
+  ).slice(0, 10);
+  const hasInitialSharesLoaded = !ownerId || parcelsResponse !== undefined;
+  const hasInvalidShare = selectedParcels.some(
+    ({ sharePct }) =>
+      !Number.isFinite(sharePct) ||
+      sharePct < 0.0001 ||
+      sharePct > 100 ||
+      Number(sharePct.toFixed(4)) !== sharePct,
+  );
+
+  return (
+    <form.AppForm>
+      <form
+        dir="rtl"
+        onSubmit={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          void form.handleSubmit();
+        }}
+      >
+        <div className="space-y-5">
+          {!isCurrentUserPending && !projectId && (
+            <p role="alert" className="text-sm text-action-error">
+              پروژهٔ فعالی برای دریافت قطعه‌ها انتخاب نشده است.
+            </p>
+          )}
+          {isLoading && (
+            <p role="status" className="text-sm text-text/65">
+              در حال دریافت قطعه‌ها...
+            </p>
+          )}
+          {isError && projectId && (
+            <p role="alert" className="text-sm text-action-error">
+              دریافت قطعه‌ها ناموفق بود. لطفاً دوباره تلاش کنید.
+            </p>
+          )}
+
+          <div className="space-y-3">
+            <h3 className="font-semibold text-foreground">
+              قطعه‌ها و درصد سهم
+            </h3>
+            <div className="bg-surface-muted/50 p-3 flex flex-col gap-2 rounded-xl">
+              <label className="block text-foreground mb-2">
+                جستجوی قطعه
+                <input
+                  type="search"
+                  value={parcelSearch}
+                  onChange={(event) => {
+                    setParcelSearch(event.target.value);
+                    setSelectedParcelId('');
+                  }}
+                  placeholder="نام قطعه را جستجو کنید"
+                  aria-label="جستجوی قطعه"
+                  className="w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none"
+                  disabled={isLoading || isError}
+                />
+              </label>
+              <div
+                role="group"
+                aria-label="نتایج جستجوی قطعه"
+                className="max-h-48 overflow-y-auto rounded-lg border border-border bg-background"
+              >
+                {selectableParcels.map((parcel) => (
+                  <button
+                    key={parcel.id}
+                    type="button"
+                    aria-pressed={selectedParcelId === parcel.id}
+                    onClick={() => setSelectedParcelId(parcel.id)}
+                    className={`block min-h-10 w-full px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
+                      selectedParcelId === parcel.id
+                        ? 'bg-surface-hover font-semibold text-foreground'
+                        : 'text-text'
+                    }`}
+                  >
+                    {parcel.name}
+                    {selectedParcelId === parcel.id && ' — انتخاب‌شده'}
+                  </button>
+                ))}
+                {!isLoading && !isError && selectableParcels.length === 0 && (
+                  <p className="px-3 py-2 text-sm text-text/65" role="status">
+                    {searchQuery
+                      ? 'قطعهٔ قابل انتخابی با این نام پیدا نشد.'
+                      : 'قطعهٔ قابل انتخابی با سهم باقی‌مانده وجود ندارد.'}
+                  </p>
+                )}
+              </div>
+              <form.AppField name="sharePct">
+                {(field) => (
+                  <field.NumberField
+                    label="درصد سهم در این قطعه"
+                    placeholder="مثلاً ۵۰"
+                    min={0.0001}
+                    max={100}
+                    step={0.0001}
+                    required
+                  />
+                )}
+              </form.AppField>
+              <form.SubmitButton
+                label="افزودن قطعه"
+                disabled={isLoading || isError || !selectedParcelId}
+                icon={UserPlus}
+              />
+            </div>
+            {formError && (
+              <p role="alert" className="text-sm text-action-error">
+                {formError}
+              </p>
+            )}
+            {hasInvalidShare && (
+              <p role="alert" className="text-sm text-action-error">
+                درصد سهم هر قطعه باید بین ۰٫۰۰۰۱ تا ۱۰۰ باشد.
+              </p>
+            )}
+          </div>
+          {selectedParcels.length > 0 && (
+            <ul className="space-y-2" aria-label="قطعه‌های انتخاب‌شده">
+              {selectedParcels.map(({ parcelId, sharePct }) => {
+                const parcel = parcelById.get(parcelId);
+                return (
+                  <li
+                    key={parcelId}
+                    className="grid items-center gap-3 rounded-xl bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
+                  >
+                    <span className="min-w-0 truncate font-medium text-foreground">
+                      {parcel?.name ?? `قطعه ${parcelId}`}
+                    </span>
+                    <label className="text-sm text-text">
+                      درصد سهم
+                      <input
+                        type="number"
+                        min="0.0001"
+                        max="100"
+                        step="0.0001"
+                        value={sharePct || ''}
+                        aria-label={`درصد سهم قطعه ${parcel?.name ?? ''}`}
+                        onChange={(event) => {
+                          const nextShare =
+                            event.target.value === ''
+                              ? 0
+                              : Number(event.target.value);
+                          setSelectedParcels((current) =>
+                            current.map((item) =>
+                              item.parcelId === parcelId
+                                ? { ...item, sharePct: nextShare }
+                                : item,
+                            ),
+                          );
+                        }}
+                        className="mt-1 min-h-11 w-full rounded-lg bg-background px-3 text-foreground outline-none focus:ring-2 focus:ring-action-primary"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      aria-label={`حذف قطعه ${parcel?.name ?? ''}`}
+                      onClick={() =>
+                        setSelectedParcels((current) =>
+                          current.filter((item) => item.parcelId !== parcelId),
+                        )
+                      }
+                      className="flex size-11 items-center justify-center rounded-lg text-action-error transition hover:bg-action-error/10"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div className="flex items-stretch gap-3">
+            <div className="flex w-full gap-4">
+              <button
+                type="button"
+                onClick={() => onBack(selectedParcels)}
+                disabled={isSubmitting}
+                className="w-full cursor-pointer rounded-lg bg-surface p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
+              >
+                مرحله قبل
+              </button>
+              <form.SubmitButton
+                type="button"
+                onClick={() => void onSubmit(selectedParcels, initialShares)}
+                label={submitLabel}
+                loadingText="در حال ثبت..."
+                isLoading={isSubmitting}
+                disabled={
+                  isLoading ||
+                  isError ||
+                  !hasInitialSharesLoaded ||
+                  hasInvalidShare
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </form>
+    </form.AppForm>
+  );
+}
