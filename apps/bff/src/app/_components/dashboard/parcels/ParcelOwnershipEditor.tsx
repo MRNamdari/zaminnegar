@@ -99,13 +99,6 @@ export function ParcelOwnershipEditor({
   return (
     <form.AppForm>
     <section dir="rtl" className="space-y-3">
-      <div>
-        <h3 className="font-semibold text-foreground">مالکان قطعه</h3>
-        <p className="mt-1 text-sm text-text/65">
-          مالک و درصد سهم او را انتخاب کنید. مجموع سهم‌ها نباید بیشتر از ۱۰۰٪ باشد.
-        </p>
-      </div>
-
       {isLoading && (
         <p className="text-sm text-text/65" role="status">
           در حال دریافت فهرست مالکان...
