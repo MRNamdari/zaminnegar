@@ -17,7 +17,6 @@ interface DialogPopupProps {
   description?: string;
 
   confirmText?: string;
-  cancelText?: string;
 
   isLoading?: boolean;
 
@@ -36,7 +35,6 @@ export default function DialogPopup({
   description = 'آیا از حذف این آیتم اطمینان دارید؟',
 
   confirmText = 'حذف',
-  cancelText = 'انصراف',
 
   isLoading = false,
 
@@ -76,27 +74,23 @@ export default function DialogPopup({
       title={title}
       description={description}
     >
-      <div dir="rtl" className="flex items-center justify-start gap-3">
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => onOpenChange(false)}
-          className="p-4 rounded-lg bg-surface-muted font-medium hover:bg-surface-muted-hover transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-text"
-        >
-          {cancelText}
-        </button>
+      <form.AppForm>
         <form
+          dir="rtl"
           onSubmit={(event) => {
             event.preventDefault();
             event.stopPropagation();
             void form.handleSubmit();
           }}
+          className="flex items-center justify-start gap-3"
         >
-          <button className="rounded-xl p-4 text-action-error font-medium bg-action-error/10 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover hover:bg-action-error/20 transition duration-300 flex items-center gap-3 cursor-pointer">
-            {title}
-          </button>
+          <form.SubmitButton
+            label={confirmText}
+            loadingText="در حال حذف..."
+            isLoading={loading}
+          />
         </form>
-      </div>
+      </form.AppForm>
     </Dialog>
   );
 }

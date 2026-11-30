@@ -22,7 +22,6 @@ interface ParcelsUpdateFormProps {
   parcel?: ParcelResponseDto;
   isOpen: boolean;
   isSubmitting: boolean;
-  onCancel: () => void;
   onStepChange: (step: 0 | 1) => void;
   onUpdate: (
     value: UpdateParcelValues,
@@ -35,7 +34,6 @@ export default function ParcelsUpdateForm({
   parcel,
   isOpen,
   isSubmitting,
-  onCancel,
   onStepChange,
   onUpdate,
 }: ParcelsUpdateFormProps) {
@@ -109,7 +107,7 @@ export default function ParcelsUpdateForm({
       setActiveStep(0);
       onStepChange(0);
     },
-    onCancel,
+    showCancel: false,
     isFirst: activeStep === 0,
     isLast: false,
     isSubmitting,
@@ -136,7 +134,6 @@ export default function ParcelsUpdateForm({
       setActiveStep(0);
       onStepChange(0);
     },
-    onCancel,
     isFirst: false,
     isLast: true,
     isSubmitting,

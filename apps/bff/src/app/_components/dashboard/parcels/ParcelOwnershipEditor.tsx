@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { OwnerResponseDto } from '@zaminnegar/api-client';
 import { Trash2, UserPlus } from 'lucide-react';
 import { useAppForm } from '@/app/_components/form/hooks/form';
@@ -26,15 +26,32 @@ export function ParcelOwnershipEditor({
   isError,
 }: ParcelOwnershipEditorProps) {
   const [formError, setFormError] = useState<string>();
+  const [ownerSearch, setOwnerSearch] = useState('');
+  const [selectedOwnerId, setSelectedOwnerId] = useState('');
+  const selectableOwners = useMemo(() => {
+    const searchQuery = ownerSearch.trim().toLocaleLowerCase();
+    const matchingOwners = availableOwners.filter(
+      (owner) =>
+        !selectedOwners.some((selected) => selected.ownerId === owner.id) &&
+        (!searchQuery ||
+          owner.name.toLocaleLowerCase().includes(searchQuery) ||
+          owner.nationalId.toLocaleLowerCase().includes(searchQuery)),
+    );
+
+    return (searchQuery ? matchingOwners : matchingOwners.slice(0, 3)).slice(
+      0,
+      10,
+    );
+  }, [availableOwners, ownerSearch, selectedOwners]);
+
   const form = useAppForm({
     defaultValues: {
-      ownerId: '',
       sharePct: '' as number | '',
     },
     onSubmit: async ({ value, formApi }) => {
       setFormError(undefined);
       if (
-        !value.ownerId ||
+        !selectedOwnerId ||
         value.sharePct === '' ||
         !Number.isFinite(value.sharePct) ||
         value.sharePct <= 0 ||
@@ -45,7 +62,7 @@ export function ParcelOwnershipEditor({
         return;
       }
 
-      if (selectedOwners.some((owner) => owner.ownerId === value.ownerId)) {
+      if (selectedOwners.some((owner) => owner.ownerId === selectedOwnerId)) {
         setFormError('این مالک قبلاً به فهرست اضافه شده است.');
         return;
       }
@@ -59,9 +76,11 @@ export function ParcelOwnershipEditor({
 
       onChange([
         ...selectedOwners,
-        { ownerId: value.ownerId, sharePct: value.sharePct },
+        { ownerId: selectedOwnerId, sharePct: value.sharePct },
       ]);
-      formApi.reset({ ownerId: '', sharePct: '' });
+      setSelectedOwnerId('');
+      setOwnerSearch('');
+      formApi.reset({ sharePct: '' });
     },
   });
 
@@ -78,6 +97,7 @@ export function ParcelOwnershipEditor({
   };
 
   return (
+    <form.AppForm>
     <section dir="rtl" className="space-y-3">
       <div>
         <h3 className="font-semibold text-foreground">مالکان قطعه</h3>
@@ -102,29 +122,53 @@ export function ParcelOwnershipEditor({
         </p>
       )}
 
-      <div
-        className="flex flex-col items-end gap-3 rounded-xl border border-border p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
-      >
-        <form.AppField name="ownerId">
-          {(field) => (
-            <field.SelectField
-              label="مالک"
-              placeholder="مالک را انتخاب کنید"
-              options={availableOwners
-                .filter(
-                  (owner) =>
-                    !selectedOwners.some(
-                      (selected) => selected.ownerId === owner.id,
-                    ),
-                )
-                .map((owner) => ({
-                  value: owner.id,
-                  label: formatOwnerLabel(owner),
-                }))}
-              disabled={isLoading || isError || availableOwners.length === 0}
+      <div className="flex flex-col items-end gap-3 rounded-xl border border-border p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
+        <div className="w-full">
+          <label className="block text-foreground mb-2">
+            جستجوی مالک
+            <input
+              type="search"
+              value={ownerSearch}
+              onChange={(event) => {
+                setOwnerSearch(event.target.value);
+                setSelectedOwnerId('');
+              }}
+              placeholder="نام یا کد ملی مالک را جستجو کنید"
+              aria-label="جستجوی مالک"
+              className="w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none"
+              disabled={isLoading || isError}
             />
-          )}
-        </form.AppField>
+          </label>
+          <div
+            role="group"
+            aria-label="نتایج جستجوی مالک"
+            className="max-h-48 overflow-y-auto rounded-lg border border-border bg-background"
+          >
+            {selectableOwners.map((owner) => (
+              <button
+                key={owner.id}
+                type="button"
+                aria-pressed={selectedOwnerId === owner.id}
+                onClick={() => setSelectedOwnerId(owner.id)}
+                className={`block min-h-10 w-full px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
+                  selectedOwnerId === owner.id
+                    ? 'bg-surface-hover font-semibold text-foreground'
+                    : 'text-text'
+                }`}
+              >
+                {formatOwnerLabel(owner)}
+                {selectedOwnerId === owner.id && ' — انتخاب‌شده'}
+              </button>
+            ))}
+            {!isLoading && !isError && selectableOwners.length === 0 && (
+              <p className="px-3 py-2 text-sm text-text/65" role="status">
+                {ownerSearch.trim()
+                  ? 'مالکی با این مشخصات پیدا نشد.'
+                  : 'مالک قابل انتخابی باقی نمانده است.'}
+              </p>
+            )}
+          </div>
+        </div>
         <form.AppField name="sharePct">
           {(field) => (
             <field.NumberField
@@ -137,15 +181,13 @@ export function ParcelOwnershipEditor({
             />
           )}
         </form.AppField>
-        <button
+        <form.SubmitButton
           type="button"
           onClick={() => void form.handleSubmit()}
-          disabled={isLoading || isError || availableOwners.length === 0}
-          className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-lg bg-action-primary px-4 font-medium text-black-fixed transition hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <UserPlus size={18} />
-          افزودن مالک
-        </button>
+          label="افزودن مالک"
+          disabled={isLoading || isError || !selectedOwnerId}
+          icon={UserPlus}
+        />
       </div>
 
       {formError && (
@@ -224,6 +266,7 @@ export function ParcelOwnershipEditor({
         </span>
       </div>
     </section>
+    </form.AppForm>
   );
 }
 

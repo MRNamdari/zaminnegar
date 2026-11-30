@@ -274,11 +274,6 @@ export default function ParcelsTable() {
           parcel={selectedParcel}
           onUpdate={handleUpdateParcel}
           onStepChange={setEditStep}
-          onCancel={() => {
-            setIsEditDialogOpen(false);
-            setSelectedParcel(undefined);
-            setEditStep(0);
-          }}
           isOpen={isEditDialogOpen}
           isSubmitting={updateParcelMutation.isPending}
         />

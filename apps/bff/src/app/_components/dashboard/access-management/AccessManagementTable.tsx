@@ -335,15 +335,8 @@ function RoleEditorDialog({
           </div>
         </section>
 
-        <div className="flex flex-col-reverse justify-end gap-2 border-t border-border pt-4 sm:flex-row">
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="min-h-11 rounded-xl border border-border px-5 text-sm font-medium text-foreground transition hover:bg-surface"
-          >
-            {isReadOnly ? 'بستن' : 'انصراف'}
-          </button>
-          {!isReadOnly && (
+        {!isReadOnly && (
+          <div className="flex justify-end border-t border-border pt-4">
             <form.AppForm>
               <form.SubmitButton
                 label={role ? 'ذخیره تغییرات' : 'ایجاد نقش'}
@@ -351,8 +344,8 @@ function RoleEditorDialog({
                 disabled={isSaving || permissionsLoading || permissionsError}
               />
             </form.AppForm>
-          )}
-        </div>
+          </div>
+        )}
       </form>
     </Dialog>
   );

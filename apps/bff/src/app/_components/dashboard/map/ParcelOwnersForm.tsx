@@ -8,9 +8,13 @@ import {
   ParcelOwnershipEditor,
   type ParcelOwnershipShare,
 } from '@/app/_components/dashboard/parcels/ParcelOwnershipEditor';
+import { useAppForm } from '@/app/_components/form/hooks/form';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
 
-export type ParcelOwnersFormProps = Omit<FeatureCreateFormProps, 'draft'> & {
+export type ParcelOwnersFormProps = Omit<
+  FeatureCreateFormProps,
+  'draft' | 'onCancel'
+> & {
   submitLabel?: string;
   submitDisabled?: boolean;
 };
@@ -19,7 +23,6 @@ export function ParcelOwnersForm({
   values,
   onSubmit,
   onBack,
-  onCancel,
   isSubmitting,
   errorMessage,
   submitLabel = 'ثبت قطعه و مالکیت‌ها',
@@ -53,9 +56,21 @@ export function ParcelOwnersForm({
 
     onSubmit({ ownerships: selectedOwners });
   };
+  const form = useAppForm({
+    defaultValues: {},
+    onSubmit: handleContinue,
+  });
 
   return (
-    <div className="space-y-5">
+    <form.AppForm>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
+      }}
+      className="space-y-5"
+    >
       {!isCurrentUserPending && !projectId && (
         <p className="text-sm text-action-error" role="alert">
           پروژهٔ فعالی برای دریافت مالکان انتخاب نشده است.
@@ -74,39 +89,31 @@ export function ParcelOwnersForm({
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex items-stretch gap-3">
+        <div className="flex w-full gap-4">
+          <form.SubmitButton
+            label={submitLabel}
+            loadingText="در حال ثبت..."
+            isLoading={isSubmitting}
+            disabled={
+              submitDisabled ||
+              !hasFullOwnership(selectedOwners) ||
+              areOwnersError ||
+              !projectId ||
+              areOwnersLoading
+            }
+          />
+        </div>
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => onBack({ ownerships: selectedOwners })}
           disabled={isSubmitting}
-          className="min-h-11 rounded-lg border border-border px-4 text-sm hover:bg-surface-hover disabled:opacity-50"
+          className="w-full cursor-pointer rounded-lg bg-surface p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
         >
-          انصراف
-        </button>
-        <button
-          type="button"
-          onClick={handleContinue}
-          disabled={
-            isSubmitting ||
-            submitDisabled ||
-            !hasFullOwnership(selectedOwners) ||
-            areOwnersError ||
-            !projectId ||
-            areOwnersLoading
-          }
-          className="min-h-11 rounded-lg bg-action-primary px-4 text-sm font-medium text-black-fixed hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isSubmitting ? 'در حال ثبت...' : submitLabel}
+          مرحله قبل
         </button>
       </div>
-      <button
-        type="button"
-        onClick={() => onBack({ ownerships: selectedOwners })}
-        disabled={isSubmitting}
-        className="w-full rounded-lg p-3 bg-surface text-sm text-text hover:bg-surface-hover disabled:opacity-50"
-      >
-        مرحله قبل
-      </button>
-    </div>
+    </form>
+    </form.AppForm>
   );
 }

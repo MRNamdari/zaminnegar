@@ -9,7 +9,6 @@ export function RegionCreateForm({
   draft,
   values,
   onSubmit,
-  onCancel,
   isSubmitting,
   errorMessage,
 }: FeatureCreateFormProps) {
@@ -99,15 +98,7 @@ export function RegionCreateForm({
           })}
         >
           {(state) => (
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={onCancel}
-                disabled={isSubmitting || state.isSubmitting}
-                className="w-full rounded-lg border border-border px-4 py-2 text-sm hover:bg-surface-hover disabled:opacity-50"
-              >
-                انصراف
-              </button>
+            <div>
               <form.SubmitButton
                 label="ثبت منطقه"
                 disabled={
