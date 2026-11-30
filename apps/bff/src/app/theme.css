@@ -305,7 +305,7 @@
 /* =========================================
    RADIUS & SQUIRCLE
 ========================================= */
-@supports not (-moz-appearance: none) {
+@supports (corner-shape: squircle) {
   [class*='rounded'] {
     --radius-xs: calc(0.125rem * 3);
     --radius-sm: calc(0.25rem * 3);
