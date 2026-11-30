@@ -1410,10 +1410,10 @@ export const get_SystemRolesController_list = {
 export type get_ProjectRolesController_list = __TypedOpenapi.Endpoints.get_ProjectRolesController_list;
 export const get_ProjectRolesController_list = {
   method: z.literal("GET"),
-  path: z.literal("/projects/{projectId}/roles"),
+  path: z.literal("/project/roles"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string() }) },
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional() },
   responses: {
     200: z.array(RoleResponseDto),
     400: z
@@ -1427,16 +1427,17 @@ export const get_ProjectRolesController_list = {
     401: ErrorResponseDto,
     403: ErrorResponseDto,
     404: ErrorResponseDto,
+    409: ErrorResponseDto,
   },
 };
 
 export type post_ProjectRolesController_create = __TypedOpenapi.Endpoints.post_ProjectRolesController_create;
 export const post_ProjectRolesController_create = {
   method: z.literal("POST"),
-  path: z.literal("/projects/{projectId}/roles"),
+  path: z.literal("/project/roles"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string() }), body: CreateRoleDto },
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional(), body: CreateRoleDto },
   responses: {
     201: RoleResponseDto,
     400: z
@@ -1458,10 +1459,13 @@ export const post_ProjectRolesController_create = {
 export type get_ProjectRolesController_get = __TypedOpenapi.Endpoints.get_ProjectRolesController_get;
 export const get_ProjectRolesController_get = {
   method: z.literal("GET"),
-  path: z.literal("/projects/{projectId}/roles/{roleId}"),
+  path: z.literal("/project/roles/{roleId}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string(), roleId: z.string() }) },
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ roleId: z.string() }),
+  },
   responses: {
     200: RoleResponseDto,
     400: z
@@ -1475,16 +1479,21 @@ export const get_ProjectRolesController_get = {
     401: ErrorResponseDto,
     403: ErrorResponseDto,
     404: ErrorResponseDto,
+    409: ErrorResponseDto,
   },
 };
 
 export type patch_ProjectRolesController_update = __TypedOpenapi.Endpoints.patch_ProjectRolesController_update;
 export const patch_ProjectRolesController_update = {
   method: z.literal("PATCH"),
-  path: z.literal("/projects/{projectId}/roles/{roleId}"),
+  path: z.literal("/project/roles/{roleId}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string(), roleId: z.string() }), body: UpdateRoleDto },
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ roleId: z.string() }),
+    body: UpdateRoleDto,
+  },
   responses: {
     200: RoleResponseDto,
     400: z
@@ -1506,10 +1515,13 @@ export const patch_ProjectRolesController_update = {
 export type delete_ProjectRolesController_remove = __TypedOpenapi.Endpoints.delete_ProjectRolesController_remove;
 export const delete_ProjectRolesController_remove = {
   method: z.literal("DELETE"),
-  path: z.literal("/projects/{projectId}/roles/{roleId}"),
+  path: z.literal("/project/roles/{roleId}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string(), roleId: z.string() }) },
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ roleId: z.string() }),
+  },
   responses: {
     204: z.unknown(),
     400: z
@@ -1530,10 +1542,10 @@ export const delete_ProjectRolesController_remove = {
 export type get_ProjectMembersController_list = __TypedOpenapi.Endpoints.get_ProjectMembersController_list;
 export const get_ProjectMembersController_list = {
   method: z.literal("GET"),
-  path: z.literal("/projects/{projectId}/members"),
+  path: z.literal("/project/members"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string() }) },
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional() },
   responses: {
     200: z.array(MemberResponseDto),
     400: z
@@ -1547,16 +1559,17 @@ export const get_ProjectMembersController_list = {
     401: ErrorResponseDto,
     403: ErrorResponseDto,
     404: ErrorResponseDto,
+    409: ErrorResponseDto,
   },
 };
 
 export type post_ProjectMembersController_add = __TypedOpenapi.Endpoints.post_ProjectMembersController_add;
 export const post_ProjectMembersController_add = {
   method: z.literal("POST"),
-  path: z.literal("/projects/{projectId}/members"),
+  path: z.literal("/project/members"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string() }), body: AddMemberDto },
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional(), body: AddMemberDto },
   responses: {
     201: MemberResponseDto,
     400: z
@@ -1578,10 +1591,14 @@ export type patch_ProjectMembersController_changeRole =
   __TypedOpenapi.Endpoints.patch_ProjectMembersController_changeRole;
 export const patch_ProjectMembersController_changeRole = {
   method: z.literal("PATCH"),
-  path: z.literal("/projects/{projectId}/members/{userId}"),
+  path: z.literal("/project/members/{userId}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string(), userId: z.string() }), body: UpdateMemberDto },
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ userId: z.string() }),
+    body: UpdateMemberDto,
+  },
   responses: {
     200: MemberResponseDto,
     400: z
@@ -1602,10 +1619,13 @@ export const patch_ProjectMembersController_changeRole = {
 export type delete_ProjectMembersController_remove = __TypedOpenapi.Endpoints.delete_ProjectMembersController_remove;
 export const delete_ProjectMembersController_remove = {
   method: z.literal("DELETE"),
-  path: z.literal("/projects/{projectId}/members/{userId}"),
+  path: z.literal("/project/members/{userId}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ projectId: z.string(), userId: z.string() }) },
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ userId: z.string() }),
+  },
   responses: {
     204: z.unknown(),
     400: z
@@ -2179,8 +2199,8 @@ export const EndpointByMethod = {
     "/auth/password/reset": post_AuthController_resetPassword,
     "/users/{id}/phone/confirm": post_UsersController_confirmPhone,
     "/users/{id}/secondary-phone/confirm": post_UsersController_confirmSecondaryPhone,
-    "/projects/{projectId}/roles": post_ProjectRolesController_create,
-    "/projects/{projectId}/members": post_ProjectMembersController_add,
+    "/project/roles": post_ProjectRolesController_create,
+    "/project/members": post_ProjectMembersController_add,
     "/projects": post_ProjectController_create,
     "/boundaries": post_BoundaryController_create,
     "/map/features": post_MapController_create,
@@ -2196,9 +2216,9 @@ export const EndpointByMethod = {
     "/users/{id}": get_UsersController_get,
     "/permissions": get_PermissionsController_list,
     "/roles/system": get_SystemRolesController_list,
-    "/projects/{projectId}/roles": get_ProjectRolesController_list,
-    "/projects/{projectId}/roles/{roleId}": get_ProjectRolesController_get,
-    "/projects/{projectId}/members": get_ProjectMembersController_list,
+    "/project/roles": get_ProjectRolesController_list,
+    "/project/roles/{roleId}": get_ProjectRolesController_get,
+    "/project/members": get_ProjectMembersController_list,
     "/projects": get_ProjectController_list,
     "/projects/{id}": get_ProjectController_get,
     "/boundaries": get_BoundaryController_list,
@@ -2228,8 +2248,8 @@ export const EndpointByMethod = {
   patch: {
     "/users/{id}": patch_UsersController_update,
     "/users/{id}/profile": patch_UsersController_updateProfile,
-    "/projects/{projectId}/roles/{roleId}": patch_ProjectRolesController_update,
-    "/projects/{projectId}/members/{userId}": patch_ProjectMembersController_changeRole,
+    "/project/roles/{roleId}": patch_ProjectRolesController_update,
+    "/project/members/{userId}": patch_ProjectMembersController_changeRole,
     "/projects/{id}": patch_ProjectController_update,
     "/boundaries/{id}": patch_BoundaryController_update,
     "/map/features/{id}": patch_MapController_update,
@@ -2240,8 +2260,8 @@ export const EndpointByMethod = {
     "/owners/{id}": patch_OwnerController_update,
   },
   delete: {
-    "/projects/{projectId}/roles/{roleId}": delete_ProjectRolesController_remove,
-    "/projects/{projectId}/members/{userId}": delete_ProjectMembersController_remove,
+    "/project/roles/{roleId}": delete_ProjectRolesController_remove,
+    "/project/members/{userId}": delete_ProjectMembersController_remove,
     "/projects/{id}": delete_ProjectController_remove,
     "/boundaries/{id}": delete_BoundaryController_remove,
     "/map/features/{id}": delete_MapController_remove,
@@ -2304,14 +2324,12 @@ export const endpointParameterStyles = {
       },
     },
     "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/projects/{projectId}/roles": { path: { projectId: { style: "simple", explode: false, allowReserved: false } } },
-    "/projects/{projectId}/roles/{roleId}": {
-      path: {
-        projectId: { style: "simple", explode: false, allowReserved: false },
-        roleId: { style: "simple", explode: false, allowReserved: false },
-      },
+    "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/project/roles/{roleId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
-    "/projects/{projectId}/members": { path: { projectId: { style: "simple", explode: false, allowReserved: false } } },
+    "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
     "/projects": {
       query: {
         page: { style: "form", explode: true, allowReserved: false },
@@ -2391,17 +2409,13 @@ export const endpointParameterStyles = {
   patch: {
     "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/users/{id}/profile": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/projects/{projectId}/roles/{roleId}": {
-      path: {
-        projectId: { style: "simple", explode: false, allowReserved: false },
-        roleId: { style: "simple", explode: false, allowReserved: false },
-      },
+    "/project/roles/{roleId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
-    "/projects/{projectId}/members/{userId}": {
-      path: {
-        projectId: { style: "simple", explode: false, allowReserved: false },
-        userId: { style: "simple", explode: false, allowReserved: false },
-      },
+    "/project/members/{userId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { userId: { style: "simple", explode: false, allowReserved: false } },
     },
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2420,22 +2434,18 @@ export const endpointParameterStyles = {
   post: {
     "/users/{id}/phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/users/{id}/secondary-phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/projects/{projectId}/roles": { path: { projectId: { style: "simple", explode: false, allowReserved: false } } },
-    "/projects/{projectId}/members": { path: { projectId: { style: "simple", explode: false, allowReserved: false } } },
+    "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
     "/parcels/{id}/owners": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   delete: {
-    "/projects/{projectId}/roles/{roleId}": {
-      path: {
-        projectId: { style: "simple", explode: false, allowReserved: false },
-        roleId: { style: "simple", explode: false, allowReserved: false },
-      },
+    "/project/roles/{roleId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
-    "/projects/{projectId}/members/{userId}": {
-      path: {
-        projectId: { style: "simple", explode: false, allowReserved: false },
-        userId: { style: "simple", explode: false, allowReserved: false },
-      },
+    "/project/members/{userId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { userId: { style: "simple", explode: false, allowReserved: false } },
     },
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },

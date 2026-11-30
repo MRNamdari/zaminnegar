@@ -1280,15 +1280,17 @@
         ]
       }
     },
-    "/projects/{projectId}/roles": {
+    "/project/roles": {
       "get": {
         "operationId": "ProjectRolesController_list",
         "parameters": [
           {
             "name": "projectId",
-            "required": true,
-            "in": "path",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1353,6 +1355,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "No active project (`NO_ACTIVE_PROJECT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1371,9 +1383,11 @@
         "parameters": [
           {
             "name": "projectId",
-            "required": true,
-            "in": "path",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1447,7 +1461,7 @@
             }
           },
           "409": {
-            "description": "A role with this name exists in the project (`ROLE_NAME_TAKEN`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`), or a role with this name exists in the project (`ROLE_NAME_TAKEN`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1478,12 +1492,12 @@
         ]
       }
     },
-    "/projects/{projectId}/roles/{roleId}": {
+    "/project/roles/{roleId}": {
       "get": {
         "operationId": "ProjectRolesController_get",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "roleId",
             "required": true,
             "in": "path",
             "schema": {
@@ -1491,10 +1505,12 @@
             }
           },
           {
-            "name": "roleId",
-            "required": true,
-            "in": "path",
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1556,6 +1572,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "No active project (`NO_ACTIVE_PROJECT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1573,7 +1599,7 @@
         "operationId": "ProjectRolesController_update",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "roleId",
             "required": true,
             "in": "path",
             "schema": {
@@ -1581,10 +1607,12 @@
             }
           },
           {
-            "name": "roleId",
-            "required": true,
-            "in": "path",
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1658,7 +1686,7 @@
             }
           },
           "409": {
-            "description": "Name taken (`ROLE_NAME_TAKEN`) or predefined role (`SYSTEM_ROLE_IMMUTABLE`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`), name taken (`ROLE_NAME_TAKEN`) or predefined role (`SYSTEM_ROLE_IMMUTABLE`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1692,7 +1720,7 @@
         "operationId": "ProjectRolesController_remove",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "roleId",
             "required": true,
             "in": "path",
             "schema": {
@@ -1700,10 +1728,12 @@
             }
           },
           {
-            "name": "roleId",
-            "required": true,
-            "in": "path",
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1760,7 +1790,7 @@
             }
           },
           "409": {
-            "description": "Predefined role (`SYSTEM_ROLE_IMMUTABLE`) or still assigned (`ROLE_IN_USE`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`), predefined role (`SYSTEM_ROLE_IMMUTABLE`) or still assigned (`ROLE_IN_USE`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1781,16 +1811,18 @@
         ]
       }
     },
-    "/projects/{projectId}/members": {
+    "/project/members": {
       "get": {
         "description": "Contact details are included only for yourself and for system-level callers.",
         "operationId": "ProjectMembersController_list",
         "parameters": [
           {
             "name": "projectId",
-            "required": true,
-            "in": "path",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1855,6 +1887,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "No active project (`NO_ACTIVE_PROJECT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1873,9 +1915,11 @@
         "parameters": [
           {
             "name": "projectId",
-            "required": true,
-            "in": "path",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1949,7 +1993,7 @@
             }
           },
           "409": {
-            "description": "Already a member (`MEMBER_ALREADY_EXISTS`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`) or already a member (`MEMBER_ALREADY_EXISTS`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1970,13 +2014,13 @@
         ]
       }
     },
-    "/projects/{projectId}/members/{userId}": {
+    "/project/members/{userId}": {
       "patch": {
         "description": "You can neither assign a role stronger than your own nor change a member who holds one. The last owner cannot be demoted.",
         "operationId": "ProjectMembersController_changeRole",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "userId",
             "required": true,
             "in": "path",
             "schema": {
@@ -1984,10 +2028,12 @@
             }
           },
           {
-            "name": "userId",
-            "required": true,
-            "in": "path",
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -2061,7 +2107,7 @@
             }
           },
           "409": {
-            "description": "The project would be left without an owner (`LAST_OWNER`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`) or the project would be left without an owner (`LAST_OWNER`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2085,7 +2131,7 @@
         "operationId": "ProjectMembersController_remove",
         "parameters": [
           {
-            "name": "projectId",
+            "name": "userId",
             "required": true,
             "in": "path",
             "schema": {
@@ -2093,10 +2139,12 @@
             }
           },
           {
-            "name": "userId",
-            "required": true,
-            "in": "path",
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -2153,7 +2201,7 @@
             }
           },
           "409": {
-            "description": "The project would be left without an owner (`LAST_OWNER`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`) or the project would be left without an owner (`LAST_OWNER`)",
             "content": {
               "application/json": {
                 "schema": {

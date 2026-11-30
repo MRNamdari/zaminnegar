@@ -415,9 +415,7 @@ export default function AccessManagementTable() {
   } = useQuery(currentUserQuery);
   const projectId = currentUser?.activeProjectId;
 
-  const rolesQuery = api.get('/projects/{projectId}/roles', {
-    path: { projectId: projectId ?? '' },
-  }).queryOptions;
+  const rolesQuery = api.get('/project/roles').queryOptions;
   const {
     data: roles,
     isPending: areRolesPending,

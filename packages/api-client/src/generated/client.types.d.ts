@@ -1037,11 +1037,11 @@ export namespace Endpoints {
   };
   export type get_ProjectRolesController_list = {
     method: "GET";
-    path: "/projects/{projectId}/roles";
+    path: "/project/roles";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string };
+      query?: Partial<{ projectId: string }>;
     };
     responses: {
       200: Array<Schemas.RoleResponseDto>;
@@ -1049,6 +1049,7 @@ export namespace Endpoints {
       401: Schemas.ErrorResponseDto;
       403: Schemas.ErrorResponseDto;
       404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
     };
   };
   /**
@@ -1056,11 +1057,11 @@ export namespace Endpoints {
    */
   export type post_ProjectRolesController_create = {
     method: "POST";
-    path: "/projects/{projectId}/roles";
+    path: "/project/roles";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string };
+      query?: Partial<{ projectId: string }>;
 
       body: Schemas.CreateRoleDto;
     };
@@ -1076,11 +1077,12 @@ export namespace Endpoints {
   };
   export type get_ProjectRolesController_get = {
     method: "GET";
-    path: "/projects/{projectId}/roles/{roleId}";
+    path: "/project/roles/{roleId}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string; roleId: string };
+      query?: Partial<{ projectId: string }>;
+      path: { roleId: string };
     };
     responses: {
       200: Schemas.RoleResponseDto;
@@ -1088,6 +1090,7 @@ export namespace Endpoints {
       401: Schemas.ErrorResponseDto;
       403: Schemas.ErrorResponseDto;
       404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
     };
   };
   /**
@@ -1095,11 +1098,12 @@ export namespace Endpoints {
    */
   export type patch_ProjectRolesController_update = {
     method: "PATCH";
-    path: "/projects/{projectId}/roles/{roleId}";
+    path: "/project/roles/{roleId}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string; roleId: string };
+      query?: Partial<{ projectId: string }>;
+      path: { roleId: string };
 
       body: Schemas.UpdateRoleDto;
     };
@@ -1115,11 +1119,12 @@ export namespace Endpoints {
   };
   export type delete_ProjectRolesController_remove = {
     method: "DELETE";
-    path: "/projects/{projectId}/roles/{roleId}";
+    path: "/project/roles/{roleId}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string; roleId: string };
+      query?: Partial<{ projectId: string }>;
+      path: { roleId: string };
     };
     responses: {
       204: unknown;
@@ -1135,11 +1140,11 @@ export namespace Endpoints {
    */
   export type get_ProjectMembersController_list = {
     method: "GET";
-    path: "/projects/{projectId}/members";
+    path: "/project/members";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string };
+      query?: Partial<{ projectId: string }>;
     };
     responses: {
       200: Array<Schemas.MemberResponseDto>;
@@ -1147,6 +1152,7 @@ export namespace Endpoints {
       401: Schemas.ErrorResponseDto;
       403: Schemas.ErrorResponseDto;
       404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
     };
   };
   /**
@@ -1154,11 +1160,11 @@ export namespace Endpoints {
    */
   export type post_ProjectMembersController_add = {
     method: "POST";
-    path: "/projects/{projectId}/members";
+    path: "/project/members";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string };
+      query?: Partial<{ projectId: string }>;
 
       body: Schemas.AddMemberDto;
     };
@@ -1176,11 +1182,12 @@ export namespace Endpoints {
    */
   export type patch_ProjectMembersController_changeRole = {
     method: "PATCH";
-    path: "/projects/{projectId}/members/{userId}";
+    path: "/project/members/{userId}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string; userId: string };
+      query?: Partial<{ projectId: string }>;
+      path: { userId: string };
 
       body: Schemas.UpdateMemberDto;
     };
@@ -1195,11 +1202,12 @@ export namespace Endpoints {
   };
   export type delete_ProjectMembersController_remove = {
     method: "DELETE";
-    path: "/projects/{projectId}/members/{userId}";
+    path: "/project/members/{userId}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      path: { projectId: string; userId: string };
+      query?: Partial<{ projectId: string }>;
+      path: { userId: string };
     };
     responses: {
       204: unknown;
@@ -1757,8 +1765,8 @@ export type EndpointByMethod = {
     "/auth/password/reset": Endpoints.post_AuthController_resetPassword;
     "/users/{id}/phone/confirm": Endpoints.post_UsersController_confirmPhone;
     "/users/{id}/secondary-phone/confirm": Endpoints.post_UsersController_confirmSecondaryPhone;
-    "/projects/{projectId}/roles": Endpoints.post_ProjectRolesController_create;
-    "/projects/{projectId}/members": Endpoints.post_ProjectMembersController_add;
+    "/project/roles": Endpoints.post_ProjectRolesController_create;
+    "/project/members": Endpoints.post_ProjectMembersController_add;
     "/projects": Endpoints.post_ProjectController_create;
     "/boundaries": Endpoints.post_BoundaryController_create;
     "/map/features": Endpoints.post_MapController_create;
@@ -1774,9 +1782,9 @@ export type EndpointByMethod = {
     "/users/{id}": Endpoints.get_UsersController_get;
     "/permissions": Endpoints.get_PermissionsController_list;
     "/roles/system": Endpoints.get_SystemRolesController_list;
-    "/projects/{projectId}/roles": Endpoints.get_ProjectRolesController_list;
-    "/projects/{projectId}/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
-    "/projects/{projectId}/members": Endpoints.get_ProjectMembersController_list;
+    "/project/roles": Endpoints.get_ProjectRolesController_list;
+    "/project/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
+    "/project/members": Endpoints.get_ProjectMembersController_list;
     "/projects": Endpoints.get_ProjectController_list;
     "/projects/{id}": Endpoints.get_ProjectController_get;
     "/boundaries": Endpoints.get_BoundaryController_list;
@@ -1806,8 +1814,8 @@ export type EndpointByMethod = {
   patch: {
     "/users/{id}": Endpoints.patch_UsersController_update;
     "/users/{id}/profile": Endpoints.patch_UsersController_updateProfile;
-    "/projects/{projectId}/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
-    "/projects/{projectId}/members/{userId}": Endpoints.patch_ProjectMembersController_changeRole;
+    "/project/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
+    "/project/members/{userId}": Endpoints.patch_ProjectMembersController_changeRole;
     "/projects/{id}": Endpoints.patch_ProjectController_update;
     "/boundaries/{id}": Endpoints.patch_BoundaryController_update;
     "/map/features/{id}": Endpoints.patch_MapController_update;
@@ -1818,8 +1826,8 @@ export type EndpointByMethod = {
     "/owners/{id}": Endpoints.patch_OwnerController_update;
   };
   delete: {
-    "/projects/{projectId}/roles/{roleId}": Endpoints.delete_ProjectRolesController_remove;
-    "/projects/{projectId}/members/{userId}": Endpoints.delete_ProjectMembersController_remove;
+    "/project/roles/{roleId}": Endpoints.delete_ProjectRolesController_remove;
+    "/project/members/{userId}": Endpoints.delete_ProjectMembersController_remove;
     "/projects/{id}": Endpoints.delete_ProjectController_remove;
     "/boundaries/{id}": Endpoints.delete_BoundaryController_remove;
     "/map/features/{id}": Endpoints.delete_MapController_remove;

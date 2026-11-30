@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
@@ -16,6 +17,7 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Principal } from '../auth.types';
@@ -36,6 +38,7 @@ import {
 import { AddMemberDto } from '../dto/add-member.dto';
 import { MemberResponseDto } from '../dto/member-response.dto';
 import { UpdateMemberDto } from '../dto/update-member.dto';
+import { NoActiveProjectError } from '../errors/no-active-project.error';
 import { Action, Resource } from '../permissions';
 import { ListProjectMembersQuery } from '../queries/list-project-members.query';
 
@@ -45,7 +48,7 @@ import { ListProjectMembersQuery } from '../queries/list-project-members.query';
  */
 @ApiTags('project-members')
 @ApiSessionAuth()
-@Controller('projects/:projectId/members')
+@Controller('project/members')
 export class ProjectMembersController {
   constructor(
     private readonly commandBus: CommandBus,
@@ -53,9 +56,13 @@ export class ProjectMembersController {
   ) {}
 
   @Get()
-  @RequirePermission(Resource.member, Action.read, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.member, Action.read, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({
     summary: 'List the members of a project',
@@ -69,19 +76,26 @@ export class ProjectMembersController {
     404,
     'No such project, or not one of yours (`RESOURCE_NOT_FOUND`)',
   )
+  @ApiErrorResponse(409, 'No active project (`NO_ACTIVE_PROJECT`)')
   async list(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @CurrentPrincipal() principal: Principal,
   ): Promise<MemberResponseDto[]> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     return this.queryBus.execute<ListProjectMembersQuery, MemberResponseDto[]>(
       new ListProjectMembersQuery(principal, projectId),
     );
   }
 
   @Post()
-  @RequirePermission(Resource.member, Action.invite, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.member, Action.invite, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({
     summary: 'Add a user to a project with a role',
@@ -95,21 +109,30 @@ export class ProjectMembersController {
     404,
     'No such project, role or user (`RESOURCE_NOT_FOUND`, `PROJECT_NOT_FOUND`, `ROLE_NOT_FOUND`, `USER_NOT_FOUND`)',
   )
-  @ApiErrorResponse(409, 'Already a member (`MEMBER_ALREADY_EXISTS`)')
+  @ApiErrorResponse(
+    409,
+    'No active project (`NO_ACTIVE_PROJECT`) or already a member (`MEMBER_ALREADY_EXISTS`)',
+  )
   async add(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Body() dto: AddMemberDto,
     @CurrentPrincipal() principal: Principal,
   ): Promise<MemberResponseDto> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     return this.commandBus.execute<AddProjectMemberCommand, MemberResponseDto>(
       new AddProjectMemberCommand(principal, projectId, dto),
     );
   }
 
   @Patch(':userId')
-  @RequirePermission(Resource.member, Action.update, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.member, Action.update, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({
     summary: 'Change the role of a member',
@@ -125,14 +148,16 @@ export class ProjectMembersController {
   )
   @ApiErrorResponse(
     409,
-    'The project would be left without an owner (`LAST_OWNER`)',
+    'No active project (`NO_ACTIVE_PROJECT`) or the project would be left without an owner (`LAST_OWNER`)',
   )
   async changeRole(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() dto: UpdateMemberDto,
     @CurrentPrincipal() principal: Principal,
   ): Promise<MemberResponseDto> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     return this.commandBus.execute<ChangeMemberRoleCommand, MemberResponseDto>(
       new ChangeMemberRoleCommand(principal, projectId, userId, dto),
     );
@@ -141,6 +166,13 @@ export class ProjectMembersController {
   /** Authorized in the handler, because leaving a project (your own membership) needs no permission at all. */
   @Delete(':userId')
   @AuthenticatedOnly()
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
+  })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove a member, or leave the project yourself' })
   @ApiNoContentResponse()
@@ -152,15 +184,26 @@ export class ProjectMembersController {
   )
   @ApiErrorResponse(
     409,
-    'The project would be left without an owner (`LAST_OWNER`)',
+    'No active project (`NO_ACTIVE_PROJECT`) or the project would be left without an owner (`LAST_OWNER`)',
   )
   async remove(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Param('userId', ParseUUIDPipe) userId: string,
     @CurrentPrincipal() principal: Principal,
   ): Promise<void> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     await this.commandBus.execute<RemoveProjectMemberCommand, void>(
       new RemoveProjectMemberCommand(principal, projectId, userId),
     );
+  }
+
+  private resolveProjectId(
+    requestedProjectId: string | undefined,
+    principal: Principal,
+  ): string {
+    const projectId = requestedProjectId ?? principal.activeProjectId;
+    if (!projectId) throw new NoActiveProjectError();
+    return projectId;
   }
 }

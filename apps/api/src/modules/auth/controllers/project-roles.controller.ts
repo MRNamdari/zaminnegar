@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
@@ -16,6 +17,7 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Principal } from '../auth.types';
@@ -36,6 +38,7 @@ import { CreateRoleDto } from '../dto/create-role.dto';
 import { RoleResponseDto } from '../dto/role-response.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 import { Role } from '../entities/role.entity';
+import { NoActiveProjectError } from '../errors/no-active-project.error';
 import { Action, Resource } from '../permissions';
 import { GetProjectRoleQuery } from '../queries/get-project-role.query';
 import { ListProjectRolesQuery } from '../queries/list-project-roles.query';
@@ -43,7 +46,7 @@ import { ListProjectRolesQuery } from '../queries/list-project-roles.query';
 /** The roles assignable in one project: the shared predefined project roles plus this project's own custom roles. */
 @ApiTags('roles')
 @ApiSessionAuth()
-@Controller('projects/:projectId/roles')
+@Controller('project/roles')
 export class ProjectRolesController {
   constructor(
     private readonly commandBus: CommandBus,
@@ -51,9 +54,13 @@ export class ProjectRolesController {
   ) {}
 
   @Get()
-  @RequirePermission(Resource.role, Action.read, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.role, Action.read, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({ summary: 'List the roles assignable in a project' })
   @ApiOkResponse({ type: RoleResponseDto, isArray: true })
@@ -63,10 +70,13 @@ export class ProjectRolesController {
     404,
     'No such project, or not one of yours (`RESOURCE_NOT_FOUND`)',
   )
+  @ApiErrorResponse(409, 'No active project (`NO_ACTIVE_PROJECT`)')
   async list(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @CurrentPrincipal() principal: Principal,
   ): Promise<RoleResponseDto[]> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     const roles = await this.queryBus.execute<ListProjectRolesQuery, Role[]>(
       new ListProjectRolesQuery(principal, projectId),
     );
@@ -74,9 +84,13 @@ export class ProjectRolesController {
   }
 
   @Get(':roleId')
-  @RequirePermission(Resource.role, Action.read, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.role, Action.read, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({ summary: 'Get a role of a project' })
   @ApiOkResponse({ type: RoleResponseDto })
@@ -86,11 +100,14 @@ export class ProjectRolesController {
     404,
     'No such project or role (`RESOURCE_NOT_FOUND`, `ROLE_NOT_FOUND`)',
   )
+  @ApiErrorResponse(409, 'No active project (`NO_ACTIVE_PROJECT`)')
   async get(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentPrincipal() principal: Principal,
   ): Promise<RoleResponseDto> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     const role = await this.queryBus.execute<GetProjectRoleQuery, Role>(
       new GetProjectRoleQuery(principal, projectId, roleId),
     );
@@ -98,9 +115,13 @@ export class ProjectRolesController {
   }
 
   @Post()
-  @RequirePermission(Resource.role, Action.create, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.role, Action.create, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({
     summary: 'Create a custom role in a project',
@@ -116,17 +137,19 @@ export class ProjectRolesController {
   )
   @ApiErrorResponse(
     409,
-    'A role with this name exists in the project (`ROLE_NAME_TAKEN`)',
+    'No active project (`NO_ACTIVE_PROJECT`), or a role with this name exists in the project (`ROLE_NAME_TAKEN`)',
   )
   @ApiErrorResponse(
     422,
     'A permission does not exist or cannot be held by a project role (`PERMISSION_NOT_GRANTABLE`)',
   )
   async create(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Body() dto: CreateRoleDto,
     @CurrentPrincipal() principal: Principal,
   ): Promise<RoleResponseDto> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     const role = await this.commandBus.execute<CreateProjectRoleCommand, Role>(
       new CreateProjectRoleCommand(principal, projectId, dto),
     );
@@ -134,9 +157,13 @@ export class ProjectRolesController {
   }
 
   @Patch(':roleId')
-  @RequirePermission(Resource.role, Action.update, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.role, Action.update, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @ApiOperation({
     summary: 'Update a custom role',
@@ -152,18 +179,20 @@ export class ProjectRolesController {
   )
   @ApiErrorResponse(
     409,
-    'Name taken (`ROLE_NAME_TAKEN`) or predefined role (`SYSTEM_ROLE_IMMUTABLE`)',
+    'No active project (`NO_ACTIVE_PROJECT`), name taken (`ROLE_NAME_TAKEN`) or predefined role (`SYSTEM_ROLE_IMMUTABLE`)',
   )
   @ApiErrorResponse(
     422,
     'A permission does not exist or cannot be held by a project role (`PERMISSION_NOT_GRANTABLE`)',
   )
   async update(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Param('roleId', ParseUUIDPipe) roleId: string,
     @Body() dto: UpdateRoleDto,
     @CurrentPrincipal() principal: Principal,
   ): Promise<RoleResponseDto> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     const role = await this.commandBus.execute<UpdateProjectRoleCommand, Role>(
       new UpdateProjectRoleCommand(principal, projectId, roleId, dto),
     );
@@ -171,9 +200,13 @@ export class ProjectRolesController {
   }
 
   @Delete(':roleId')
-  @RequirePermission(Resource.role, Action.delete, {
-    idOf: Resource.project,
-    param: 'projectId',
+  @RequirePermission(Resource.role, Action.delete, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
   })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a custom role that no member holds' })
@@ -186,15 +219,26 @@ export class ProjectRolesController {
   )
   @ApiErrorResponse(
     409,
-    'Predefined role (`SYSTEM_ROLE_IMMUTABLE`) or still assigned (`ROLE_IN_USE`)',
+    'No active project (`NO_ACTIVE_PROJECT`), predefined role (`SYSTEM_ROLE_IMMUTABLE`) or still assigned (`ROLE_IN_USE`)',
   )
   async remove(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
     @Param('roleId', ParseUUIDPipe) roleId: string,
     @CurrentPrincipal() principal: Principal,
   ): Promise<void> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
     await this.commandBus.execute<DeleteProjectRoleCommand, void>(
       new DeleteProjectRoleCommand(principal, projectId, roleId),
     );
+  }
+
+  private resolveProjectId(
+    requestedProjectId: string | undefined,
+    principal: Principal,
+  ): string {
+    const projectId = requestedProjectId ?? principal.activeProjectId;
+    if (!projectId) throw new NoActiveProjectError();
+    return projectId;
   }
 }

@@ -33,9 +33,9 @@ export async function createProjectRoleAction({
 }: ProjectRoleInput) {
   try {
     const response = await getServerApi().client.post(
-      '/projects/{projectId}/roles',
+      '/project/roles',
       {
-        path: { projectId },
+        query: { projectId },
         body: value,
         withResponse: true,
       },
@@ -66,9 +66,10 @@ export async function updateProjectRoleAction({
 }: ProjectRoleUpdateInput) {
   try {
     const response = await getServerApi().client.patch(
-      '/projects/{projectId}/roles/{roleId}',
+      '/project/roles/{roleId}',
       {
-        path: { projectId, roleId },
+        path: { roleId },
+        query: { projectId },
         body: value satisfies UpdateRoleDto,
         withResponse: true,
       },
@@ -101,9 +102,10 @@ export async function deleteProjectRoleAction({
 }) {
   try {
     const response = await getServerApi().client.delete(
-      '/projects/{projectId}/roles/{roleId}',
+      '/project/roles/{roleId}',
       {
-        path: { projectId, roleId },
+        path: { roleId },
+        query: { projectId },
         withResponse: true,
       },
     );
