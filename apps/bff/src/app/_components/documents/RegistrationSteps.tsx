@@ -91,7 +91,7 @@ export default function RegistrationSteps() {
         </ol>
       </nav>
 
-      <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 lg:mt-auto">
+      <div className="mt-4 rounded-xl border border-white/10 bg-white/3 p-3 lg:mt-auto">
         <div className="flex items-center gap-2 text-sm font-semibold text-action-primary">
           <ShieldCheck size={17} />
           نگهداری امن اطلاعات
