@@ -83,6 +83,10 @@ export class ParcelOwnershipRepository {
     return (result.affected ?? 0) > 0;
   }
 
+  async removeByOwner(ownerId: string, manager?: EntityManager): Promise<void> {
+    await this.repo(manager).delete({ ownerId });
+  }
+
   /** Ownerships of a parcel with each `owner` relation loaded (parcel profile view). */
   findByParcelWithOwner(
     parcelId: string,
@@ -107,7 +111,4 @@ export class ParcelOwnershipRepository {
     });
   }
 
-  countByOwner(ownerId: string, manager?: EntityManager): Promise<number> {
-    return this.repo(manager).count({ where: { ownerId } });
-  }
 }
