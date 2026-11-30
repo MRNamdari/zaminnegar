@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   LuMousePointer2,
@@ -7,15 +7,15 @@ import {
   LuSquare,
   LuTrash2,
   LuUndo2,
-} from "react-icons/lu";
-import type { Tool } from "../core/schemas";
+} from 'react-icons/lu';
+import type { Tool } from '../core/schemas';
 import {
   useEditorConfig,
   useWorkspaceActions,
   useWorkspaceOperations,
   useWorkspaceState,
-} from "../react/hooks";
-import { LevelSelector } from "./LevelSelector";
+} from '../react/hooks';
+import { LevelSelector } from './LevelSelector';
 
 const TOOL_ICONS = {
   select: LuMousePointer2,
@@ -33,8 +33,8 @@ export function MapToolbar() {
   const levelColor = config.features.levels[activeLevel].color;
   const texts = config.ui.texts;
   const tools: Tool[] = [
-    "select",
-    ...config.drawing.tools.filter((t) => t !== "select"),
+    'select',
+    ...config.drawing.tools.filter((t) => t !== 'select'),
   ];
   const canDelete =
     config.permissions.delete &&
@@ -44,14 +44,14 @@ export function MapToolbar() {
   const buttonClass = (active: boolean) =>
     `flex h-9 w-9 items-center justify-center rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
       active
-        ? "bg-(--level-color) text-background group"
-        : "text-foreground hover:bg-surface-raised-hover"
+        ? 'bg-(--level-color) text-background group'
+        : 'text-foreground hover:bg-surface-hover'
     }`;
 
   return (
     <div
-      className="absolute left-3 top-3 z-20 flex flex-col gap-1 rounded-xl bg-surface-raised p-1.5"
-      style={{ "--level-color": levelColor } as React.CSSProperties}
+      className="absolute left-3 top-3 z-20 flex flex-col gap-1 rounded-xl bg-surface p-1.5"
+      style={{ '--level-color': levelColor } as React.CSSProperties}
     >
       {tools.map((tool) => {
         const Icon = TOOL_ICONS[tool];
@@ -61,7 +61,7 @@ export function MapToolbar() {
             type="button"
             className={buttonClass(activeTool === tool)}
             aria-pressed={activeTool === tool}
-            disabled={tool !== "select" && !config.permissions.draw}
+            disabled={tool !== 'select' && !config.permissions.draw}
             onClick={() => void actions.setActiveTool(tool)}
             title={texts[tool]}
           >
