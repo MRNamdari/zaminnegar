@@ -17,7 +17,7 @@ import {
 } from '@/app/features/map-editor';
 
 import { FiEye, FiEyeOff, FiLock, FiUnlock } from 'react-icons/fi';
-import { HiOutlineCheck } from 'react-icons/hi';
+import { HiCheck } from 'react-icons/hi';
 import { ChevronDown, ChevronUp, Layers2 } from 'lucide-react';
 
 // --------------------------------------------------
@@ -227,8 +227,8 @@ export default function LevelManagement() {
   // ------------------------------------------------
 
   return (
-    <aside className="flex h-full max-h-full flex-col overflow-hidden py-3 pl-2 pr-3">
-      <div className="flex shrink-0 items-center gap-2 border-b border-border">
+    <aside className="flex gap-3 h-full max-h-full flex-col overflow-hidden py-3 pl-2 pr-3">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           aria-label={isPanelOpen ? 'بستن پنل لایه‌ها' : 'باز کردن پنل لایه‌ها'}
@@ -239,7 +239,7 @@ export default function LevelManagement() {
         >
           <Layers2 size={20} />
         </button>
-        <h3 className="text-medium font-semibold pb-2 block">
+        <h3 className="text-medium font-semibold block">
           مدیریت لایه ها
         </h3>
       </div>
@@ -365,7 +365,7 @@ const Level = memo(function Layer(props: LevelProps) {
         aria-pressed={props.selectedTab}
         aria-controls={panelId}
         onClick={props.onTabSelect}
-        className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors duration-200 ${
+        className={`flex cursor-pointer min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors duration-200 ${
           props.selectedTab
             ? 'bg-background-hover font-semibold'
             : 'hover:bg-background-hover/60'
@@ -419,7 +419,10 @@ const FeatureRow = memo(function FeatureRow({
             className="peer appearance-none w-5 h-5 border border-border-strong checked:border-0 rounded-sm cursor-pointer transition-colors duration-200 checked:bg-(--input)"
             />
 
-          <HiOutlineCheck className="peer-checked:block hidden absolute inset-x-0.5 inset-y-0.5 text-background" />
+          <HiCheck
+            size={16}
+            className="peer-checked:block hidden absolute top-0.5 left-0.5 m-auto text-background"
+          />
         </div>
             <span>{item.properties.name}</span>
       </label>
