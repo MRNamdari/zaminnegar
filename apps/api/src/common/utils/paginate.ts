@@ -15,7 +15,6 @@ export async function paginate<E extends ObjectLiteral>(
   .skip((page - 1) * limit)
   .take(limit)
   .getManyAndCount();
-  console.log(items)
   return { items, total, page, limit };
 }
 
