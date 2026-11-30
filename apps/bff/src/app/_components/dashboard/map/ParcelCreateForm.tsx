@@ -5,16 +5,20 @@ import type { z } from 'zod';
 import { useAppForm } from '../../form/hooks/form';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
 
+export type ParcelCreateFormProps = Omit<FeatureCreateFormProps, 'draft'>;
+
 export function ParcelCreateForm({
-  draft,
   values,
   onSubmit,
+  onBack,
   onCancel,
+  isFirst,
+  isLast,
   isSubmitting,
   errorMessage,
-}: FeatureCreateFormProps) {
+}: ParcelCreateFormProps) {
   const defaultValues: z.input<typeof CreateParcelDto> = {
-    name: '',
+    name: values.name ?? '',
     status: values.status ?? 'active',
   };
   const form = useAppForm({
@@ -22,18 +26,18 @@ export function ParcelCreateForm({
     validators: {
       onSubmit: CreateParcelDto,
     },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
       onSubmit({
         name: value.name,
         status: value.status,
       });
-      formApi.reset();
     },
   });
 
   return (
     <form.AppForm>
       <form
+        dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -93,7 +97,7 @@ export function ParcelCreateForm({
                 انصراف
               </button>
               <form.SubmitButton
-                label="ثبت قطعه"
+                label={isLast ? 'ثبت قطعه' : 'مرحله بعد'}
                 disabled={
                   !state.canSubmit || state.isSubmitting || isSubmitting
                 }
@@ -101,6 +105,16 @@ export function ParcelCreateForm({
             </div>
           )}
         </form.Subscribe>
+        {!isFirst && (
+          <button
+            type="button"
+            onClick={() => onBack()}
+            disabled={isSubmitting}
+            className="w-full rounded-lg px-4 py-2 text-sm text-text hover:bg-surface-hover disabled:opacity-50"
+          >
+            مرحله قبل
+          </button>
+        )}
       </form>
     </form.AppForm>
   );
