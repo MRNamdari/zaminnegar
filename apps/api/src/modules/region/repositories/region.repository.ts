@@ -37,7 +37,17 @@ export class RegionRepository extends BaseRepository<Region> {
   ): Promise<Region | null> {
     return this.repo(manager).findOne({
       where: { id },
-      relations: { parcels: {boundary: true} },
+      relations: { parcels: { boundary: true } },
+    });
+  }
+
+  findByIdWithBlocks(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<Region | null> {
+    return this.repo(manager).findOne({
+      where: { id },
+      relations: { blocks: { boundary: true } },
     });
   }
 
@@ -51,7 +61,10 @@ export class RegionRepository extends BaseRepository<Region> {
   }
 
   /** A page of regions, each with `blocksCount` and `parcelsCount` filled in. */
-  findPage(query: RegionQueryDto, projectScope: string[] | null = null): Promise<PaginatedResult<Region>> {
+  findPage(
+    query: RegionQueryDto,
+    projectScope: string[] | null = null,
+  ): Promise<PaginatedResult<Region>> {
     const qb = this.repository
       .createQueryBuilder('region')
       .loadRelationCountAndMap('region.blocksCount', 'region.blocks')

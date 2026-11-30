@@ -662,6 +662,7 @@ export const BlockResponseDto = z.strictObject({
   }),
   parcelsCount: z.number().int().describe("Number of parcels in the block. Only present in list responses").optional(),
   region: RegionResponseDto.optional(),
+  boundary: BoundaryResponseDto.optional(),
 });
 
 export type ParcelStatus = __TypedOpenapi.Schemas.ParcelStatus;
@@ -866,9 +867,9 @@ export const BlockDetailResponseDto = z.strictObject({
     return d;
   }),
   parcelsCount: z.number().int().describe("Number of parcels in the block. Only present in list responses").optional(),
+  boundary: BoundaryResponseDto,
   project: ProjectResponseDto,
   region: RegionResponseDto,
-  boundary: BoundaryResponseDto,
   parcels: z.array(ParcelResponseDto),
 });
 
@@ -1873,6 +1874,16 @@ export const get_RegionController_listParcels = {
   responses: { 200: z.array(ParcelResponseDto) },
 };
 
+export type get_RegionController_listBlocks = __TypedOpenapi.Endpoints.get_RegionController_listBlocks;
+export const get_RegionController_listBlocks = {
+  method: z.literal("GET"),
+  path: z.literal("/regions/{id}/blocks"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: z.array(BlockResponseDto) },
+};
+
 export type post_BlockController_create = __TypedOpenapi.Endpoints.post_BlockController_create;
 export const post_BlockController_create = {
   method: z.literal("POST"),
@@ -2197,6 +2208,7 @@ export const EndpointByMethod = {
     "/regions/{id}": get_RegionController_get,
     "/regions/{id}/detail": get_RegionController_getDetail,
     "/regions/{id}/parcels": get_RegionController_listParcels,
+    "/regions/{id}/blocks": get_RegionController_listBlocks,
     "/blocks": get_BlockController_list,
     "/blocks/{id}": get_BlockController_get,
     "/blocks/{id}/detail": get_BlockController_getDetail,
@@ -2330,6 +2342,7 @@ export const endpointParameterStyles = {
     "/regions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/regions/{id}/detail": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/regions/{id}/parcels": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/regions/{id}/blocks": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/blocks": {
       query: {
         page: { style: "form", explode: true, allowReserved: false },

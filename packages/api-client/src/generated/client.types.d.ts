@@ -470,6 +470,7 @@ export namespace Schemas {
      */
     parcelsCount?: number;
     region?: RegionResponseDto;
+    boundary?: BoundaryResponseDto;
   };
   export type ParcelStatus = "active" | "inactive";
   export type OwnerResponseDto = {
@@ -615,9 +616,9 @@ export namespace Schemas {
      * Number of parcels in the block. Only present in list responses
      */
     parcelsCount?: number;
+    boundary: BoundaryResponseDto;
     project: ProjectResponseDto;
     region: RegionResponseDto;
-    boundary: BoundaryResponseDto;
     parcels: Array<ParcelResponseDto>;
   };
   export type UpdateBlockDto = Partial<{
@@ -1450,6 +1451,16 @@ export namespace Endpoints {
     };
     responses: { 200: Array<Schemas.ParcelResponseDto> };
   };
+  export type get_RegionController_listBlocks = {
+    method: "GET";
+    path: "/regions/{id}/blocks";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: Array<Schemas.BlockResponseDto> };
+  };
   /**
    * Send geometry, or the boundaryId of a finished draft. The region is not sent: it is the region of the project that contains the block outline.
    */
@@ -1775,6 +1786,7 @@ export type EndpointByMethod = {
     "/regions/{id}": Endpoints.get_RegionController_get;
     "/regions/{id}/detail": Endpoints.get_RegionController_getDetail;
     "/regions/{id}/parcels": Endpoints.get_RegionController_listParcels;
+    "/regions/{id}/blocks": Endpoints.get_RegionController_listBlocks;
     "/blocks": Endpoints.get_BlockController_list;
     "/blocks/{id}": Endpoints.get_BlockController_get;
     "/blocks/{id}/detail": Endpoints.get_BlockController_getDetail;

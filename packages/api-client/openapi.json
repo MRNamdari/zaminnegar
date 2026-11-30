@@ -3176,6 +3176,45 @@
         ]
       }
     },
+    "/regions/{id}/blocks": {
+      "get": {
+        "operationId": "RegionController_listBlocks",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlockResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the blocks a region contains",
+        "tags": [
+          "regions"
+        ]
+      }
+    },
     "/blocks": {
       "post": {
         "description": "Send geometry, or the boundaryId of a finished draft. The region is not sent: it is the region of the project that contains the block outline.",
@@ -6082,6 +6121,14 @@
                 "$ref": "#/components/schemas/RegionResponseDto"
               }
             ]
+          },
+          "boundary": {
+            "description": "Only present in list responses",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -6531,14 +6578,19 @@
             "type": "integer",
             "description": "Number of parcels in the block. Only present in list responses"
           },
+          "boundary": {
+            "description": "Only present in list responses",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryResponseDto"
+              }
+            ]
+          },
           "project": {
             "$ref": "#/components/schemas/ProjectResponseDto"
           },
           "region": {
             "$ref": "#/components/schemas/RegionResponseDto"
-          },
-          "boundary": {
-            "$ref": "#/components/schemas/BoundaryResponseDto"
           },
           "parcels": {
             "type": "array",
@@ -6558,9 +6610,9 @@
           "areaM2",
           "createdAt",
           "updatedAt",
+          "boundary",
           "project",
           "region",
-          "boundary",
           "parcels"
         ]
       },

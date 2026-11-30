@@ -47,6 +47,8 @@ import { Region } from './entities/region.entity';
 import { GetRegionDetailQuery } from './queries/get-region-detail.query';
 import { GetRegionQuery } from './queries/get-region.query';
 import { ListRegionsQuery } from './queries/list-regions.query';
+import { BlockResponseDto } from '../block/dto/block-response.dto';
+import { ListRegionBlocksQuery } from '../block/queries/list-region-blocks.query';
 
 @ApiTags('regions')
 @ApiSessionAuth()
@@ -158,5 +160,18 @@ export class RegionController {
       new ListRegionParcelsQuery(id),
     );
     return (region.parcels ?? []).map(ParcelResponseDto.from);
+  }
+
+  @Get(':id/blocks')
+  @RequirePermission(Resource.block, Action.read, { idOf: Resource.region })
+  @ApiOperation({ summary: 'List the blocks a region contains' })
+  @ApiOkResponse({ type: BlockResponseDto, isArray: true })
+  async listBlocks(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<BlockResponseDto[]> {
+    const region = await this.queryBus.execute<ListRegionBlocksQuery, Region>(
+      new ListRegionBlocksQuery(id),
+    );
+    return (region.blocks ?? []).map(BlockResponseDto.from);
   }
 }
