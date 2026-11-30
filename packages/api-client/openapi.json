@@ -337,7 +337,7 @@
     },
     "/auth/password/forgot": {
       "post": {
-        "description": "Sends a code to the phone of the account. The answer is the same whether or not the account exists.",
+        "description": "Sends a code to the phone number that was named (primary or second), or to the primary phone of the named account. The answer is the same whether or not the account exists.",
         "operationId": "AuthController_forgotPassword",
         "parameters": [],
         "requestBody": {
@@ -833,6 +833,348 @@
           }
         ],
         "summary": "Activate or deactivate an account, or set its system role",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/{id}/profile": {
+      "patch": {
+        "description": "Your own account, or any account with the system-level `user:update` permission. Changing your own password needs `currentPassword`; an administrator changing someone else's does not. A new password ends every session of the account. A new phone number or second phone number is not applied: a code is sent to it and `phoneChallenge` / `secondaryPhoneChallenge` is returned; finish with `POST /users/:id/phone/confirm` or `POST /users/:id/secondary-phone/confirm`. The other fields, and removing the second number (`secondaryPhone: null`, which needs `currentPassword` from the owner), are applied at once.",
+        "operationId": "UsersController_updateProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateUserProfileResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, or `currentPassword` is missing or wrong (`CURRENT_PASSWORD_REQUIRED`, `INVALID_CURRENT_PASSWORD`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`NOT_AUTHENTICATED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`PERMISSION_DENIED`, `PRIVILEGE_ESCALATION`, `FIELD_NOT_WRITABLE`) or rejected origin (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such account (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The username belongs to another account, or the phone number is already held by an account (`USERNAME_TAKEN`, `PHONE_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Code requested too often (`OTP_COOLDOWN`, `OTP_RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change an account's username, email, password or phone numbers",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/{id}/phone/confirm": {
+      "post": {
+        "description": "Send the same new phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.",
+        "operationId": "UsersController_confirmPhone",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPhoneChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, or the code is wrong, expired or used (`INVALID_OTP`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`NOT_AUTHENTICATED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`PERMISSION_DENIED`, `PRIVILEGE_ESCALATION`, `FIELD_NOT_WRITABLE`) or rejected origin (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such account (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The phone number is now held by an account, this one included (`PHONE_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many wrong codes (`OTP_ATTEMPTS_EXCEEDED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Finish a phone number change with the code sent by SMS",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/{id}/secondary-phone/confirm": {
+      "post": {
+        "description": "Send the same second phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.",
+        "operationId": "UsersController_confirmSecondaryPhone",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPhoneChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, or the code is wrong, expired or used (`INVALID_OTP`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`NOT_AUTHENTICATED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`PERMISSION_DENIED`, `PRIVILEGE_ESCALATION`, `FIELD_NOT_WRITABLE`) or rejected origin (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such account (`USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The phone number is now held by an account, this one included (`PHONE_TAKEN`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many wrong codes (`OTP_ATTEMPTS_EXCEEDED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Finish adding or replacing the second phone number with the code sent by SMS",
         "tags": [
           "users"
         ]
@@ -4352,6 +4694,12 @@
             "type": "string",
             "example": "+989123456789"
           },
+          "secondaryPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+989123456789",
+            "description": "Verified second phone number; null when there is none"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -4390,6 +4738,7 @@
           "id",
           "username",
           "phone",
+          "secondaryPhone",
           "email",
           "activeProjectId",
           "systemRole",
@@ -4510,6 +4859,12 @@
             "nullable": true,
             "description": "Null until registration is finished"
           },
+          "secondaryPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+989123456789",
+            "description": "Verified second phone number; null when there is none"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -4537,6 +4892,7 @@
           "username",
           "phone",
           "phoneVerifiedAt",
+          "secondaryPhone",
           "email",
           "isActive",
           "systemRoleId",
@@ -4558,6 +4914,109 @@
             "description": "A system role, or null to remove it"
           }
         }
+      },
+      "UpdateUserProfileDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^(?!\\d+$)[a-z0-9_]{3,32}$",
+            "minLength": 3,
+            "maxLength": 32,
+            "example": "farmer_ali",
+            "description": "Lower case letters, digits and \"_\"; not only digits. Case-insensitive."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 320,
+            "description": "null removes the email"
+          },
+          "currentPassword": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "description": "Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account."
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 10,
+            "maxLength": 128,
+            "writeOnly": true,
+            "description": "Ends every session of the account"
+          },
+          "phone": {
+            "type": "string",
+            "example": "09123456789",
+            "description": "Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it."
+          },
+          "secondaryPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "09123456789",
+            "description": "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number."
+          }
+        }
+      },
+      "UpdateUserProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "description": "The account after the change; a new phone number is not in it until confirmed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserResponseDto"
+              }
+            ]
+          },
+          "phoneChallenge": {
+            "nullable": true,
+            "description": "Present when a new primary phone number was requested: the code that was sent to it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OtpDispatchResponseDto"
+              }
+            ]
+          },
+          "secondaryPhoneChallenge": {
+            "nullable": true,
+            "description": "Present when a new second phone number was requested: the code that was sent to it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OtpDispatchResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "user",
+          "phoneChallenge",
+          "secondaryPhoneChallenge"
+        ]
+      },
+      "ConfirmPhoneChangeDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "09123456789",
+            "pattern": "^(?:\\+98|0098|98|0)?9\\d{9}$",
+            "description": "Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
       },
       "PermissionDefinitionResponseDto": {
         "type": "object",

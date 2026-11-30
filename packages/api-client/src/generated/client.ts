@@ -147,6 +147,11 @@ export const CurrentUserResponseDto = z.strictObject({
   id: z.uuid(),
   username: z.string(),
   phone: z.string(),
+  secondaryPhone: z
+    .string()
+    .describe("Verified second phone number; null when there is none")
+    .nullable()
+    .describe("Verified second phone number; null when there is none"),
   email: z.email().nullable(),
   activeProjectId: z
     .uuid()
@@ -193,6 +198,11 @@ export const UserResponseDto = z.strictObject({
     .describe("Null until registration is finished")
     .nullable()
     .describe("Null until registration is finished"),
+  secondaryPhone: z
+    .string()
+    .describe("Verified second phone number; null when there is none")
+    .nullable()
+    .describe("Verified second phone number; null when there is none"),
   email: z.email().nullable(),
   isActive: z.boolean(),
   systemRoleId: z.uuid().nullable(),
@@ -219,6 +229,61 @@ export const UpdateUserDto = z
       .describe("A system role, or null to remove it"),
   })
   .partial();
+
+export type UpdateUserProfileDto = __TypedOpenapi.Schemas.UpdateUserProfileDto;
+export const UpdateUserProfileDto = z
+  .strictObject({
+    username: z
+      .string()
+      .min(3)
+      .max(32)
+      .regex(new RegExp("^(?!\\d+$)[a-z0-9_]{3,32}$"))
+      .describe('Lower case letters, digits and "_"; not only digits. Case-insensitive.'),
+    email: z.email().max(320).describe("null removes the email").nullable().describe("null removes the email"),
+    currentPassword: z
+      .string()
+      .describe(
+        "Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account.",
+      ),
+    newPassword: z.string().min(10).max(128).describe("Ends every session of the account"),
+    phone: z
+      .string()
+      .describe(
+        "Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it.",
+      ),
+    secondaryPhone: z
+      .string()
+      .describe(
+        "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.",
+      )
+      .nullable()
+      .describe(
+        "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.",
+      ),
+  })
+  .partial();
+
+export type UpdateUserProfileResponseDto = __TypedOpenapi.Schemas.UpdateUserProfileResponseDto;
+export const UpdateUserProfileResponseDto = z.strictObject({
+  user: UserResponseDto,
+  phoneChallenge: OtpDispatchResponseDto.and(z.record(z.string(), z.unknown()).nullable())
+    .describe("Present when a new primary phone number was requested: the code that was sent to it")
+    .nullable()
+    .describe("Present when a new primary phone number was requested: the code that was sent to it"),
+  secondaryPhoneChallenge: OtpDispatchResponseDto.and(z.record(z.string(), z.unknown()).nullable())
+    .describe("Present when a new second phone number was requested: the code that was sent to it")
+    .nullable()
+    .describe("Present when a new second phone number was requested: the code that was sent to it"),
+});
+
+export type ConfirmPhoneChangeDto = __TypedOpenapi.Schemas.ConfirmPhoneChangeDto;
+export const ConfirmPhoneChangeDto = z.strictObject({
+  phone: z
+    .string()
+    .regex(new RegExp("^(?:\\+98|0098|98|0)?9\\d{9}$"))
+    .describe("Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)"),
+  code: z.string().regex(new RegExp("^[0-9]{6}$")),
+});
 
 export type PermissionDefinitionResponseDto = __TypedOpenapi.Schemas.PermissionDefinitionResponseDto;
 export const PermissionDefinitionResponseDto = z.strictObject({
@@ -1244,6 +1309,82 @@ export const patch_UsersController_update = {
   },
 };
 
+export type patch_UsersController_updateProfile = __TypedOpenapi.Endpoints.patch_UsersController_updateProfile;
+export const patch_UsersController_updateProfile = {
+  method: z.literal("PATCH"),
+  path: z.literal("/users/{id}/profile"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateUserProfileDto },
+  responses: {
+    200: UpdateUserProfileResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    429: ErrorResponseDto,
+  },
+};
+
+export type post_UsersController_confirmPhone = __TypedOpenapi.Endpoints.post_UsersController_confirmPhone;
+export const post_UsersController_confirmPhone = {
+  method: z.literal("POST"),
+  path: z.literal("/users/{id}/phone/confirm"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: ConfirmPhoneChangeDto },
+  responses: {
+    200: UserResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    429: ErrorResponseDto,
+  },
+};
+
+export type post_UsersController_confirmSecondaryPhone =
+  __TypedOpenapi.Endpoints.post_UsersController_confirmSecondaryPhone;
+export const post_UsersController_confirmSecondaryPhone = {
+  method: z.literal("POST"),
+  path: z.literal("/users/{id}/secondary-phone/confirm"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: ConfirmPhoneChangeDto },
+  responses: {
+    200: UserResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    429: ErrorResponseDto,
+  },
+};
+
 export type get_PermissionsController_list = __TypedOpenapi.Endpoints.get_PermissionsController_list;
 export const get_PermissionsController_list = {
   method: z.literal("GET"),
@@ -2024,6 +2165,8 @@ export const EndpointByMethod = {
     "/auth/session/renew": post_AuthController_renew,
     "/auth/password/forgot": post_AuthController_forgotPassword,
     "/auth/password/reset": post_AuthController_resetPassword,
+    "/users/{id}/phone/confirm": post_UsersController_confirmPhone,
+    "/users/{id}/secondary-phone/confirm": post_UsersController_confirmSecondaryPhone,
     "/projects/{projectId}/roles": post_ProjectRolesController_create,
     "/projects/{projectId}/members": post_ProjectMembersController_add,
     "/projects": post_ProjectController_create,
@@ -2071,6 +2214,7 @@ export const EndpointByMethod = {
   },
   patch: {
     "/users/{id}": patch_UsersController_update,
+    "/users/{id}/profile": patch_UsersController_updateProfile,
     "/projects/{projectId}/roles/{roleId}": patch_ProjectRolesController_update,
     "/projects/{projectId}/members/{userId}": patch_ProjectMembersController_changeRole,
     "/projects/{id}": patch_ProjectController_update,
@@ -2232,6 +2376,7 @@ export const endpointParameterStyles = {
   },
   patch: {
     "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/users/{id}/profile": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/projects/{projectId}/roles/{roleId}": {
       path: {
         projectId: { style: "simple", explode: false, allowReserved: false },
@@ -2259,6 +2404,8 @@ export const endpointParameterStyles = {
     "/owners/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   post: {
+    "/users/{id}/phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/users/{id}/secondary-phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/projects/{projectId}/roles": { path: { projectId: { style: "simple", explode: false, allowReserved: false } } },
     "/projects/{projectId}/members": { path: { projectId: { style: "simple", explode: false, allowReserved: false } } },
     "/parcels/{id}/owners": { path: { id: { style: "simple", explode: false, allowReserved: false } } },

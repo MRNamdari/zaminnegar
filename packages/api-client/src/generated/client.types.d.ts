@@ -96,6 +96,10 @@ export namespace Schemas {
     id: string;
     username: string;
     phone: string;
+    /**
+     * Verified second phone number; null when there is none
+     */
+    secondaryPhone: string | null;
     email: string | null;
     /**
      * The project chosen with PUT /auth/session/project; null until chosen
@@ -137,6 +141,10 @@ export namespace Schemas {
      * Null until registration is finished
      */
     phoneVerifiedAt: Date | null;
+    /**
+     * Verified second phone number; null when there is none
+     */
+    secondaryPhone: string | null;
     email: string | null;
     isActive: boolean;
     systemRoleId: string | null;
@@ -153,6 +161,50 @@ export namespace Schemas {
      */
     systemRoleId: string | null;
   }>;
+  export type UpdateUserProfileDto = Partial<{
+    /**
+     * Lower case letters, digits and "_"; not only digits. Case-insensitive.
+     */
+    username: string;
+    /**
+     * null removes the email
+     */
+    email: string | null;
+    /**
+     * Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account.
+     */
+    currentPassword: string;
+    /**
+     * Ends every session of the account
+     */
+    newPassword: string;
+    /**
+     * Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it.
+     */
+    phone: string;
+    /**
+     * A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.
+     */
+    secondaryPhone: string | null;
+  }>;
+  export type UpdateUserProfileResponseDto = {
+    user: UserResponseDto;
+    /**
+     * Present when a new primary phone number was requested: the code that was sent to it
+     */
+    phoneChallenge: (OtpDispatchResponseDto & (Record<string, unknown> | null)) | null;
+    /**
+     * Present when a new second phone number was requested: the code that was sent to it
+     */
+    secondaryPhoneChallenge: (OtpDispatchResponseDto & (Record<string, unknown> | null)) | null;
+  };
+  export type ConfirmPhoneChangeDto = {
+    /**
+     * Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)
+     */
+    phone: string;
+    code: string;
+  };
   export type PermissionDefinitionResponseDto = {
     resource: Resource;
     action: Action;
@@ -784,7 +836,7 @@ export namespace Endpoints {
     responses: { 200: Schemas.CurrentUserResponseDto; 401: Schemas.ErrorResponseDto; 403: Schemas.ErrorResponseDto };
   };
   /**
-   * Sends a code to the phone of the account. The answer is the same whether or not the account exists.
+   * Sends a code to the phone number that was named (primary or second), or to the primary phone of the named account. The answer is the same whether or not the account exists.
    */
   export type post_AuthController_forgotPassword = {
     method: "POST";
@@ -890,6 +942,75 @@ export namespace Endpoints {
       403: Schemas.ErrorResponseDto;
       404: Schemas.ErrorResponseDto;
       409: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Your own account, or any account with the system-level `user:update` permission. Changing your own password needs `currentPassword`; an administrator changing someone else's does not. A new password ends every session of the account. A new phone number or second phone number is not applied: a code is sent to it and `phoneChallenge` / `secondaryPhoneChallenge` is returned; finish with `POST /users/:id/phone/confirm` or `POST /users/:id/secondary-phone/confirm`. The other fields, and removing the second number (`secondaryPhone: null`, which needs `currentPassword` from the owner), are applied at once.
+   */
+  export type patch_UsersController_updateProfile = {
+    method: "PATCH";
+    path: "/users/{id}/profile";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.UpdateUserProfileDto;
+    };
+    responses: {
+      200: Schemas.UpdateUserProfileResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Send the same new phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.
+   */
+  export type post_UsersController_confirmPhone = {
+    method: "POST";
+    path: "/users/{id}/phone/confirm";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.ConfirmPhoneChangeDto;
+    };
+    responses: {
+      200: Schemas.UserResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Send the same second phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.
+   */
+  export type post_UsersController_confirmSecondaryPhone = {
+    method: "POST";
+    path: "/users/{id}/secondary-phone/confirm";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.ConfirmPhoneChangeDto;
+    };
+    responses: {
+      200: Schemas.UserResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
     };
   };
   export type get_PermissionsController_list = {
@@ -1622,6 +1743,8 @@ export type EndpointByMethod = {
     "/auth/session/renew": Endpoints.post_AuthController_renew;
     "/auth/password/forgot": Endpoints.post_AuthController_forgotPassword;
     "/auth/password/reset": Endpoints.post_AuthController_resetPassword;
+    "/users/{id}/phone/confirm": Endpoints.post_UsersController_confirmPhone;
+    "/users/{id}/secondary-phone/confirm": Endpoints.post_UsersController_confirmSecondaryPhone;
     "/projects/{projectId}/roles": Endpoints.post_ProjectRolesController_create;
     "/projects/{projectId}/members": Endpoints.post_ProjectMembersController_add;
     "/projects": Endpoints.post_ProjectController_create;
@@ -1669,6 +1792,7 @@ export type EndpointByMethod = {
   };
   patch: {
     "/users/{id}": Endpoints.patch_UsersController_update;
+    "/users/{id}/profile": Endpoints.patch_UsersController_updateProfile;
     "/projects/{projectId}/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
     "/projects/{projectId}/members/{userId}": Endpoints.patch_ProjectMembersController_changeRole;
     "/projects/{id}": Endpoints.patch_ProjectController_update;
