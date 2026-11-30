@@ -305,17 +305,18 @@
 /* =========================================
    RADIUS & SQUIRCLE
 ========================================= */
+@supports not (-moz-appearance: none) {
+  [class*='rounded'] {
+    --radius-xs: calc(0.125rem * 3);
+    --radius-sm: calc(0.25rem * 3);
+    --radius-md: calc(0.375rem * 3);
+    --radius-lg: calc(0.5rem * 3);
+    --radius-xl: calc(0.75rem * 3);
+    --radius-2xl: calc(1rem * 3);
+    --radius-3xl: calc(1.5rem * 3);
+    --radius-4xl: calc(2rem * 3);
+    --radius-full: infinite;
 
-[class*='rounded'] {
-  --radius-xs: calc(0.125rem * 3);
-  --radius-sm: calc(0.25rem * 3);
-  --radius-md: calc(0.375rem * 3);
-  --radius-lg: calc(0.5rem * 3);
-  --radius-xl: calc(0.75rem * 3);
-  --radius-2xl: calc(1rem * 3);
-  --radius-3xl: calc(1.5rem * 3);
-  --radius-4xl: calc(2rem * 3);
-  --radius-full: infinite;
-
-  corner-shape: squircle;
+    corner-shape: squircle;
+  }
 }
