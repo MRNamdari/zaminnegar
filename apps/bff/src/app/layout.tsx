@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/app/_components/providers/ToastProvider';
+import { GlobalScrollbarController } from '@/app/_components/providers/GlobalScrollbarController';
 import { QueryProviders } from './_lib/QueryProviders';
 
 const geistSans = Geist({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       >
         <body className="h-svh overflow-hidden bg-(--app-surface) text-foreground">
           {children}
+          <GlobalScrollbarController />
           <ToastProvider />
         </body>
       </html>
