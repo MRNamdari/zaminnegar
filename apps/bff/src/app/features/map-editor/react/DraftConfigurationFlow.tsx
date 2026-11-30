@@ -1,6 +1,7 @@
 'use client';
 
-import { Activity, useRef, useState, type ComponentType } from 'react';
+import { useRef, useState, type ComponentType } from 'react';
+import type { AreaFeature } from '../core/schemas';
 import type { Draft } from '../domain/lifecycle';
 import { useWorkspaceActions, useWorkspaceState } from './hooks';
 import { Dialog } from '@/app/_components/Dialog';
@@ -21,7 +22,7 @@ export interface DraftConfigurationStepProps<
   onSubmit: (values: Partial<V>) => void;
 
   /** Return to the preceding step without losing submitted values. */
-  onBack: () => void;
+  onBack: (values?: Partial<V>) => void;
 
   /** Cancel the entire drawing/configuration session. */
   onCancel: () => void;
@@ -51,6 +52,13 @@ export interface DraftConfigurationFlowProps<
 > {
   /** Ordered forms. The final form submission automatically creates the feature. */
   steps: readonly DraftConfigurationStep<V>[];
+  /** Additional classes for the configuration dialog. */
+  dialogClassName?: string;
+  /** Runs after the feature has been created successfully. */
+  onComplete?: (
+    feature: AreaFeature,
+    values: Readonly<Partial<V>>,
+  ) => void | Promise<void>;
 }
 
 /**
@@ -59,6 +67,8 @@ export interface DraftConfigurationFlowProps<
  */
 export function DraftConfigurationFlow<V extends Record<string, unknown>>({
   steps,
+  dialogClassName,
+  onComplete,
 }: DraftConfigurationFlowProps<V>) {
   const { lifecycle } = useWorkspaceState();
 
@@ -74,6 +84,8 @@ export function DraftConfigurationFlow<V extends Record<string, unknown>>({
       draft={configuring?.draft}
       dialogOpen={configuring?.dialogOpen ?? false}
       steps={steps}
+      dialogClassName={dialogClassName}
+      onComplete={onComplete}
     />
   );
 }
@@ -83,12 +95,16 @@ interface DraftConfigurationSessionProps<V extends Record<string, unknown>> {
   /** False after the dialog was closed without submitting; the draft (and what was entered) is kept. */
   dialogOpen: boolean;
   steps: readonly DraftConfigurationStep<V>[];
+  dialogClassName?: string;
+  onComplete?: DraftConfigurationFlowProps<V>['onComplete'];
 }
 
 function DraftConfigurationSession<V extends Record<string, unknown>>({
   draft,
   dialogOpen,
   steps,
+  dialogClassName,
+  onComplete,
 }: DraftConfigurationSessionProps<V>) {
   const actions = useWorkspaceActions();
 
@@ -102,7 +118,7 @@ function DraftConfigurationSession<V extends Record<string, unknown>>({
 
   const submittingRef = useRef(false);
 
-  const handleSubmit = (stepValues: Partial<V>) => {
+  const handleSubmit = async (stepValues: Partial<V>) => {
     if (submittingRef.current) return;
 
     const nextValues: Partial<V> = {
@@ -121,18 +137,22 @@ function DraftConfigurationSession<V extends Record<string, unknown>>({
     submittingRef.current = true;
     setSubmitting(true);
 
-    const result = actions.completeDraftConfiguration(nextValues);
+    const result = await actions.completeDraftConfiguration(nextValues);
 
     if (result.isErr()) {
       submittingRef.current = false;
       setSubmitting(false);
       setErrorMessage(result.error.message);
+      return;
     }
 
-    if (result.isOk()){
-      submittingRef.current = false;
-      setSubmitting(false)
+    try {
+      await onComplete?.(result.value, nextValues);
+    } catch (error) {
+      console.error('Post-creation draft action failed:', error);
     }
+    submittingRef.current = false;
+    setSubmitting(false);
   };
 
   const handleCancel = () => {
@@ -152,19 +172,24 @@ function DraftConfigurationSession<V extends Record<string, unknown>>({
       }}
       title={steps[stepIndex]?.label}
       description={steps[stepIndex]?.description}
+      className={dialogClassName}
       closeOnBackdropClick={false}
       closeOnEscape={false}
     >
-      {draft &&
-        steps.map((step, index) => (
+      {draft && steps[stepIndex] && (() => {
+        const step = steps[stepIndex];
+        return (
           <step.component
             key={step.id}
             draft={draft}
             values={values}
             onSubmit={handleSubmit}
-            onBack={() => {
+            onBack={(backValues) => {
               if (stepIndex > 0) {
                 setErrorMessage(undefined);
+                if (backValues) {
+                  setValues((current) => ({ ...current, ...backValues }));
+                }
                 setStepIndex((current) => current - 1);
               }
             }}
@@ -174,7 +199,8 @@ function DraftConfigurationSession<V extends Record<string, unknown>>({
             isSubmitting={submitting}
             errorMessage={errorMessage}
           />
-        ))}
+        );
+      })()}
     </Dialog>
   );
 }
