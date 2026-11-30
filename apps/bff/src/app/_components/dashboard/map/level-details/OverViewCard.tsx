@@ -1,24 +1,25 @@
-import { toPersianNumber } from "@/app/util";
-import { ParcelDetailResponseDto, RegionDetailResponseDto, BlockDetailResponseDto } from "@zaminnegar/api-client";
-import { SvgPolygon } from "../../SvgPolygon";
+import { toPersianNumber } from '@/app/util';
+import {
+  ParcelDetailResponseDto,
+  RegionDetailResponseDto,
+  BlockDetailResponseDto,
+} from '@zaminnegar/api-client';
+import { SvgPolygon } from '../../SvgPolygon';
 
 type FeatureDetails =
-  | ParcelDetailResponseDto
-  | RegionDetailResponseDto
-  | BlockDetailResponseDto;
+  ParcelDetailResponseDto | RegionDetailResponseDto | BlockDetailResponseDto;
 
 interface CardOverViewProps {
-    data: FeatureDetails;
-    level: string;
+  data: FeatureDetails;
+  level: string;
 }
 
-export default function OverViewCard({data, level}: CardOverViewProps) {
-
+export default function OverViewCard({ data, level }: CardOverViewProps) {
   return (
     <div className="bg-surface w-full h-40 rounded-xl p-4 grid lg:grid-cols-2 ">
       <div className="h-full flex flex-col justify-between items-start shrink-0">
         <span className="text-text text-sm">
-          { level === 'parcel' ? (
+          {level === 'parcel' ? (
             <p>قطعه</p>
           ) : level === 'block' ? (
             <p>بلوک</p>
@@ -26,15 +27,27 @@ export default function OverViewCard({data, level}: CardOverViewProps) {
             <p>منطقه</p>
           ) : (
             <p>بخش مورد نظر یافت نشد!</p>
-          )
-          }
+          )}
         </span>
-        <span className="text-text text-3xl font-semibold mb-5">{data.name}</span>
-        <span className="text-text text-3xl font-semibold">{toPersianNumber(data.areaM2/10000)}</span>
+        <span className="text-text text-3xl font-semibold mb-5">
+          {data.name}
+        </span>
+        <span className="text-text text-3xl font-semibold">
+          {toPersianNumber(data.areaM2 / 10000)}
+        </span>
         <span>هکتار</span>
       </div>
       <div className=" w-32 h-32">
-        <SvgPolygon className="" polygon={data.boundary.geometry} />
+        <SvgPolygon
+          polygon={data.boundary.geometry}
+          className={
+            level === 'parcel'
+              ? 'fill-map-yellow/20 stroke-map-yellow'
+              : level === 'block'
+                ? 'fill-map-blue/20 stroke-map-blue'
+                : 'fill-map-green/20 stroke-map-green'
+          }
+        />
       </div>
     </div>
   );
