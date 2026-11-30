@@ -24,8 +24,11 @@ export const PROJECT_FIELD_POLICY: Readonly<Record<string, readonly string[]>> =
   'member:update': ['roleId'],
 };
 
+/** Properties of a `user` record that its owner, or a holder of `user:update`, may change through the profile update. */
+export const USER_PROFILE_FIELDS = ['username', 'email', 'phone', 'secondaryPhone', 'password'] as const;
+
 export const SYSTEM_FIELD_POLICY: Readonly<Record<string, readonly string[]>> = {
-  'user:update': ['isActive', 'systemRoleId'],
+  'user:update': ['isActive', 'systemRoleId', ...USER_PROFILE_FIELDS],
 };
 
 /** Marker `permittedFieldsOf` returns for a rule that has no field restriction. */

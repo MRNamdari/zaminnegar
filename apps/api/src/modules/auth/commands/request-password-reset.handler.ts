@@ -9,7 +9,7 @@ import { otpSubjectKey, parseIdentifier } from '../utils/account-identifier';
 import { RequestPasswordResetCommand } from './request-password-reset.command';
 
 /**
- * Sends a reset code to the phone of the named account. The response is identical for unknown or deactivated
+ * Sends a reset code to the phone number that was named, or to the primary phone of the named account. The response is identical for unknown or deactivated
  * accounts (a decoy challenge is stored instead, so limits and timing match; nothing is sent).
  */
 @CommandHandler(RequestPasswordResetCommand)
@@ -38,7 +38,13 @@ export class RequestPasswordResetHandler implements ICommandHandler<
           userId: account?.id ?? null,
           ip,
         });
-        return { ...issued, deliverTo: account?.phone ?? null };
+        // The code goes to the number that was named; a username means the primary number.
+        const deliverTo = !account
+          ? null
+          : identifier.kind === 'phone'
+            ? identifier.phone
+            : account.phone;
+        return { ...issued, deliverTo };
       },
     );
 

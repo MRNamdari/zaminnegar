@@ -10,6 +10,7 @@ import {
 import {
   PROJECT_FIELD_POLICY,
   SYSTEM_FIELD_POLICY,
+  USER_PROFILE_FIELDS,
   type AppAbility,
   type AppRule,
 } from './app-ability';
@@ -30,7 +31,8 @@ export function projectConditions(
  *   system level   unconditional rules: a system role applies to every project (and to system-only resources)
  *   project level  every rule is pinned to the projects of the memberships that grant it, so a role held in one
  *                  project says nothing about any other
- *   own records    built in, not stored: everyone may read their own account and membership and leave a project
+ *   own records    built in, not stored: everyone may read their own account, edit its profile fields (not its
+ *                  status or system role), read their own membership and leave a project
  *
  * Nothing here is derived from request input.
  */
@@ -65,6 +67,12 @@ export class AbilityFactory {
       {
         action: Action.read,
         subject: Resource.user,
+        conditions: { id: userId },
+      },
+      {
+        action: Action.update,
+        subject: Resource.user,
+        fields: [...USER_PROFILE_FIELDS],
         conditions: { id: userId },
       },
       { action: Action.read, subject: Resource.member, conditions: { userId } },

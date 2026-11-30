@@ -36,6 +36,7 @@ import { RolePermissionService } from './services/role-permission.service';
 import { SessionCookieService } from './services/session-cookie.service';
 import { SessionService } from './services/session.service';
 import { SuperadminBootstrapService } from './services/superadmin-bootstrap.service';
+import { UserEditAccessService } from './services/user-edit-access.service';
 import { ConsoleSmsGateway } from './sms/console-sms.gateway';
 import { SimorghSmsGateway } from './sms/simorgh-sms.gateway';
 import { SmsGateway } from './sms/sms.gateway';
@@ -79,12 +80,12 @@ import { SmsGateway } from './sms/sms.gateway';
     {
       provide: SmsGateway,
       inject: [AUTH_CONFIG, ConfigService],
-      useFactory: (access: AuthConfig, config: ConfigService): SmsGateway => {
-        if (access.sms.driver === 'simorgh')
+      useFactory: (auth: AuthConfig, config: ConfigService): SmsGateway => {
+        if (auth.sms.driver === 'simorgh')
           return new SimorghSmsGateway(config);
         if (
           config.get<string>('NODE_ENV') === 'production' &&
-          !access.sms.allowConsoleInProduction
+          !auth.sms.allowConsoleInProduction
         ) {
           throw new Error(
             'SMS_DRIVER=console would print one-time codes to the log; configure a real SMS driver for production',
@@ -107,6 +108,7 @@ import { SmsGateway } from './sms/sms.gateway';
     ProjectMembershipService,
     RolePermissionService,
     SuperadminBootstrapService,
+    UserEditAccessService,
     ...AccessCommandHandlers,
     ...AccessQueryHandlers,
     // Order matters: authenticate first, then authorize.

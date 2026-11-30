@@ -1,5 +1,6 @@
 import { AddProjectMemberHandler } from './add-project-member.handler';
 import { ChangeMemberRoleHandler } from './change-member-role.handler';
+import { ConfirmPhoneChangeHandler } from './confirm-phone-change.handler';
 import { CreateProjectRoleHandler } from './create-project-role.handler';
 import { DeleteProjectRoleHandler } from './delete-project-role.handler';
 import { LoginHandler } from './login.handler';
@@ -12,6 +13,7 @@ import { RequestPasswordResetHandler } from './request-password-reset.handler';
 import { ResetPasswordHandler } from './reset-password.handler';
 import { UpdateProjectRoleHandler } from './update-project-role.handler';
 import { UpdateUserHandler } from './update-user.handler';
+import { UpdateUserProfileHandler } from './update-user-profile.handler';
 import { VerifyRegistrationHandler } from './verify-registration.handler';
 
 export const AccessCommandHandlers = [
@@ -24,6 +26,8 @@ export const AccessCommandHandlers = [
   RequestPasswordResetHandler,
   ResetPasswordHandler,
   UpdateUserHandler,
+  UpdateUserProfileHandler,
+  ConfirmPhoneChangeHandler,
   CreateProjectRoleHandler,
   UpdateProjectRoleHandler,
   DeleteProjectRoleHandler,
