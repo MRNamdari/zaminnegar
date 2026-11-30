@@ -28,13 +28,13 @@ function OverViewInfoCard({ data, level }: OverViewInfoPrCardProps) {
     case 'region':
       cards = (
         <>
-          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-lg">
+          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-xl">
             <span className="text-sm font-medium">تعداد بلوک</span>
             <span className="text-2xl font-semibold">
               {toPersianNumber(data.blocks.length)}
             </span>
           </div>
-          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-lg">
+          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-xl">
             <span className="text-sm font-medium">تعداد قطعه</span>
             <span className="text-2xl font-semibold">
               {toPersianNumber(data.parcels.length)}
@@ -47,11 +47,11 @@ function OverViewInfoCard({ data, level }: OverViewInfoPrCardProps) {
     case 'block':
       cards = (
         <>
-          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-lg">
+          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-xl">
             <span className="text-sm font-medium">نام منطقه</span>
             <span className="text-2xl font-semibold">{data.region?.name}</span>
           </div>
-          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-lg">
+          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-xl">
             <span className="text-sm font-medium">تعداد قطعه</span>
             <span className="text-2xl font-semibold">
               {toPersianNumber(data.parcels.length)}
@@ -64,11 +64,11 @@ function OverViewInfoCard({ data, level }: OverViewInfoPrCardProps) {
     case 'parcel':
       cards = (
         <>
-          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-lg">
+          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-xl">
             <span className="text-sm font-medium">نام منطقه</span>
             <span className="text-2xl font-semibold">{data.region?.name}</span>
           </div>
-          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-lg">
+          <div className="w-1/2 p-5 flex items-center justify-between bg-surface rounded-xl">
             <span className="text-sm font-medium">نام بلوک</span>
             <span className="text-2xl font-semibold">{data.block?.name}</span>
           </div>
@@ -100,10 +100,10 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
   return (
     <div className="w-full flex flex-col gap-7 mt-4">
       <div className="w-full flex items-center justify-between gap-5">
-        <button className="flex items-center gap-2 w-content p-4 rounded-2xl bg-action-error/20 text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed">
+        <button className="flex items-center gap-2 w-content p-4 rounded-xl bg-action-error/20 text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed">
           <Trash stroke="var(--app-error)" />
         </button>
-        <button className="flex items-center justify-start gap-2 w-full p-4 rounded-lg bg-action-secondary text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed">
+        <button className="flex items-center justify-start gap-2 w-full p-4 rounded-xl bg-action-secondary text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed">
           <Pencil stroke="var(--app-primary)" />
           ویرایش {levelFeature}
         </button>
