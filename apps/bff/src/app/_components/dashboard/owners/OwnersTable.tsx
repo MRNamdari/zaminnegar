@@ -36,7 +36,11 @@ import type { OwnerParcelShare } from './owners-forms/OwnerParcelsStep';
 // Component
 // ========================================
 
-export default function OwnersTable() {
+export default function OwnersTable({
+  showSearch = true,
+}: {
+  showSearch?: boolean;
+}) {
   const queryClient = useQueryClient();
   // ========================================
   // States
@@ -312,7 +316,7 @@ export default function OwnersTable() {
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
+      {showSearch && <Search onSearch={setSearch} />}
 
       {isError ? (
         <div className="py-10 text-center text-red-400">
