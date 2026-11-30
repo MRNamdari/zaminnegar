@@ -12,11 +12,17 @@ import {
   useWorkspaceActions,
   useWorkspaceState,
   useViewState,
+  type DraftConfigurationStep,
+  type AreaFeature,
 } from '@/app/features/map-editor';
 import { LEVELS, type Level } from '@/app/features/map-editor/core/schemas';
 import LevelDetails from '@/app/_components/dashboard/map/level-details/LevelDetails';
 import { ResizableSplit } from '@/app/_components/dashboard/map/ResizableSplit';
 import LevelManagement from '@/app/_components/dashboard/map/LevelManagement';
+import { ParcelCreateForm } from '@/app/_components/dashboard/map/ParcelCreateForm';
+import { ParcelOwnersForm } from '@/app/_components/dashboard/map/ParcelOwnersForm';
+import type { FeatureCreateValues } from '@/app/_components/dashboard/map/feature-create-form.types';
+import { api } from '@/app/_lib/api.client';
 
 export default function MapPage() {
   return (
@@ -80,6 +86,57 @@ function MapPageContent() {
   );
 
   const hasSelection = !!selectedFeatureId && !!selectedFeature;
+  const parcelSteps: DraftConfigurationStep<FeatureCreateValues>[] = [
+    {
+      id: 'parcel-information',
+      label: 'مشخصات قطعه',
+      description: 'اطلاعات اولیه قطعه جدید را وارد کنید.',
+      component: ParcelCreateForm,
+    },
+    {
+      id: 'parcel-owners',
+      label: 'مالکان قطعه',
+      description: 'مالکان و درصد سهم هرکدام را مشخص کنید.',
+      component: ParcelOwnersForm,
+    },
+  ];
+  const featureSteps: DraftConfigurationStep<FeatureCreateValues>[] = [
+    {
+      id: 'feature-information',
+      label: 'مشخصات محدوده',
+      description: 'اطلاعات اولیه محدوده جدید را وارد کنید.',
+      component: FeatureCreateForm,
+    },
+  ];
+
+  const assignParcelOwners = async (
+    feature: AreaFeature,
+    values: Readonly<Partial<FeatureCreateValues>>,
+  ) => {
+    if (feature.properties.level !== 'parcel' || !('ownerships' in values)) {
+      return;
+    }
+
+    const ownerships = values.ownerships;
+    if (!ownerships?.length) return;
+
+    try {
+      for (const ownership of ownerships) {
+        await api.client.post('/parcels/{id}/owners', {
+          path: { id: feature.id },
+          body: ownership,
+        });
+      }
+      toast.success('قطعه و مالکان آن با موفقیت ثبت شدند.');
+    } catch (error) {
+      console.error('خطا در ثبت مالکان قطعه:', error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'قطعه ثبت شد، اما ثبت مالکیت‌ها با خطا مواجه شد.',
+      );
+    }
+  };
 
   return (
     <div className="flex h-full overflow-hidden">
@@ -148,14 +205,11 @@ function MapPageContent() {
               />
 
               <DraftConfigurationFlow
-                steps={[
-                  {
-                    id: 'feature-information',
-                    label: 'مشخصات محدوده',
-                    description: 'اطلاعات اولیه محدوده جدید را وارد کنید.',
-                    component: FeatureCreateForm,
-                  },
-                ]}
+                steps={activeLevel === 'parcel' ? parcelSteps : featureSteps}
+                dialogClassName={
+                  activeLevel === 'parcel' ? 'sm:max-w-3xl' : undefined
+                }
+                onComplete={assignParcelOwners}
               />
             </>
           }
