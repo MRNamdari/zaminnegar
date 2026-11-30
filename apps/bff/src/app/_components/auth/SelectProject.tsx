@@ -95,8 +95,8 @@ export default function SelectProject({
             return (
               <div
                 key={project.id}
-                className={`group relative w-full overflow-hidden rounded-2xl p-5 text-right transition-all duration-300 ${
-                  isActive ? 'bg-action-secondary' : 'bg-surface'
+                className={` group relative w-full overflow-hidden rounded-2xl p-5 text-right transition-all duration-300 ${
+                  isActive ? 'border border-border bg-action-secondary' : 'bg-surface'
                 }`}
               >
                 <button
@@ -123,7 +123,7 @@ export default function SelectProject({
                       <h3
                         className={`truncate text-base font-bold transition-colors ${
                           isActive
-                            ? 'text-primary'
+                            ? 'text-white'
                             : 'text-foreground group-hover:text-primary'
                         }`}
                       >
@@ -134,8 +134,8 @@ export default function SelectProject({
                     <div
                       className={`flex size-12 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 ${
                         isActive
-                          ? 'bg-primary text-white'
-                          : 'bg-background-contrast text-action-primary'
+                          ? 'bg-surface text-text'
+                          : 'bg-background-contrast text-surface'
                       }`}
                     >
                       <FolderOpen size={23} strokeWidth={1.8} />
