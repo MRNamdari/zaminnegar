@@ -106,7 +106,7 @@ export async function applySetCookies(
     } catch {
       console.warn(
         `[bff] The API sent a new "${name}" cookie while rendering a Server Component; Next cannot store it. ` +
-          'See the session rotation note: raise SESSION_ROTATION_INTERVAL_SECONDS on the API.',
+          'Session renewal must run in the browser or a Server Action.',
       );
     }
   }
