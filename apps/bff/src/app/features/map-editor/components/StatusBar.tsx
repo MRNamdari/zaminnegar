@@ -10,7 +10,7 @@ import {
 } from '../react/hooks';
 
 const button =
-  'rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer bg-surface-raised-hover hover:bg-surface-muted-hover';
+  'rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer bg-surface-hover hover:bg-surface-muted-hover';
 
 /** Shows the geometry lifecycle and offers the actions valid in the current state. */
 export function StatusBar() {
@@ -177,7 +177,7 @@ export function StatusBar() {
     <div
       role="status"
       dir="rtl"
-      className="absolute bottom-3 left-1/2 z-20 flex max-w-[70%] -translate-x-1/2 items-center gap-3 rounded-xl bg-surface-raised px-4 py-2 text-xs font-medium shadow"
+      className="absolute bottom-3 left-1/2 z-20 flex max-w-[70%] -translate-x-1/2 items-center gap-3 rounded-xl bg-surface px-4 py-2 text-xs font-medium shadow"
     >
       <span>{message}</span>
       {controls}
