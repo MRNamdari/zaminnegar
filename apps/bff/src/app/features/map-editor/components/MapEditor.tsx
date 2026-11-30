@@ -17,6 +17,7 @@ export interface MapEditorComponents {
   Controls: ComponentType;
   ViewModeToggle: ComponentType;
   StatusBar: ComponentType;
+  children?: React.ReactNode
 }
 
 export interface MapEditorProps {
@@ -48,6 +49,7 @@ export default function MapEditor({ className = "", components = {} }: MapEditor
           {ui.texts.loading}
         </div>
       )}
+      {components.children}
     </div>
   );
 }
