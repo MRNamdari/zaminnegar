@@ -18,6 +18,37 @@ body {
   font-weight: 200;
 }
 
+* {
+  scrollbar-gutter: stable;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.global-scroll-indicator {
+  position: absolute;
+  z-index: 2147483646;
+  border-radius: 9999px;
+  background-color: #2b2a2a;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+body > .global-scroll-indicator {
+  position: fixed;
+}
+
+html[data-theme='dark'] .global-scroll-indicator {
+  background-color: #bcff40;
+}
+
+.global-scroll-indicator.is-visible {
+  opacity: 0.75;
+}
+
 /* =========================================
    Dialog animations
    ========================================= */
@@ -143,7 +174,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ui-dialog,
   .ui-dialog::backdrop,
-  [popover] {
+  [popover],
+  .global-scroll-indicator {
     transition: none !important;
     animation: none !important;
   }
