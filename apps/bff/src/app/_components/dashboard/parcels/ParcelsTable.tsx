@@ -23,12 +23,14 @@ import {
   useUpdateParcelMutation,
 } from '@/app/features/parcels/mutation';
 import ParcelsUpdateForm from './ParcelsUpdateForm';
+import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
 
 export default function ParcelsTable() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [selectedParcel, setSelectedParcel] = useState<Parcel>();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editStep, setEditStep] = useState<0 | 1>(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const parcelsQuery = api.get('/parcels').queryOptions;
@@ -43,6 +45,7 @@ export default function ParcelsTable() {
 
   const handleEditParcel = (parcel: Parcel) => {
     setSelectedParcel(parcel);
+    setEditStep(0);
     setIsEditDialogOpen(true);
   };
 
@@ -73,24 +76,63 @@ export default function ParcelsTable() {
     toast.success('قطعه با موفقیت حذف شد');
   };
 
-  const handleUpdateParcel = async (value: UpdateParcelDto) => {
+  const handleUpdateParcel = async (
+    value: UpdateParcelDto,
+    ownerships: ParcelOwnershipShare[],
+    initialOwnerships: ParcelOwnershipShare[],
+  ) => {
     if (!selectedParcel) return;
 
-    const result = await updateParcelMutation.mutateAsync({
-      id: selectedParcel.id,
-      value,
-    });
-    if (!result.success) {
-      toast.error(result.message);
-      return;
-    }
+    try {
+      const result = await updateParcelMutation.mutateAsync({
+        id: selectedParcel.id,
+        value,
+      });
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
 
-    await queryClient.invalidateQueries({
-      queryKey: parcelsQuery.queryKey,
-    });
-    setIsEditDialogOpen(false);
-    setSelectedParcel(undefined);
-    toast.success('قطعه با موفقیت ویرایش شد');
+      try {
+        await saveParcelOwnerships(
+          selectedParcel.id,
+          initialOwnerships,
+          ownerships,
+        );
+      } catch (error) {
+        console.error('خطا در ذخیره مالکین قطعه:', error);
+        await invalidateParcelQueries(selectedParcel.id);
+        setIsEditDialogOpen(false);
+        setSelectedParcel(undefined);
+        toast.error(
+          `اطلاعات قطعه ذخیره شد، اما بروزرسانی مالکین کامل نشد${
+            error instanceof Error ? `: ${error.message}` : '.'
+          }`,
+        );
+        return;
+      }
+
+      await invalidateParcelQueries(selectedParcel.id);
+      setIsEditDialogOpen(false);
+      setSelectedParcel(undefined);
+      toast.success('اطلاعات قطعه و مالکین با موفقیت ویرایش شد');
+    } catch (error) {
+      console.error('خطا در ویرایش قطعه:', error);
+      toast.error(
+        error instanceof Error ? error.message : 'ویرایش قطعه ناموفق بود.',
+      );
+    }
+  };
+
+  const invalidateParcelQueries = async (parcelId: string) => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: parcelsQuery.queryKey }),
+      queryClient.invalidateQueries({
+        queryKey: api.get('/parcels/{id}/owners', {
+          path: { id: parcelId },
+        }).queryOptions.queryKey,
+      }),
+    ]);
   };
 
   const query = search.trim().toLocaleLowerCase();
@@ -215,15 +257,30 @@ export default function ParcelsTable() {
         open={isEditDialogOpen}
         onOpenChange={(open) => {
           setIsEditDialogOpen(open);
-          if (!open) setSelectedParcel(undefined);
+          if (!open) {
+            setSelectedParcel(undefined);
+            setEditStep(0);
+          }
         }}
-        title="ویرایش قطعه"
-        description={`ویرایش اطلاعات قطعه ${selectedParcel?.name ?? ''}`}
+        title={editStep === 0 ? 'مشخصات قطعه' : 'مالکان قطعه'}
+        description={
+          editStep === 0
+            ? 'اطلاعات اولیه قطعه جدید را وارد کنید.'
+            : 'مالکان و درصد سهم هرکدام را مشخص کنید.'
+        }
+        className="sm:max-w-3xl"
       >
         <ParcelsUpdateForm
           parcel={selectedParcel}
           onUpdate={handleUpdateParcel}
+          onStepChange={setEditStep}
+          onCancel={() => {
+            setIsEditDialogOpen(false);
+            setSelectedParcel(undefined);
+            setEditStep(0);
+          }}
           isOpen={isEditDialogOpen}
+          isSubmitting={updateParcelMutation.isPending}
         />
       </Dialog>
 
@@ -238,4 +295,63 @@ export default function ParcelsTable() {
       />
     </div>
   );
+}
+
+async function saveParcelOwnerships(
+  parcelId: string,
+  initialOwnerships: ParcelOwnershipShare[],
+  ownerships: ParcelOwnershipShare[],
+) {
+  const initialByOwnerId = new Map(
+    initialOwnerships.map((ownership) => [ownership.ownerId, ownership]),
+  );
+  const updatedByOwnerId = new Map(
+    ownerships.map((ownership) => [ownership.ownerId, ownership]),
+  );
+
+  for (const ownerId of initialByOwnerId.keys()) {
+    if (!updatedByOwnerId.has(ownerId)) {
+      await api.client.delete('/parcels/{id}/owners/{ownerId}', {
+        path: { id: parcelId, ownerId },
+      });
+    }
+  }
+
+  const changes = ownerships
+    .map((ownership) => ({
+      ownership,
+      initial: initialByOwnerId.get(ownership.ownerId),
+    }))
+    .filter(
+      (
+        entry,
+      ): entry is {
+        ownership: ParcelOwnershipShare;
+        initial: ParcelOwnershipShare;
+      } =>
+        entry.initial !== undefined &&
+        Math.round(entry.initial.sharePct * 10000) !==
+          Math.round(entry.ownership.sharePct * 10000),
+    )
+    .sort(
+      (left, right) =>
+        Number(left.ownership.sharePct > left.initial.sharePct) -
+        Number(right.ownership.sharePct > right.initial.sharePct),
+    );
+
+  for (const { ownership } of changes) {
+    await api.client.patch('/parcels/{id}/owners/{ownerId}', {
+      path: { id: parcelId, ownerId: ownership.ownerId },
+      body: { sharePct: ownership.sharePct },
+    });
+  }
+
+  for (const ownership of ownerships) {
+    if (!initialByOwnerId.has(ownership.ownerId)) {
+      await api.client.post('/parcels/{id}/owners', {
+        path: { id: parcelId },
+        body: ownership,
+      });
+    }
+  }
 }
