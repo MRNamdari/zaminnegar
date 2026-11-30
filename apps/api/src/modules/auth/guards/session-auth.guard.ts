@@ -47,18 +47,12 @@ export class SessionAuthGuard implements CanActivate {
     const token = this.cookies.read(request);
     if (!token) throw new NotAuthenticatedError();
 
-    const session = await this.sessions.authenticate(token);
-    if (!session) {
+    const principal = await this.sessions.authenticate(token);
+    if (!principal) {
       this.cookies.clear(reply); // a dead cookie is of no use to the browser
       throw new NotAuthenticatedError();
     }
-    request.principal = session.principal;
-    if (session.rotation)
-      this.cookies.write(
-        reply,
-        session.rotation.token,
-        session.rotation.cookieMaxAgeMs,
-      );
+    request.principal = principal;
     return true;
   }
 

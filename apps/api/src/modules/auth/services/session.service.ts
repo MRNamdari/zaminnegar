@@ -31,22 +31,11 @@ export interface IssuedSession {
   readonly cookieMaxAgeMs: number;
 }
 
-export interface AuthenticatedSession {
-  readonly principal: Principal;
-  /** Present when the identifier was just replaced; the response must carry the new cookie. */
-  readonly rotation: {
-    readonly token: string;
-    readonly cookieMaxAgeMs: number;
-  } | null;
-}
-
 interface SessionRow {
   session_id: string;
   user_id: string;
-  is_current: boolean;
   active_project_id: string | null;
   since_used: number;
-  since_rotated: number;
   username: string;
   phone: E164Phone;
   secondary_phone: E164Phone | null;
@@ -119,15 +108,14 @@ export class SessionService {
     return this.toIssued(token, row.idle_expires_at, row.absolute_expires_at);
   }
 
-  /** Resolves a cookie value to the caller, extending the idle deadline and rotating the identifier when due. */
-  async authenticate(token: string): Promise<AuthenticatedSession | null> {
+  /** Resolves a cookie value to the caller and extends the idle deadline when due. */
+  async authenticate(token: string): Promise<Principal | null> {
     const { session } = this.config;
     const tokenHash = hashToken(token);
     const row = await firstRow<SessionRow>(
       this.dataSource,
-      `SELECT s.id AS session_id, s.user_id, (s.token_hash = $1) AS is_current, s.active_project_id,
+      `SELECT s.id AS session_id, s.user_id, s.active_project_id,
               EXTRACT(EPOCH FROM (now() - s.last_used_at))::float8 AS since_used,
-              EXTRACT(EPOCH FROM (now() - s.rotated_at))::float8 AS since_rotated,
               u.username, u.phone, u.secondary_phone, u.email, u.system_role_id,
               sr.name AS system_role_name, sr.is_system AS system_role_is_system
        FROM sessions s
@@ -183,24 +171,9 @@ export class SessionService {
       memberships: this.toMemberships(membershipRows),
     };
 
-    // Only the identifier that is current may rotate; a grace-period identifier just rides along.
-    if (
-      row.is_current &&
-      row.since_rotated >= session.rotationIntervalSeconds
-    ) {
-      const rotated = await this.rotate(row.session_id, tokenHash);
-      if (rotated)
-        return {
-          principal,
-          rotation: {
-            token: rotated.token,
-            cookieMaxAgeMs: rotated.cookieMaxAgeMs,
-          },
-        };
-    }
     if (row.since_used >= session.touchIntervalSeconds)
       await this.touch(row.session_id);
-    return { principal, rotation: null };
+    return principal;
   }
 
   /**

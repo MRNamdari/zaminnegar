@@ -12,12 +12,10 @@ export interface AuthConfig {
     readonly cookieSameSite: SameSiteMode;
     /** A session ends after this long without a request. */
     readonly idleTtlSeconds: number;
-    /** A session ends this long after login, however active it is. */
+    /** A session ends this long after login, however active it is; defaults from SESSION_TTL_HOURS. */
     readonly absoluteTtlSeconds: number;
     /** `last_used_at` / the idle deadline are written at most this often. */
     readonly touchIntervalSeconds: number;
-    /** The session identifier is replaced when it is older than this. */
-    readonly rotationIntervalSeconds: number;
     /** After a rotation the previous identifier keeps working this long, for requests already in flight. */
     readonly rotationGraceSeconds: number;
     /** Origins allowed to send state-changing requests. Empty = no Origin check (SameSite still applies). */
@@ -105,11 +103,14 @@ export function loadAccessConfig(config: ConfigService): AuthConfig {
       'SESSION_COOKIE_NAME may only contain letters, digits, "_" and "-"',
     );
 
+  // Keep the legacy hours setting as the absolute-lifetime fallback.
+  const sessionTtlSeconds =
+    integer(config, 'SESSION_TTL_HOURS', 24) * 60 * 60;
   const idleTtlSeconds = integer(config, 'SESSION_IDLE_TTL_SECONDS', 3600);
   const absoluteTtlSeconds = integer(
     config,
     'SESSION_ABSOLUTE_TTL_SECONDS',
-    86_400,
+    sessionTtlSeconds,
   );
   const touchIntervalSeconds = integer(
     config,
@@ -142,11 +143,6 @@ export function loadAccessConfig(config: ConfigService): AuthConfig {
       idleTtlSeconds,
       absoluteTtlSeconds,
       touchIntervalSeconds,
-      rotationIntervalSeconds: integer(
-        config,
-        'SESSION_ROTATION_INTERVAL_SECONDS',
-        900,
-      ),
       rotationGraceSeconds: integer(
         config,
         'SESSION_ROTATION_GRACE_SECONDS',

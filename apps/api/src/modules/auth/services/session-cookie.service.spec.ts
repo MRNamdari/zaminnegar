@@ -18,7 +18,6 @@ function config(overrides: Partial<AuthConfig['session']> = {}): AuthConfig {
       idleTtlSeconds: 3600,
       absoluteTtlSeconds: 86_400,
       touchIntervalSeconds: 60,
-      rotationIntervalSeconds: 900,
       rotationGraceSeconds: 30,
       trustedOrigins: [],
       ...overrides,
