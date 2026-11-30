@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { MapWorkspace } from '@/app/_components/dashboard/map/MapWorkspace';
 import { FeatureCreateForm } from '@/app/_components/dashboard/map/FeatureCreateForm';
@@ -15,6 +15,7 @@ import {
   useWorkspaceState,
   useViewState,
 } from '@/app/features/map-editor';
+import { LEVELS, type Level } from '@/app/features/map-editor/core/schemas';
 import LevelDetails from '@/app/_components/dashboard/map/level-details/LevelDetails';
 import { ResizableSplit } from '@/app/_components/dashboard/map/ResizableSplit';
 import { Table } from '@/app/_components/dashboard/table/Table';
@@ -29,43 +30,52 @@ export default function MapPage() {
 
 function MapPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const actions = useWorkspaceActions();
   const { isMapReady } = useViewState();
   const { activeLevel, features, selectedFeatureId } = useWorkspaceState();
-  const handledRegionCreate = useRef(false);
+  const handledCreateLevel = useRef<string | null>(null);
 
   useEffect(() => {
-    const createLevel = new URLSearchParams(window.location.search).get(
-      'create',
-    );
-    if (
-      createLevel !== 'region' ||
-      !isMapReady ||
-      handledRegionCreate.current
-    ) {
+    const requestedLevel = searchParams.get('create');
+    const createLevel: Level | null =
+      LEVELS.find((level) => level === requestedLevel) ?? null;
+
+    if (!createLevel) {
+      handledCreateLevel.current = null;
       return;
     }
 
-    if (activeLevel !== 'region') {
-      const levelResult = actions.setActiveLevel('region');
+    if (!isMapReady || handledCreateLevel.current === createLevel) {
+      return;
+    }
+
+    if (activeLevel !== createLevel) {
+      const levelResult = actions.setActiveLevel(createLevel);
       if (levelResult.isErr()) {
-        handledRegionCreate.current = true;
-        toast.error('شروع رسم منطقه ممکن نشد');
+        handledCreateLevel.current = createLevel;
+        const levelName = { region: 'منطقه', block: 'بلوک', parcel: 'قطعه' }[
+          createLevel
+        ];
+        toast.error(`شروع رسم ${levelName} ممکن نشد`);
         router.replace('/map');
       }
       return;
     }
 
-    handledRegionCreate.current = true;
+    handledCreateLevel.current = createLevel;
     const toolResult = actions.setActiveTool('polygon');
+    const levelName = { region: 'منطقه', block: 'بلوک', parcel: 'قطعه' }[
+      createLevel
+    ];
     if (toolResult.isErr()) {
-      toast.error('ابزار رسم منطقه فعال نشد');
+      toast.error(`ابزار رسم ${levelName} فعال نشد`);
     } else {
-      toast.info('مرز منطقه را روی نقشه رسم کنید');
+      toast.info(`مرز ${levelName} را روی نقشه رسم کنید`);
     }
 
     router.replace('/map');
-  }, [actions, activeLevel, isMapReady, router]);
+  }, [actions, activeLevel, isMapReady, router, searchParams]);
 
   const selectedFeature = features.features.find(
     (f) => f.id === selectedFeatureId,
