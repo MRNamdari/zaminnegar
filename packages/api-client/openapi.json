@@ -6193,6 +6193,15 @@
                 "$ref": "#/components/schemas/BlockResponseDto"
               }
             ]
+          },
+          "boundary": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -6905,6 +6914,15 @@
             "type": "integer",
             "description": "Number of owners holding a share. Only present in list responses"
           },
+          "boundary": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryResponseDto"
+              }
+            ]
+          },
           "project": {
             "$ref": "#/components/schemas/ProjectResponseDto"
           },
@@ -6919,9 +6937,6 @@
                 "$ref": "#/components/schemas/BlockResponseDto"
               }
             ]
-          },
-          "boundary": {
-            "$ref": "#/components/schemas/BoundaryResponseDto"
           },
           "ownerships": {
             "type": "array",
@@ -6941,10 +6956,10 @@
           "regionOccupancyPct",
           "createdAt",
           "updatedAt",
+          "boundary",
           "project",
           "region",
           "block",
-          "boundary",
           "ownerships"
         ]
       },

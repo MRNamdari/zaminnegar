@@ -40,7 +40,7 @@ export class BlockRepository extends BaseRepository<Block> {
   ): Promise<Block | null> {
     return this.repo(manager).findOne({
       where: { id },
-      relations: { parcels: true },
+      relations: { parcels: {boundary: true} },
     });
   }
 

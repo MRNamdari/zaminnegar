@@ -5,6 +5,7 @@ import { IParcel } from '@/common/interfaces/parcel.interface';
 import { BlockResponseDto } from '@/modules/block/dto/block-response.dto';
 import { RegionResponseDto } from '@/modules/region/dto/region-response.dto';
 import { OwnershipWithOwnerResponseDto } from './ownership-with-owner-response.dto';
+import { BoundaryResponseDto } from '@/modules/boundary/dto/boundary-response.dto';
 
 export class ParcelResponseDto {
   @ApiProperty({ format: 'uuid' }) @Expose() id!: string;
@@ -99,6 +100,15 @@ export class ParcelResponseDto {
   @Expose()
   @Type(() => BlockResponseDto)
   block?: BlockResponseDto | null;
+
+  @ApiProperty({
+    type: () => BoundaryResponseDto,
+    nullable: true,
+    required: false,
+  })
+  @Expose()
+  @Type(() => BoundaryResponseDto)
+  boundary?: BoundaryResponseDto | null;
 
   static from(parcel: IParcel): ParcelResponseDto {
     return plainToInstance(ParcelResponseDto, parcel, {

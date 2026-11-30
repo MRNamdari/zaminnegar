@@ -37,7 +37,7 @@ export class RegionRepository extends BaseRepository<Region> {
   ): Promise<Region | null> {
     return this.repo(manager).findOne({
       where: { id },
-      relations: { parcels: true },
+      relations: { parcels: {boundary: true} },
     });
   }
 

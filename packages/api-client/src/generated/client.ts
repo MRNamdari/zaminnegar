@@ -758,6 +758,7 @@ export const ParcelResponseDto = z.strictObject({
     .nullable()
     .describe("Only present in list responses; null when the parcel is in no block")
     .optional(),
+  boundary: BoundaryResponseDto.and(z.record(z.string(), z.unknown()).nullable()).nullable().optional(),
 });
 
 export type RegionDetailResponseDto = __TypedOpenapi.Schemas.RegionDetailResponseDto;
@@ -964,10 +965,10 @@ export const ParcelDetailResponseDto = z.strictObject({
     .int()
     .describe("Number of owners holding a share. Only present in list responses")
     .optional(),
+  boundary: BoundaryResponseDto.and(z.record(z.string(), z.unknown()).nullable()).nullable(),
   project: ProjectResponseDto,
   region: RegionResponseDto,
   block: BlockResponseDto.and(z.record(z.string(), z.unknown()).nullable()).nullable(),
-  boundary: BoundaryResponseDto,
   ownerships: z.array(OwnershipWithOwnerResponseDto),
 });
 

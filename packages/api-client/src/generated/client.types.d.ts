@@ -536,6 +536,7 @@ export namespace Schemas {
      * Only present in list responses; null when the parcel is in no block
      */
     block?: (BlockResponseDto & (Record<string, unknown> | null)) | null;
+    boundary?: (BoundaryResponseDto & (Record<string, unknown> | null)) | null;
   };
   export type RegionDetailResponseDto = {
     id: string;
@@ -680,10 +681,10 @@ export namespace Schemas {
      * Number of owners holding a share. Only present in list responses
      */
     ownershipsCount?: number;
+    boundary: (BoundaryResponseDto & (Record<string, unknown> | null)) | null;
     project: ProjectResponseDto;
     region: RegionResponseDto;
     block: (BlockResponseDto & (Record<string, unknown> | null)) | null;
-    boundary: BoundaryResponseDto;
     ownerships: Array<OwnershipWithOwnerResponseDto>;
   };
   export type UpdateParcelDto = Partial<{
