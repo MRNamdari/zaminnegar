@@ -278,8 +278,8 @@ const Level = memo(function Layer(props: LevelProps) {
   return (
     <div
       className={`feature_items_wrap relative h-fit ${
-        !props.visible ? 'overflow-visible' : 'overflow-hidden'
-      } border-b border-border cursor-pointer`}
+  !props.visible ? 'overflow-visible' : 'overflow-hidden'
+} border-b border-border cursor-pointer last:border-b-0`}
     >
       <div
         className={`title_feature flex items-center py-3 gap-2 relative rounded-md px-2 transition-colors ${
