@@ -4,7 +4,7 @@ import { LuLocateFixed, LuMinus, LuPlus } from 'react-icons/lu';
 import { useViewState, useWorkspaceActions } from '../react/hooks';
 
 const buttonClass =
-  'flex h-9 w-9 items-center justify-center rounded-lg bg-surface hover:bg-surface-hover transition-colors cursor-pointer';
+  'flex h-9 w-9 items-center justify-center rounded-lg bg-background hover:bg-surface-hover transition-colors cursor-pointer';
 
 export function MapControls() {
   const { bearing } = useViewState();

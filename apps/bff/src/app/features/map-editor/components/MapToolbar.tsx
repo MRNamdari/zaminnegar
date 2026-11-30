@@ -50,7 +50,7 @@ export function MapToolbar() {
 
   return (
     <div
-      className="absolute left-3 top-3 z-20 flex flex-col gap-1 rounded-xl bg-surface p-1.5"
+      className="absolute left-3 top-3 z-20 flex flex-col gap-1 rounded-xl bg-background p-1.5"
       style={{ '--level-color': levelColor } as React.CSSProperties}
     >
       {tools.map((tool) => {
