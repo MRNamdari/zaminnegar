@@ -1,12 +1,28 @@
 type Position = [longitude: number, latitude: number];
 
+type Position = [longitude: number, latitude: number];
+
 type PolygonGeometry = {
   type: 'Polygon';
-  coordinates: Position[][][] | Position[][];
+  coordinates: Position[][];
 };
 
+type MultiPolygonGeometry = {
+  type: 'MultiPolygon';
+  coordinates: Position[][][];
+};
+
+export function multiPolygonToPolygon(
+  multiPolygon: MultiPolygonGeometry,
+): PolygonGeometry {
+  return {
+    type: 'Polygon',
+    coordinates: multiPolygon.coordinates.flat(),
+  };
+}
+
 interface SvgPolygonProps {
-  polygon: PolygonGeometry;
+  polygon: PolygonGeometry | MultiPolygonGeometry;
   fill?: string;
   stroke?: string;
   strokeWidth?: number;
@@ -23,9 +39,9 @@ export function SvgPolygon({
   strokeWidth = 1,
   ...opt
 }: SvgPolygonProps): React.JSX.Element {
-  // console.log(polygon.coordinates.flat(2))
-// return <></>
-  const positions = polygon.coordinates.flat(2);
+  const normalizedPolygon =
+    polygon.type === 'MultiPolygon' ? multiPolygonToPolygon(polygon) : polygon;
+  const positions = normalizedPolygon.coordinates.flat();
 
   if (!positions.length) {
     return <svg />;
@@ -43,7 +59,7 @@ export function SvgPolygon({
   const viewWidth = Math.max(maxX - minX, 0.000001);
   const viewHeight = Math.max(maxY - minY, 0.000001);
 
-  const paths = polygon.coordinates.flat().map(
+  const paths = normalizedPolygon.coordinates.map(
     (ring) =>
       ring
         .map(([lng, lat], index) => {
