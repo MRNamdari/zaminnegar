@@ -23,6 +23,7 @@ import { ParcelCreateForm } from '@/app/_components/dashboard/map/ParcelCreateFo
 import { ParcelOwnersForm } from '@/app/_components/dashboard/map/ParcelOwnersForm';
 import type { FeatureCreateValues } from '@/app/_components/dashboard/map/feature-create-form.types';
 import { api } from '@/app/_lib/api.client';
+import OwnersTable from '@/app/_components/dashboard/owners/OwnersTable';
 
 export default function MapPage() {
   return (
@@ -162,7 +163,7 @@ function MapPageContent() {
           className={`
             h-full w-[calc(25vw)]
             overflow-y-auto scrollbar-gutter-stable
-            px-5 -mt-3 pt-3
+            px-4 -mt-3 pt-3
             transition-transform duration-500
             ease-[cubic-bezier(0.22,1,0.36,1)]
             ${hasSelection ? 'translate-x-0' : '-translate-x-4'}
@@ -179,7 +180,7 @@ function MapPageContent() {
           transition-[padding]
           duration-500
           ease-[cubic-bezier(0.22,1,0.36,1)]
-          px-5
+          px-4
         `}
       >
         <ResizableSplit
@@ -195,10 +196,10 @@ function MapPageContent() {
                 components={{
                   children: (
                     <div
-                      dir='rtl'
-                      className="bg-surface min-w-2xs rounded-xl absolute top-3 right-3"
+                      dir="rtl"
+                      className="h-fit max-h-125 overflow-hidden py-1 bg-background min-w-2xs rounded-xl absolute top-3 right-3"
                     >
-                      <LevelManagement/>
+                      <LevelManagement />
                     </div>
                   ),
                 }}
@@ -215,13 +216,17 @@ function MapPageContent() {
           }
           secondClassName="flex"
           second={
-            <>
-              {/* add table owners ----- */}
+            <div className="flex gap-3 w-full pb-3">
+              <div className="w-3/4 h-full bg-background overflow-hidden py-3 rounded-xl">
+                <div className="h-full overflow-y-scroll">
+                  <OwnersTable showSearch={false} />
+                </div>
+              </div>
 
-              <div className="border border-border rounded-lg">
+              <div className="w-1/4 rounded-xl bg-background overflow-hidden py-3">
                 <SelectedParcels />
               </div>
-            </>
+            </div>
           }
         />
       </div>
