@@ -248,7 +248,7 @@ export function Dialog({
         </header>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5 sm:pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5 pr-2 sm:pb-6">
         {children}
       </div>
     </dialog>
