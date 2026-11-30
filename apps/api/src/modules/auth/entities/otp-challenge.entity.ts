@@ -4,6 +4,8 @@ import { User } from './user.entity';
 export enum OtpPurpose {
   registration = 'registration',
   passwordReset = 'password_reset',
+  phoneChange = 'phone_change',
+  secondaryPhoneChange = 'secondary_phone_change',
 }
 
 /**

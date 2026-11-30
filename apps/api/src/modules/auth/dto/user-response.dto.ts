@@ -20,6 +20,10 @@ export class UserResponseDto {
   @Expose()
   phoneVerifiedAt!: Date | null;
 
+  @ApiProperty({ type: String, nullable: true, example: '+989123456789', description: 'Verified second phone number; null when there is none' })
+  @Expose()
+  secondaryPhone!: string | null;
+
   @ApiProperty({ type: String, format: 'email', nullable: true })
   @Expose()
   email!: string | null;

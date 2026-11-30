@@ -197,7 +197,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Request a password reset code',
     description:
-      'Sends a code to the phone of the account. The answer is the same whether or not the account exists.',
+      'Sends a code to the phone number that was named (primary or second), or to the primary phone of the named account. The answer is the same whether or not the account exists.',
   })
   @ApiAcceptedResponse({ type: OtpDispatchResponseDto })
   @ApiBadRequestErrors()

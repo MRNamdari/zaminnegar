@@ -48,20 +48,36 @@ export class UserRepository extends BaseRepository<User> {
     );
   }
 
-  /** A verified, active account by username or phone: the only kind that can sign in, reset a password or be invited. */
+  /**
+   * A verified, active account by username or phone (either of its two numbers): the only kind that can sign in,
+   * reset a password or be invited. `phone` in the result is always the primary number.
+   */
   findUsable(
     identifier: AccountIdentifier,
     manager?: EntityManager,
   ): Promise<UsableAccount | undefined> {
-    const column = identifier.kind === 'phone' ? 'phone' : 'username';
+    const match =
+      identifier.kind === 'phone'
+        ? '(phone = $1 OR secondary_phone = $1)'
+        : 'username = $1';
     const value =
       identifier.kind === 'phone' ? identifier.phone : identifier.username;
     return firstRow<UsableAccount>(
       manager ?? this.repository.manager,
       `SELECT id, username, phone FROM users
-       WHERE ${column} = $1 AND is_active AND phone_verified_at IS NOT NULL`,
+       WHERE ${match} AND is_active AND phone_verified_at IS NOT NULL`,
       [value],
     );
+  }
+
+  /** The stored Argon2 hash, which is never selected by default. Undefined when there is no such account. */
+  async findPasswordHash(userId: string): Promise<string | null | undefined> {
+    const row = await firstRow<{ passwordHash: string | null }>(
+      this.repository.manager,
+      `SELECT password_hash AS "passwordHash" FROM users WHERE id = $1`,
+      [userId],
+    );
+    return row?.passwordHash;
   }
 
   /** Locks the user row for the rest of the transaction. */

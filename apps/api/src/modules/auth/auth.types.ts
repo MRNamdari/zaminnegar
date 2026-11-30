@@ -31,6 +31,7 @@ export interface Principal {
     readonly id: string;
     readonly username: string;
     readonly phone: E164Phone;
+    readonly secondaryPhone: E164Phone | null;
     readonly email: string | null;
   };
   readonly systemRole: RoleRef | null;

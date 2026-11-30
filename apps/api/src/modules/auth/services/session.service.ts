@@ -49,6 +49,7 @@ interface SessionRow {
   since_rotated: number;
   username: string;
   phone: E164Phone;
+  secondary_phone: E164Phone | null;
   email: string | null;
   system_role_id: string | null;
   system_role_name: string | null;
@@ -127,7 +128,7 @@ export class SessionService {
       `SELECT s.id AS session_id, s.user_id, (s.token_hash = $1) AS is_current, s.active_project_id,
               EXTRACT(EPOCH FROM (now() - s.last_used_at))::float8 AS since_used,
               EXTRACT(EPOCH FROM (now() - s.rotated_at))::float8 AS since_rotated,
-              u.username, u.phone, u.email, u.system_role_id,
+              u.username, u.phone, u.secondary_phone, u.email, u.system_role_id,
               sr.name AS system_role_name, sr.is_system AS system_role_is_system
        FROM sessions s
        JOIN users u ON u.id = s.user_id
@@ -168,6 +169,7 @@ export class SessionService {
         id: row.user_id,
         username: row.username,
         phone: row.phone,
+        secondaryPhone: row.secondary_phone,
         email: row.email,
       },
       systemRole: row.system_role_id

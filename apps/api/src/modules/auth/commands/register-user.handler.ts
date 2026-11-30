@@ -35,10 +35,10 @@ export class RegisterUserHandler implements ICommandHandler<RegisterUserCommand,
       await advisoryLock(manager, `register:${dto.username}`);
       await this.otp.lock(manager, phone);
 
-      // Finished accounts, and legacy accounts without a phone, own their username and phone for good.
+      // Finished accounts, and legacy accounts without a phone, own their username and phone for good; a second phone number is owned by its account.
       const taken = await firstRow<{ one: number }>(
         manager,
-        `SELECT 1 AS one FROM users WHERE (phone_verified_at IS NOT NULL OR phone IS NULL) AND (username = $1 OR phone = $2) LIMIT 1`,
+        `SELECT 1 AS one FROM users WHERE ((phone_verified_at IS NOT NULL OR phone IS NULL) AND (username = $1 OR phone = $2)) OR secondary_phone = $2 LIMIT 1`,
         [dto.username, phone],
       );
       if (taken) {

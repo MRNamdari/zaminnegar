@@ -23,10 +23,15 @@ import { Role } from './role.entity';
 @Unique('uq_users__username', ['username'])
 @Unique('uq_users__phone', ['phone'])
 @Index('ix_users__system_role_id', ['systemRoleId'])
+@Index('uq_users__secondary_phone', ['secondaryPhone'], { unique: true })
 @Check('ck_users__username_format', `"username" ~ '^[a-z0-9_]{3,32}$'`)
 @Check(
   'ck_users__phone_format',
   `"phone" IS NULL OR "phone" ~ '^\\+989[0-9]{9}$'`,
+)
+@Check(
+  'ck_users__secondary_phone_format',
+  `"secondary_phone" IS NULL OR "secondary_phone" ~ '^\\+989[0-9]{9}$'`,
 )
 @Check(
   'ck_users__phone_required_when_verified',
@@ -51,6 +56,14 @@ export class User extends TimestampedEntity {
 
   @Column({ type: 'timestamptz', name: 'phone_verified_at', nullable: true })
   phoneVerifiedAt!: Date | null;
+
+  /**
+   * A second Iranian mobile in E.164 form. Optional, and set only once the number has proved ownership: there is no
+   * pending state, the code is keyed by the number itself. Unique together with `phone` (see the `users_check_phones`
+   * trigger): no number is ever held twice, whichever column it is in.
+   */
+  @Column({ type: 'varchar', length: 13, name: 'secondary_phone', nullable: true })
+  secondaryPhone!: E164Phone | null;
 
   /** Optional and never verified: it identifies nothing and grants nothing. */
   @Column({ type: 'varchar', length: 320, name: 'email', nullable: true })
