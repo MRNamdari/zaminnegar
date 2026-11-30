@@ -7,6 +7,7 @@ interface TextAreaFieldProps {
   placeholder: string;
   rows?: number;
   required?: boolean;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -15,6 +16,7 @@ export function TextareaField({
   placeholder,
   rows = 3,
   required = false,
+  disabled = false,
   className
 }: TextAreaFieldProps) {
   const field = useFieldContext<string>();
@@ -28,8 +30,9 @@ export function TextareaField({
         {required && <span className="text-red-400">*</span>}
       </label>
       <textarea
-        className={`w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none ${className ?? ''}`}
+        className={`w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none disabled:cursor-not-allowed disabled:opacity-70 ${className ?? ''}`}
         required={required}
+        disabled={disabled}
         value={field.state.value}
         onBlur={field.handleBlur}
         onChange={(e) => field.handleChange(e.target.value)}
