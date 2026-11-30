@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useRef } from 'react';
@@ -7,7 +6,6 @@ import { toast } from 'react-toastify';
 import { MapWorkspace } from '@/app/_components/dashboard/map/MapWorkspace';
 import { FeatureCreateForm } from '@/app/_components/dashboard/map/FeatureCreateForm';
 import SelectedParcels from '@/app/_components/dashboard/map/SelectedParcels';
-import SelectedParcelsOwnersTable from '@/app/_components/dashboard/map/SelectedParcelsOwnersTable';
 import {
   DraftConfigurationFlow,
   MapEditor,
@@ -18,7 +16,7 @@ import {
 import { LEVELS, type Level } from '@/app/features/map-editor/core/schemas';
 import LevelDetails from '@/app/_components/dashboard/map/level-details/LevelDetails';
 import { ResizableSplit } from '@/app/_components/dashboard/map/ResizableSplit';
-import { Table } from '@/app/_components/dashboard/table/Table';
+import LevelManagement from '@/app/_components/dashboard/map/LevelManagement';
 
 export default function MapPage() {
   return (
@@ -85,7 +83,6 @@ function MapPageContent() {
 
   return (
     <div className="flex h-full overflow-hidden">
-
       {/* Level Details */}
       <div
         className={`
@@ -111,11 +108,7 @@ function MapPageContent() {
             px-5 -mt-3 pt-3
             transition-transform duration-500
             ease-[cubic-bezier(0.22,1,0.36,1)]
-            ${
-              hasSelection
-                ? 'translate-x-0'
-                : '-translate-x-4'
-            }
+            ${hasSelection ? 'translate-x-0' : '-translate-x-4'}
           `}
         >
           <LevelDetails />
@@ -141,7 +134,18 @@ function MapPageContent() {
           firstClassName="rounded-xl"
           first={
             <>
-              <MapEditor />
+              <MapEditor
+                components={{
+                  children: (
+                    <div
+                      dir='rtl'
+                      className="bg-surface min-w-2xs rounded-xl absolute top-3 right-3"
+                    >
+                      <LevelManagement/>
+                    </div>
+                  ),
+                }}
+              />
 
               <DraftConfigurationFlow
                 steps={[
