@@ -13,7 +13,7 @@ export type AppAbility = MongoAbility<[Action, AppSubject]>;
 export type AppRule = RawRuleFrom<[Action, SubjectName], MongoQuery>;
 
 /** Properties of `member` records a project role may read. Contact details are never part of it. */
-export const MEMBER_PUBLIC_FIELDS = ['projectId', 'userId', 'username', 'roleId', 'roleName', 'roleIsSystem', 'createdAt', 'updatedAt'] as const;
+export const MEMBER_PUBLIC_FIELDS = ['projectId', 'userId', 'username', 'roleId', 'roleName', 'roleDisplayName', 'roleIsSystem', 'createdAt', 'updatedAt'] as const;
 
 /**
  * Attribute-level limits, keyed by `resource:action`. A grant without an entry covers every field. Applied to the

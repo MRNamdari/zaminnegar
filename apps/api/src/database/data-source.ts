@@ -4,7 +4,7 @@ import { DataSource } from 'typeorm';
 import { typeormOptionsExample } from './typeorm-options.example';
 import { config } from 'dotenv';
 
-config({path: '../../.env'}); // Load environment variables from .env file
+config(); // Load environment variables from .env file
 
 const DATABASE_HOST = process.env.DATABASE_HOST;
 const DATABASE_PORT = process.env.DATABASE_PORT

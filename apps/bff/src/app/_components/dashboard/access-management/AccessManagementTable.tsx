@@ -61,6 +61,8 @@ const resourceLabels: Record<Resource, string> = {
   user: 'کاربر',
 };
 
+const roleDisplayName = (role: Role) => role.displayName ?? role.name;
+
 interface RoleEditorDialogProps {
   open: boolean;
   role?: Role;
@@ -159,7 +161,7 @@ function RoleEditorDialog({
       title={
         role
           ? isReadOnly
-            ? `دسترسی‌های نقش: ${role.name}`
+            ? `دسترسی‌های نقش: ${roleDisplayName(role)}`
             : 'ویرایش نقش'
           : 'افزودن نقش'
       }
@@ -434,7 +436,9 @@ export default function AccessManagementTable() {
   const filteredRoles = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return (roles ?? []).filter((role) =>
-      `${role.name} ${role.description}`.toLocaleLowerCase().includes(query),
+      `${roleDisplayName(role)} ${role.name} ${role.description}`
+        .toLocaleLowerCase()
+        .includes(query),
     );
   }, [roles, search]);
 
@@ -444,7 +448,7 @@ export default function AccessManagementTable() {
       header: 'نام نقش',
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <span className="font-medium text-primary">{row.original.name}</span>
+          <span className="font-medium text-primary">          {roleDisplayName(row.original)}</span>
           {row.original.isSystem && (
             <span className="rounded-full bg-surface-muted px-2 py-1 text-[11px] text-text">
               پیش‌فرض
@@ -480,7 +484,7 @@ export default function AccessManagementTable() {
           <div className="flex items-center justify-start gap-2.5">
             <button
               type="button"
-              title={`مشاهده دسترسی‌های نقش ${role.name}`}
+              title={`مشاهده دسترسی‌های نقش ${roleDisplayName(role)}`}
               onClick={() => {
                 setSelectedRole(role);
                 setIsRoleReadOnly(true);
@@ -494,7 +498,7 @@ export default function AccessManagementTable() {
             </button>
             <button
               type="button"
-              title={`ویرایش نقش ${role.name}`}
+              title={`ویرایش نقش ${roleDisplayName(role)}`}
               disabled={role.isSystem}
               onClick={() => {
                 setSelectedRole(role);
@@ -509,7 +513,7 @@ export default function AccessManagementTable() {
             </button>
             <button
               type="button"
-              title={`حذف نقش ${role.name}`}
+              title={`حذف نقش ${roleDisplayName(role)}`}
               disabled={role.isSystem}
               onClick={() => {
                 setRoleToDelete(role);
@@ -653,7 +657,7 @@ export default function AccessManagementTable() {
             if (!open) setRoleToDelete(undefined);
           }}
           title="حذف نقش"
-          description={`آیا از حذف نقش «${roleToDelete?.name ?? ''}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
+          description={`آیا از حذف نقش «${roleToDelete ? roleDisplayName(roleToDelete) : ''}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
           confirmText="حذف نقش"
           isLoading={deleteRoleMutation.isPending}
           onConfirm={handleDeleteRole}

@@ -74,6 +74,10 @@ export namespace Schemas {
     id: string;
     name: string;
     /**
+     * Localized display label for predefined roles; null for custom roles
+     */
+    displayName: string | null;
+    /**
      * Predefined (seeded) role
      */
     isSystem: boolean;
@@ -218,6 +222,10 @@ export namespace Schemas {
   export type RoleResponseDto = {
     id: string;
     name: string;
+    /**
+     * Localized display label for predefined roles; null for custom roles
+     */
+    displayName: string | null;
     description: string;
     scope: RoleScope;
     /**
@@ -262,6 +270,10 @@ export namespace Schemas {
     email?: string | null;
     roleId: string;
     roleName: string;
+    /**
+     * Localized display label for predefined roles; null for custom roles
+     */
+    roleDisplayName: string | null;
     roleIsSystem: boolean;
     createdAt: Date;
     updatedAt: Date;

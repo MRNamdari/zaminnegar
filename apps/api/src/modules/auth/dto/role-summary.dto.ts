@@ -15,6 +15,10 @@ export class RoleSummaryDto {
   @Expose()
   name!: string;
 
+  @ApiProperty({ type: String, nullable: true, description: 'Localized display label for predefined roles; null for custom roles' })
+  @Expose()
+  displayName!: string | null;
+
   @ApiProperty({ description: 'Predefined (seeded) role' })
   @Expose()
   isSystem!: boolean;

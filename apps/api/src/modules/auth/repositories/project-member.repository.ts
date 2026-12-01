@@ -12,6 +12,7 @@ export interface MemberRow {
   email: string | null;
   roleId: string;
   roleName: string;
+  roleDisplayName: string | null;
   roleIsSystem: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -19,7 +20,8 @@ export interface MemberRow {
 
 const MEMBER_SELECT = `
   SELECT pm.project_id AS "projectId", pm.user_id AS "userId", u.username, u.phone, u.email,
-         pm.role_id AS "roleId", r.name AS "roleName", r.is_system AS "roleIsSystem",
+         pm.role_id AS "roleId", r.name AS "roleName", r.display_name AS "roleDisplayName",
+         r.is_system AS "roleIsSystem",
          pm.created_at AS "createdAt", pm.updated_at AS "updatedAt"
   FROM project_members pm
   JOIN users u ON u.id = pm.user_id

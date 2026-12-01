@@ -42,6 +42,7 @@ interface SessionRow {
   email: string | null;
   system_role_id: string | null;
   system_role_name: string | null;
+  system_role_display_name: string | null;
   system_role_is_system: boolean | null;
 }
 interface PermissionRow {
@@ -52,6 +53,7 @@ interface MembershipRow extends PermissionRow {
   project_id: string;
   role_id: string;
   role_name: string;
+  role_display_name: string | null;
   role_is_system: boolean;
 }
 
@@ -117,7 +119,8 @@ export class SessionService {
       `SELECT s.id AS session_id, s.user_id, s.active_project_id,
               EXTRACT(EPOCH FROM (now() - s.last_used_at))::float8 AS since_used,
               u.username, u.phone, u.secondary_phone, u.email, u.system_role_id,
-              sr.name AS system_role_name, sr.is_system AS system_role_is_system
+              sr.name AS system_role_name, sr.display_name AS system_role_display_name,
+              sr.is_system AS system_role_is_system
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        LEFT JOIN roles sr ON sr.id = u.system_role_id AND sr.scope = 'system'
@@ -140,7 +143,8 @@ export class SessionService {
         : Promise.resolve([]),
       rows<MembershipRow>(
         this.dataSource,
-        `SELECT pm.project_id, r.id AS role_id, r.name AS role_name, r.is_system AS role_is_system, rp.resource, rp.action
+        `SELECT pm.project_id, r.id AS role_id, r.name AS role_name, r.display_name AS role_display_name,
+                r.is_system AS role_is_system, rp.resource, rp.action
          FROM project_members pm
          JOIN roles r ON r.id = pm.role_id AND r.scope = 'project'
          LEFT JOIN role_permissions rp ON rp.role_id = r.id AND EXISTS (
@@ -164,6 +168,7 @@ export class SessionService {
         ? {
             id: row.system_role_id,
             name: row.system_role_name ?? '',
+            displayName: row.system_role_display_name,
             isSystem: row.system_role_is_system ?? false,
           }
         : null,
@@ -277,6 +282,7 @@ export class SessionService {
         role: {
           id: row.role_id,
           name: row.role_name,
+          displayName: row.role_display_name,
           isSystem: row.role_is_system,
         },
         rows: [],

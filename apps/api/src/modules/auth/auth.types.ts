@@ -7,6 +7,7 @@ export type E164Phone = `+989${string}`;
 export interface RoleRef {
   readonly id: string;
   readonly name: string;
+  readonly displayName: string | null;
   readonly isSystem: boolean;
 }
 

@@ -112,6 +112,11 @@ export type RoleSummaryDto = __TypedOpenapi.Schemas.RoleSummaryDto;
 export const RoleSummaryDto = z.strictObject({
   id: z.uuid(),
   name: z.string().min(3).max(100),
+  displayName: z
+    .string()
+    .describe("Localized display label for predefined roles; null for custom roles")
+    .nullable()
+    .describe("Localized display label for predefined roles; null for custom roles"),
   isSystem: z.boolean().describe("Predefined (seeded) role"),
 });
 
@@ -300,6 +305,11 @@ export type RoleResponseDto = __TypedOpenapi.Schemas.RoleResponseDto;
 export const RoleResponseDto = z.strictObject({
   id: z.uuid(),
   name: z.string(),
+  displayName: z
+    .string()
+    .describe("Localized display label for predefined roles; null for custom roles")
+    .nullable()
+    .describe("Localized display label for predefined roles; null for custom roles"),
   description: z.string(),
   scope: RoleScope,
   isSystem: z.boolean().describe("Predefined (seeded) roles cannot be changed or deleted"),
@@ -354,6 +364,11 @@ export const MemberResponseDto = z.strictObject({
     .optional(),
   roleId: z.uuid(),
   roleName: z.string(),
+  roleDisplayName: z
+    .string()
+    .describe("Localized display label for predefined roles; null for custom roles")
+    .nullable()
+    .describe("Localized display label for predefined roles; null for custom roles"),
   roleIsSystem: z.boolean(),
   createdAt: z.iso.datetime().transform((s) => {
     const d = new Date(s);

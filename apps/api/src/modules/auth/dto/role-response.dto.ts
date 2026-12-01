@@ -13,6 +13,10 @@ export class RoleResponseDto {
   @Expose()
   name!: string;
 
+  @ApiProperty({ type: String, nullable: true, description: 'Localized display label for predefined roles; null for custom roles' })
+  @Expose()
+  displayName!: string | null;
+
   @ApiProperty()
   @Expose()
   description!: string;

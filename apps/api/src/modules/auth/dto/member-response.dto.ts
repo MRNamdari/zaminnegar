@@ -31,6 +31,10 @@ export class MemberResponseDto {
   @Expose()
   roleName!: string;
 
+  @ApiProperty({ type: String, nullable: true, description: 'Localized display label for predefined roles; null for custom roles' })
+  @Expose()
+  roleDisplayName!: string | null;
+
   @ApiProperty()
   @Expose()
   roleIsSystem!: boolean;

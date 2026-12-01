@@ -4684,6 +4684,11 @@
             "minLength": 3,
             "maxLength": 100
           },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Localized display label for predefined roles; null for custom roles"
+          },
           "isSystem": {
             "type": "boolean",
             "description": "Predefined (seeded) role"
@@ -4692,6 +4697,7 @@
         "required": [
           "id",
           "name",
+          "displayName",
           "isSystem"
         ]
       },
@@ -5154,6 +5160,11 @@
           "name": {
             "type": "string"
           },
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Localized display label for predefined roles; null for custom roles"
+          },
           "description": {
             "type": "string"
           },
@@ -5192,6 +5203,7 @@
         "required": [
           "id",
           "name",
+          "displayName",
           "description",
           "scope",
           "isSystem",
@@ -5283,6 +5295,11 @@
           "roleName": {
             "type": "string"
           },
+          "roleDisplayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Localized display label for predefined roles; null for custom roles"
+          },
           "roleIsSystem": {
             "type": "boolean"
           },
@@ -5301,6 +5318,7 @@
           "username",
           "roleId",
           "roleName",
+          "roleDisplayName",
           "roleIsSystem",
           "createdAt",
           "updatedAt"

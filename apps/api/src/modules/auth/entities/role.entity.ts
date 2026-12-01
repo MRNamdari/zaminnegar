@@ -20,6 +20,9 @@ export class Role extends TimestampedEntity {
   @Column({ type: 'varchar', length: 100, name: 'name' })
   name!: string;
 
+  @Column({ type: 'text', name: 'display_name', nullable: true })
+  displayName!: string | null;
+
   @Column({ type: 'text', name: 'description', default: '' })
   description!: string;
 
