@@ -11,7 +11,7 @@ import type {
   Resource,
   RoleResponseDto as Role,
 } from '@zaminnegar/api-client';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { api } from '@/app/_lib/api.client';
 import Search from '@/app/_components/dashboard/Search';
@@ -287,7 +287,7 @@ function RoleEditorDialog({
                       aria-hidden="true"
                       className="text-text/60 transition-transform group-open:rotate-180"
                     >
-                      ▾
+                      <ChevronDown/>
                     </span>
                   </summary>
                   <div className="grid gap-2 border-t border-border p-3 sm:grid-cols-2 lg:grid-cols-3">

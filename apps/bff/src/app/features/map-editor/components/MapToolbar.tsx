@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  LuMousePointer2,
-  LuPen,
-  LuRedo2,
-  LuSquare,
-  LuTrash2,
-  LuUndo2,
-} from 'react-icons/lu';
+import { MousePointer2, Pen, Redo2, Square, Trash, Undo2 } from 'lucide-react';
 import type { Tool } from '../core/schemas';
 import {
   useEditorConfig,
@@ -18,9 +11,9 @@ import {
 import { LevelSelector } from './LevelSelector';
 
 const TOOL_ICONS = {
-  select: LuMousePointer2,
-  polygon: LuPen,
-  rectangle: LuSquare,
+  select: MousePointer2,
+  polygon: Pen,
+  rectangle: Square,
 } as const;
 
 export function MapToolbar() {
@@ -79,7 +72,7 @@ export function MapToolbar() {
         }
         title={texts.delete}
       >
-        <LuTrash2 size={18} />
+        <Trash size={18} />
       </button>
 
       {config.ui.levelSelector && <LevelSelector />}
@@ -92,7 +85,7 @@ export function MapToolbar() {
             onClick={() => void actions.undo()}
             title={texts.undo}
           >
-            <LuUndo2 size={18} />
+            <Undo2 size={18} />
           </button>
           <button
             type="button"
@@ -100,7 +93,7 @@ export function MapToolbar() {
             onClick={() => void actions.redo()}
             title={texts.redo}
           >
-            <LuRedo2 size={18} />
+            <Redo2 size={18} />
           </button>
         </>
       )}

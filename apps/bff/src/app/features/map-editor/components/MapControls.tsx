@@ -1,6 +1,6 @@
 'use client';
 
-import { LuLocateFixed, LuMinus, LuPlus } from 'react-icons/lu';
+import { LocateFixed, Minus, Plus } from 'lucide-react';  
 import { useViewState, useWorkspaceActions } from '../react/hooks';
 
 const buttonClass =
@@ -27,7 +27,7 @@ export function MapControls() {
         onClick={locate}
         title="My location"
       >
-        <LuLocateFixed size={18} />
+        <LocateFixed size={18} />
       </button>
       <button
         type="button"
@@ -35,7 +35,7 @@ export function MapControls() {
         onClick={() => void actions.zoomIn()}
         title="Zoom in"
       >
-        <LuPlus size={18} />
+        <Plus size={18} />
       </button>
       <button
         type="button"
@@ -43,7 +43,7 @@ export function MapControls() {
         onClick={() => void actions.zoomOut()}
         title="Zoom out"
       >
-        <LuMinus size={18} />
+        <Minus size={18} />
       </button>
       <button
         type="button"

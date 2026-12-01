@@ -1,13 +1,13 @@
 'use client';
 
 import { useId } from 'react';
-import { LuLayers } from 'react-icons/lu';
 import { LEVELS } from '../core/schemas';
 import {
   useEditorConfig,
   useWorkspaceActions,
   useWorkspaceState,
 } from '../react/hooks';
+import { Layers } from 'lucide-react';
 
 export function LevelSelector() {
   const config = useEditorConfig();
@@ -31,7 +31,7 @@ export function LevelSelector() {
         popoverTargetAction="toggle"
         title="Select level"
       >
-        <LuLayers size={18} />
+        <Layers size={18} />
       </button>
       <div
         id={popoverId}

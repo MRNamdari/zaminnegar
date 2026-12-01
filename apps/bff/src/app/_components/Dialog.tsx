@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { X } from 'lucide-react';
 import {
   useEffect,
   useId,
@@ -8,8 +9,7 @@ import {
   type RefObject,
   type SyntheticEvent,
   type MouseEvent,
-} from "react";
-import { AiOutlineClose } from "react-icons/ai";
+} from 'react';
 
 /**
  * Props for the Dialog component.
@@ -108,7 +108,7 @@ export function Dialog({
   title,
   description,
   ariaLabel,
-  className = "",
+  className = '',
   showCloseButton = true,
   closeOnBackdropClick = true,
   closeOnEscape = true,
@@ -168,7 +168,7 @@ export function Dialog({
     onOpenChange(false);
   };
 
-  const accessibleName = title ? undefined : ariaLabel || "Dialog";
+  const accessibleName = title ? undefined : ariaLabel || 'Dialog';
 
   return (
     <dialog
@@ -200,7 +200,7 @@ export function Dialog({
     >
       {(title || description || showCloseButton) && (
         <header
-          className="flex shrink-0 items-start justify-between gap-4 bg-background px-5 pt-5 pb-3 sm:px-6 sm:pt-6"
+          className="flex shrink-0 items-start justify-between gap-4 bg-background px-5 pt-2 pb-3 sm:px-6"
           dir="rtl"
         >
           <div className="min-w-0 flex-1">
@@ -242,13 +242,13 @@ export function Dialog({
                 cursor-pointer
               "
             >
-              <AiOutlineClose />
+              <X />
             </button>
           )}
         </header>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5 pr-2 sm:pb-6">
+      <div className="ui-dialog-content min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pr-2">
         {children}
       </div>
     </dialog>

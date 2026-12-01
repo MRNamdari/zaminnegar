@@ -10,8 +10,8 @@ import {
   type RowData,
 } from '@tanstack/react-table';
 
-import { FiArrowUp, FiArrowDown } from 'react-icons/fi';
 import { Paginator } from './Paginator';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 
 export const BASIC_TABLE_FEATURES = tableFeatures({
   rowSortingFeature,
@@ -99,9 +99,9 @@ export function Table<TData extends RowData>({
                         <table.FlexRender header={header} />
 
                         {header.column.getIsSorted() === 'asc' ? (
-                          <FiArrowUp />
+                          <ArrowUp />
                         ) : header.column.getIsSorted() === 'desc' ? (
-                          <FiArrowDown />
+                          <ArrowDown />
                         ) : null}
                       </button>
                     )}

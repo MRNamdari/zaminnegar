@@ -15,10 +15,7 @@ import {
   useWorkspaceActions,
   useWorkspaceState,
 } from '@/app/features/map-editor';
-
-import { FiEye, FiEyeOff, FiLock, FiUnlock } from 'react-icons/fi';
-import { HiCheck } from 'react-icons/hi';
-import { ChevronDown, ChevronUp, Layers2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Layers2, Lock, LockOpen } from 'lucide-react';
 
 // --------------------------------------------------
 // Constants
@@ -419,7 +416,7 @@ const FeatureRow = memo(function FeatureRow({
             className="peer appearance-none w-5 h-5 border border-border-strong checked:border-0 rounded-sm cursor-pointer transition-colors duration-200 checked:bg-(--input)"
             />
 
-          <HiCheck
+          <Check
             size={16}
             className="peer-checked:block hidden absolute top-0.5 left-0.5 m-auto text-background"
           />
@@ -441,8 +438,8 @@ const FeatureRow = memo(function FeatureRow({
           }}
         />
 
-        <FiUnlock className="peer-not-checked:hidden text-border-strong" />
-        <FiLock className="peer-checked:hidden text-border-strong" />
+        <LockOpen className="peer-not-checked:hidden text-border-strong" />
+        <Lock className="peer-checked:hidden text-border-strong" />
       </label>
 
     </div>

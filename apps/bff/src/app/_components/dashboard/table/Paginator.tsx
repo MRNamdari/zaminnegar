@@ -1,5 +1,5 @@
 import { toPersianNumber } from '@/app/util';
-import { FiChevronRight, FiChevronLeft } from 'react-icons/fi';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type PaginatorProps = {
   total: number;
@@ -33,7 +33,7 @@ export function Paginator({
           disabled={!hasPreviousPage}
           className="rounded-full transition-colors ease-in-out bg-action-primary hover:bg-action-primary-hover disabled:bg-surface-muted p-2 cursor-pointer disabled:cursor-not-allowed"
         >
-          <FiChevronRight />
+          <ChevronRight />
         </button>
 
         <span className="text-sm select-none">
@@ -48,7 +48,7 @@ export function Paginator({
           disabled={!hasNextPage}
           className="rounded-full transition-colors ease-in-out bg-action-primary hover:bg-action-primary-hover disabled:bg-surface-muted p-2 cursor-pointer disabled:cursor-not-allowed"
         >
-          <FiChevronLeft />
+          <ChevronLeft />
         </button>
       </div>
     </div>
