@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { fromSafePromise } from 'neverthrow';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { MapWorkspace } from '@/app/_components/dashboard/map/MapWorkspace';
@@ -24,6 +26,7 @@ import { ParcelOwnersForm } from '@/app/_components/dashboard/map/ParcelOwnersFo
 import type { FeatureCreateValues } from '@/app/_components/dashboard/map/feature-create-form.types';
 import { api } from '@/app/_lib/api.client';
 import OwnersTable from '@/app/_components/dashboard/owners/OwnersTable';
+import type { OwnerResponseDto as Owner } from '@zaminnegar/api-client';
 
 export default function MapPage() {
   return (
@@ -36,10 +39,13 @@ export default function MapPage() {
 function MapPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const actions = useWorkspaceActions();
   const { isMapReady } = useViewState();
   const { activeLevel, features, selectedFeatureId } = useWorkspaceState();
+  const [ownerFilterId, setOwnerFilterId] = useState<string | null>(null);
   const handledCreateLevel = useRef<string | null>(null);
+  const ownerFilterIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     const requestedLevel = searchParams.get('create');
@@ -85,6 +91,44 @@ function MapPageContent() {
   const selectedFeature = features.features.find(
     (f) => f.id === selectedFeatureId,
   );
+
+  const handleOwnerRowClick = async (owner: Owner) => {
+    if (ownerFilterIdRef.current === owner.id) {
+      ownerFilterIdRef.current = null;
+      setOwnerFilterId(null);
+      actions.setVisibleFeatureIds(null);
+      return;
+    }
+
+    ownerFilterIdRef.current = owner.id;
+    setOwnerFilterId(owner.id);
+    actions.setVisibleFeatureIds(new Set());
+
+    const result = await fromSafePromise(
+      queryClient.fetchQuery(
+        api.get('/owners/{id}/parcels', { path: { id: owner.id } })
+          .queryOptions,
+      ),
+    );
+
+    result.match(
+      (ownerships) => {
+        if (ownerFilterIdRef.current !== owner.id) return;
+        actions.setVisibleFeatureIds(
+          new Set(ownerships.map(({ parcelId }) => parcelId)),
+        );
+      },
+      (error) => {
+        if (ownerFilterIdRef.current !== owner.id) return;
+
+        console.error('خطا در دریافت قطعات مالک:', error);
+        ownerFilterIdRef.current = null;
+        setOwnerFilterId(null);
+        actions.setVisibleFeatureIds(null);
+        toast.error('دریافت اراضی مالک با خطا مواجه شد');
+      },
+    );
+  };
 
   const hasSelection = !!selectedFeatureId && !!selectedFeature;
   const parcelSteps: DraftConfigurationStep<FeatureCreateValues>[] = [
@@ -220,7 +264,11 @@ function MapPageContent() {
             <div className="flex gap-3 w-full pb-3">
               <div className="w-3/4 h-full bg-background overflow-hidden py-3 rounded-xl">
                 <div className="h-full overflow-y-scroll">
-                  <OwnersTable showSearch={false} />
+                  <OwnersTable
+                    showSearch={false}
+                    onRowClick={handleOwnerRowClick}
+                    selectedOwnerId={ownerFilterId}
+                  />
                 </div>
               </div>
 
