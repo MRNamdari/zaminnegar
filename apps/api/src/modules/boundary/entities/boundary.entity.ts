@@ -6,7 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToOne,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
 import { TimestampedEntity } from '../../../common/base/timestamped.entity';
@@ -22,11 +22,9 @@ import { Region } from '../../region/entities/region.entity';
 @Check('ck_boundaries__computed_area_m2_non_negative', '"computed_area_m2" >= 0')
 @Check('ck_boundaries__manual_area_m2_non_negative', '"manual_area_m2" IS NULL OR "manual_area_m2" >= 0')
 export class Boundary extends TimestampedEntity implements IBoundary {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_boundaries',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 

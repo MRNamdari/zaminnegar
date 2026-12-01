@@ -7,7 +7,7 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Relation,
   Unique,
   VirtualColumn,
@@ -41,11 +41,9 @@ import { ParcelOwnership } from './parcel-ownership.entity';
   '("block_id" IS NULL) = ("block_occupancy_pct" IS NULL)',
 )
 export class Parcel extends TimestampedEntity implements IParcel {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_parcels',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 

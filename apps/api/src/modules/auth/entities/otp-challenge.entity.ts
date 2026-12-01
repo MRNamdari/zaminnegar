@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from 'typeorm';
 import { User } from './user.entity';
 
 export enum OtpPurpose {
@@ -18,7 +18,7 @@ export enum OtpPurpose {
 @Index('ix_otp_challenges__ip_created_at', ['ip', 'createdAt'])
 @Index('ix_otp_challenges__created_at', ['createdAt'])
 export class OtpChallenge {
-  @PrimaryColumn({ type: 'uuid', name: 'id', primaryKeyConstraintName: 'pk_otp_challenges', default: () => 'gen_random_uuid()' })
+  @PrimaryGeneratedColumn('uuid', { name: 'id', primaryKeyConstraintName: 'pk_otp_challenges' })
   id!: string;
 
   /** What the rate limits are counted on: the E.164 phone, or `username:<name>` when no phone is known. */

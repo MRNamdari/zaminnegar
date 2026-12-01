@@ -1,4 +1,4 @@
-import { Column, Entity, OneToMany, PrimaryColumn, Relation, Unique } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, Relation, Unique } from 'typeorm';
 import { TimestampedEntity } from '../../../common/base/timestamped.entity';
 import { IProject } from '../../../common/interfaces/project.interface';
 import { Block } from '../../block/entities/block.entity';
@@ -10,11 +10,9 @@ import { Region } from '../../region/entities/region.entity';
 @Entity({ name: 'projects' })
 @Unique('uq_projects__name', ['name'])
 export class Project extends TimestampedEntity implements IProject {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_projects',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 

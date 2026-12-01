@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryColumn, Relation, Unique } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, Relation, Unique } from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
 import { User } from './user.entity';
 
@@ -14,7 +14,7 @@ import { User } from './user.entity';
 @Index('ix_sessions__absolute_expires_at', ['absoluteExpiresAt'])
 @Index('ix_sessions__active_project_id', ['activeProjectId'])
 export class Session {
-  @PrimaryColumn({ type: 'uuid', name: 'id', primaryKeyConstraintName: 'pk_sessions', default: () => 'gen_random_uuid()' })
+  @PrimaryGeneratedColumn('uuid', { name: 'id', primaryKeyConstraintName: 'pk_sessions' })
   id!: string;
 
   @Column({ type: 'uuid', name: 'user_id' })

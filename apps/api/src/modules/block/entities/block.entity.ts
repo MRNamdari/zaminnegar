@@ -6,7 +6,7 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Relation,
   Unique,
   VirtualColumn,
@@ -25,11 +25,9 @@ import { Region } from '../../region/entities/region.entity';
 @Index('ix_blocks__project_id', ['projectId'])
 @Index('ix_blocks__region_id_status', ['regionId', 'status'])
 export class Block extends TimestampedEntity implements IBlock {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_blocks',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 

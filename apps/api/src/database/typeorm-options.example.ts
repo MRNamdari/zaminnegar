@@ -15,6 +15,7 @@ export const typeormOptionsExample = (
   username,
   password,
   database,
+  uuidExtension: 'pgcrypto',
   entities: [__dirname + '/../modules/**/entities/*.entity.{ts,js}'],
   migrations: [__dirname + '/migrations/*.{ts,js}'],
   namingStrategy: new ExplicitNamingStrategy(),

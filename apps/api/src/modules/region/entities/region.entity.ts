@@ -6,7 +6,7 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Relation,
   Unique,
   VirtualColumn,
@@ -24,11 +24,9 @@ import { Project } from '../../project/entities/project.entity';
 @Unique('uq_regions__project_id_name', ['projectId', 'name'])
 @Index('ix_regions__project_id_status', ['projectId', 'status'])
 export class Region extends TimestampedEntity implements IRegion {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_regions',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 

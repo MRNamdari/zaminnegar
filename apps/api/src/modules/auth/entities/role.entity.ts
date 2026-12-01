@@ -1,4 +1,4 @@
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, Relation } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Relation } from 'typeorm';
 import { TimestampedEntity } from '../../../common/base/timestamped.entity';
 import { Project } from '../../project/entities/project.entity';
 import { RoleScope } from '../permissions';
@@ -14,7 +14,7 @@ import { RolePermission } from './role-permission.entity';
 @Index('ix_roles__project_id', ['projectId'])
 @Check('ck_roles__custom_roles_are_project_scoped', `"project_id" IS NULL OR ("scope" = 'project' AND NOT "is_system")`)
 export class Role extends TimestampedEntity {
-  @PrimaryColumn({ type: 'uuid', name: 'id', primaryKeyConstraintName: 'pk_roles', default: () => 'gen_random_uuid()' })
+  @PrimaryGeneratedColumn('uuid', { name: 'id', primaryKeyConstraintName: 'pk_roles' })
   id!: string;
 
   @Column({ type: 'varchar', length: 100, name: 'name' })

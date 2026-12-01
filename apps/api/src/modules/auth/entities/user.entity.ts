@@ -6,7 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Relation,
   Unique,
 } from 'typeorm';
@@ -38,11 +38,9 @@ import { Role } from './role.entity';
   `"phone_verified_at" IS NULL OR "phone" IS NOT NULL`,
 )
 export class User extends TimestampedEntity {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_users',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 

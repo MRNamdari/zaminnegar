@@ -4,7 +4,7 @@ import { DataSource } from 'typeorm';
 import { typeormOptionsExample } from './typeorm-options.example';
 import { config } from 'dotenv';
 
-config(); // Load environment variables from .env file
+config({path: '../../.env'}); // Load environment variables from .env file
 
 const DATABASE_HOST = process.env.DATABASE_HOST;
 const DATABASE_PORT = process.env.DATABASE_PORT
@@ -17,7 +17,8 @@ const DATABASE_NAME = process.env.DATABASE_NAME;
 if (!DATABASE_HOST || !DATABASE_PORT || !DATABASE_USERNAME || !DATABASE_PASSWORD || !DATABASE_NAME) {
   throw new Error('Database configuration is missing in environment variables.');
 }
-export default new DataSource(
+
+const dataSource = new DataSource(
   typeormOptionsExample(
     DATABASE_HOST,
     DATABASE_PORT,
@@ -26,3 +27,5 @@ export default new DataSource(
     DATABASE_NAME,
   ),
 );
+
+export default dataSource;

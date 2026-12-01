@@ -5,7 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
 import { TimestampedEntity } from '@/common/base/timestamped.entity';
@@ -19,11 +19,9 @@ import { OwnerType } from '@/common/enums/owner-type.enum';
 @Index('ix_owners__project_id', ['projectId'])
 @Index('ix_owners__project_id_name', ['projectId', 'name'])
 export class Owner extends TimestampedEntity implements IOwner {
-  @PrimaryColumn({
-    type: 'uuid',
+  @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_owners',
-    default: () => 'gen_random_uuid()',
   })
   id!: string;
 
@@ -45,13 +43,12 @@ export class Owner extends TimestampedEntity implements IOwner {
   @Column({ type: 'varchar', name: 'national_id' })
   nationalId!: string;
 
-  @Column({ type: 'enum', enum: OwnerStatus, enumName: 'owners_status_enum' })
+  @Column({ type: 'enum', enum: OwnerStatus })
   status!: OwnerStatus;
 
   @Column({
     type: 'enum',
     enum: OwnerType,
-    enumName: 'owners_type_enum',
     default: OwnerType.owner,
   })
   type!: OwnerType;
