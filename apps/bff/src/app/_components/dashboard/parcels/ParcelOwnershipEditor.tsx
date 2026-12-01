@@ -246,15 +246,18 @@ export function ParcelOwnershipEditor({
           <span className="text-text/70">مجموع سهم</span>
           <span
             className={
-              totalShare === 1_000_000
-                ? 'font-semibold text-emerald-600'
-                : 'font-semibold text-action-error'
+              selectedOwners.length === 0
+                ? 'font-semibold text-text/70'
+                : totalShare === 1_000_000
+                  ? 'font-semibold text-emerald-600'
+                  : 'font-semibold text-action-error'
             }
           >
-            {(totalShare / 10000).toLocaleString('fa-IR', {
-              maximumFractionDigits: 4,
-            })}
-            ٪ از ۱۰۰٪
+            {selectedOwners.length === 0
+              ? 'بدون مالک (اختیاری)'
+              : `${(totalShare / 10000).toLocaleString('fa-IR', {
+                  maximumFractionDigits: 4,
+                })}٪ از ۱۰۰٪`}
           </span>
         </div>
       </section>

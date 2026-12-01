@@ -97,7 +97,8 @@ function MapPageContent() {
     {
       id: 'parcel-owners',
       label: 'مالکان قطعه',
-      description: 'مالکان و درصد سهم هرکدام را مشخص کنید.',
+      description:
+        'اختصاص مالک اختیاری است؛ در صورت نیاز مالکان و درصد سهم هرکدام را مشخص کنید.',
       component: ParcelOwnersForm,
     },
   ];

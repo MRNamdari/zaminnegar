@@ -153,6 +153,12 @@ export default function OwnerParcelsStep({
       sharePct > 100 ||
       Number(sharePct.toFixed(4)) !== sharePct,
   );
+  const canSubmitWithoutParcels =
+    !ownerId && selectedParcels.length === 0;
+  const canSubmit =
+    !hasInvalidShare &&
+    (canSubmitWithoutParcels ||
+      (hasInitialSharesLoaded && !isLoading && !isError));
 
   return (
     <form.AppForm>
@@ -185,6 +191,10 @@ export default function OwnerParcelsStep({
             <h3 className="font-semibold text-foreground">
               قطعه‌ها و درصد سهم
             </h3>
+            <p className="text-sm text-text/70">
+              اختصاص قطعه اختیاری است؛ می‌توانید مالک را بدون قطعه ایجاد کنید و
+              بعداً قطعه‌ها را اختصاص دهید.
+            </p>
             <div className="bg-surface-muted/50 p-3 flex flex-col gap-2 rounded-xl">
               <label className="block text-foreground mb-2">
                 جستجوی قطعه
@@ -330,10 +340,7 @@ export default function OwnerParcelsStep({
                 loadingText="در حال ثبت..."
                 isLoading={isSubmitting}
                 disabled={
-                  isLoading ||
-                  isError ||
-                  !hasInitialSharesLoaded ||
-                  hasInvalidShare
+                  !canSubmit
                 }
               />
             </div>
