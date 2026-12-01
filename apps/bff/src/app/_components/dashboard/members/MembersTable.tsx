@@ -1,0 +1,145 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useTable, type ColumnDef } from '@tanstack/react-table';
+import type { MemberResponseDto as Member } from '@zaminnegar/api-client';
+import { Pencil, Trash2, UserShield } from 'lucide-react';
+import { faNum } from '@/app/util';
+import Search from '@/app/_components/dashboard/Search';
+import {
+  BASIC_TABLE_FEATURES,
+  Table,
+  type BasicTableFeatures,
+} from '@/app/_components/dashboard/table/Table';
+import { useRouter } from 'next/navigation';
+
+interface MembersTableProps {
+  data: Member[];
+  onEditMember?: (member: Member) => void;
+  onDeleteMember?: (member: Member) => void;
+}
+
+const joinedAtFormatter = new Intl.DateTimeFormat('fa-IR', {
+  dateStyle: 'medium',
+});
+
+export default function MembersTable({
+  data,
+  onEditMember,
+  onDeleteMember,
+}: MembersTableProps) {
+    console.log(data)
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLocaleLowerCase();
+  const router = useRouter();
+
+  const filteredMembers = useMemo(
+    () =>
+      data.filter((member) =>
+        [member.username, member.email, member.phone, member.roleName]
+          .filter((value): value is string => Boolean(value))
+          .some((value) => value.toLocaleLowerCase().includes(query)),
+      ),
+    [data, query],
+  );
+
+  const columns: ColumnDef<BasicTableFeatures, Member>[] = [
+    {
+      accessorKey: 'username',
+      header: 'نام کاربری',
+      cell: ({ getValue }) => (
+        <span className="font-medium text-primary">{getValue<string>()}</span>
+      ),
+    },
+    {
+      accessorKey: 'phone',
+      header: 'شماره تماس',
+      cell: ({ getValue }) => {
+        const phone = getValue<string | undefined>();
+        return <span dir="ltr">{phone ? faNum(phone) : '—'}</span>;
+      },
+    },
+    {
+      accessorKey: 'email',
+      header: 'ایمیل',
+      cell: ({ getValue }) => (
+        <span dir="ltr">{getValue<string | null | undefined>() || '—'}</span>
+      ),
+    },
+    {
+      accessorKey: 'roleName',
+      header: 'نقش',
+      cell: ({ row }) => (
+        <span className="inline-flex items-center gap-2">
+          {row.original.roleName}
+          {row.original.roleIsSystem && (
+            <span className="rounded-full bg-surface-raised px-2 py-1 text-xs text-text">
+              پیش‌فرض
+            </span>
+          )}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'createdAt',
+      header: 'تاریخ عضویت',
+      cell: ({ getValue }) => {
+        const createdAt = getValue<Date>();
+        return (
+          <span>
+            {joinedAtFormatter.format(new Date(createdAt))}
+          </span>
+        );
+      },
+    },
+    {
+      id: 'actions',
+      header: 'عملیات',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex items-center justify-start gap-2.5">
+          <button
+            type="button"
+            title="ویرایش عضو"
+            onClick={() => onEditMember?.(row.original)}
+            className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-muted/60 p-3 text-sm font-normal transition duration-300 hover:bg-surface-muted-hover/70"
+          >
+            <Pencil size={17} />
+            <span>ویرایش</span>
+          </button>
+          <button
+            type="button"
+            title="حذف عضو"
+            onClick={() => onDeleteMember?.(row.original)}
+            className="flex cursor-pointer items-center gap-3 rounded-xl bg-action-error/10 p-3 text-sm font-normal text-action-error transition duration-300 hover:bg-action-error/20 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover"
+          >
+            <Trash2 size={17} />
+            <span>حذف</span>
+          </button>
+          <button
+            type="button"
+            title="مدیریت نقش ها"
+            onClick={() => router.push('/access-management')}
+            className="rounded-xl p-3 text-action-info bg-action-info/10 dark:bg-action-info/70 dark:text-current dark:hover:bg-action-info-hover hover:bg-action-info/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
+            >
+            <UserShield size={17} />
+            <span>مدیریت نقش ها</span>
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const table = useTable({
+    features: BASIC_TABLE_FEATURES,
+    columns,
+    data: filteredMembers,
+  });
+
+  return (
+    <div className="space-y-4">
+      <Search onSearch={setSearch} />
+      <Table table={table} />
+    </div>
+  );
+}
