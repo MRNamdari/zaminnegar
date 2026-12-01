@@ -9,7 +9,7 @@ export const LEVELS = ["region", "block", "parcel"] as const;
 export const levelSchema = z.enum(LEVELS);
 export type Level = z.infer<typeof levelSchema>;
 
-export const TOOLS = ["select", "polygon", "rectangle"] as const;
+export const TOOLS = ["select", "polygon"] as const;
 export const toolSchema = z.enum(TOOLS);
 export type Tool = z.infer<typeof toolSchema>;
 export type DrawTool = Exclude<Tool, "select">;
