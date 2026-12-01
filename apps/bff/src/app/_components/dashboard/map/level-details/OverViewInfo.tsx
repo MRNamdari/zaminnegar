@@ -3,9 +3,38 @@ import {
   BlockDetailResponseDto,
   ParcelDetailResponseDto,
   RegionDetailResponseDto,
+  UpdateBlockDto,
+  UpdateParcelDto,
+  UpdateRegionDto,
 } from '@zaminnegar/api-client';
+import { useState } from 'react';
+import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { Copy, Pencil, Trash } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { api } from '@/app/_lib/api.client';
+import DialogPopup from '@/app/_components/DeletePopup';
+import { Dialog } from '@/app/_components/Dialog';
+import RegionsUpdateForm from '@/app/_components/dashboard/regions/RegionsUpdateForm';
+import BlocksUpdateForm from '@/app/_components/dashboard/blocks/BlocksUpdateForm';
+import ParcelsUpdateForm from '@/app/_components/dashboard/parcels/ParcelsUpdateForm';
+import type { ParcelOwnershipShare } from '@/app/_components/dashboard/parcels/ParcelOwnershipEditor';
+import { saveParcelOwnerships } from '@/app/_components/dashboard/parcels/parcel-ownership-actions';
+import {
+  useDeleteRegionMutation,
+  useUpdateRegionMutation,
+} from '@/app/features/regions/mutation';
+import {
+  useDeleteBlockMutation,
+  useUpdateBlockMutation,
+} from '@/app/features/blocks/mutation';
+import {
+  useDeleteParcelMutation,
+  useUpdateParcelMutation,
+} from '@/app/features/parcels/mutation';
+import {
+  useWorkspaceActions,
+  type AreaCollection,
+} from '@/app/features/map-editor';
 
 type OverViewInfoPrCardProps =
   | {
@@ -85,12 +114,212 @@ function OverViewInfoCard({ data, level }: OverViewInfoPrCardProps) {
 }
 
 export default function OverViewInfo(props: OverViewInfoPrCardProps) {
+  const queryClient = useQueryClient();
+  const { clearSelection } = useWorkspaceActions();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [editStep, setEditStep] = useState<0 | 1>(0);
+  const updateRegionMutation = useUpdateRegionMutation();
+  const deleteRegionMutation = useDeleteRegionMutation();
+  const updateBlockMutation = useUpdateBlockMutation();
+  const deleteBlockMutation = useDeleteBlockMutation();
+  const updateParcelMutation = useUpdateParcelMutation();
+  const deleteParcelMutation = useDeleteParcelMutation();
+
   const levelFeatures = {
     parcel: 'قطعه',
     block: 'بلوک',
     region: 'منطقه',
   };
   const levelFeature = levelFeatures[props.level];
+
+  const closeEditDialog = (open: boolean) => {
+    setIsEditDialogOpen(open);
+    if (!open) setEditStep(0);
+  };
+
+  const updateMapFeatureName = (id: string, name: string) => {
+    queryClient.setQueriesData<AreaCollection>(
+      { queryKey: ['map-editor', 'features'] },
+      (current) =>
+        current
+          ? {
+              ...current,
+              features: current.features.map((feature) =>
+                feature.id === id
+                  ? {
+                      ...feature,
+                      properties: { ...feature.properties, name },
+                    }
+                  : feature,
+              ),
+            }
+          : current,
+    );
+  };
+
+  const removeMapFeature = (id: string) => {
+    queryClient.setQueriesData<AreaCollection>(
+      { queryKey: ['map-editor', 'features'] },
+      (current) =>
+        current
+          ? {
+              ...current,
+              features: current.features.filter((feature) => feature.id !== id),
+            }
+          : current,
+    );
+  };
+
+  const invalidateLevelQueries = async (id: string) => {
+    const queries: QueryKey[] = [
+      ['map-editor', 'features'],
+      api.get('/regions').queryOptions.queryKey,
+      api.get('/blocks').queryOptions.queryKey,
+      api.get('/parcels').queryOptions.queryKey,
+    ];
+
+    if (props.level === 'region') {
+      queries.push(
+        api.get('/regions/{id}/detail', { path: { id } }).queryOptions.queryKey,
+      );
+    } else if (props.level === 'block') {
+      queries.push(
+        api.get('/blocks/{id}/detail', { path: { id } }).queryOptions.queryKey,
+      );
+    } else {
+      queries.push(
+        api.get('/parcels/{id}/detail', { path: { id } }).queryOptions.queryKey,
+        api.get('/parcels/{id}/owners', { path: { id } }).queryOptions.queryKey,
+      );
+    }
+
+    await Promise.all(
+      queries.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    );
+  };
+
+  const handleUpdateRegion = async (value: UpdateRegionDto) => {
+    if (props.level !== 'region') return;
+
+    const result = await updateRegionMutation.mutateAsync({
+      id: props.data.id,
+      value,
+    });
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
+
+    if (value.name !== undefined) {
+      updateMapFeatureName(props.data.id, value.name);
+    }
+    await invalidateLevelQueries(props.data.id);
+    closeEditDialog(false);
+    toast.success('منطقه با موفقیت ویرایش شد');
+  };
+
+  const handleUpdateBlock = async (value: UpdateBlockDto) => {
+    if (props.level !== 'block') return;
+
+    const result = await updateBlockMutation.mutateAsync({
+      id: props.data.id,
+      value,
+    });
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
+
+    if (value.name !== undefined) {
+      updateMapFeatureName(props.data.id, value.name);
+    }
+    await invalidateLevelQueries(props.data.id);
+    closeEditDialog(false);
+    toast.success('بلوک با موفقیت ویرایش شد');
+  };
+
+  const handleUpdateParcel = async (
+    value: UpdateParcelDto,
+    ownerships: ParcelOwnershipShare[],
+    initialOwnerships: ParcelOwnershipShare[],
+  ) => {
+    if (props.level !== 'parcel') return;
+
+    const parcelId = props.data.id;
+    try {
+      const result = await updateParcelMutation.mutateAsync({
+        id: parcelId,
+        value,
+      });
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+
+      if (value.name !== undefined) {
+        updateMapFeatureName(parcelId, value.name);
+      }
+
+      try {
+        await saveParcelOwnerships(parcelId, initialOwnerships, ownerships);
+      } catch (error) {
+        console.error('خطا در ذخیره مالکین قطعه:', error);
+        await invalidateLevelQueries(parcelId);
+        closeEditDialog(false);
+        toast.error(
+          `اطلاعات قطعه ذخیره شد، اما بروزرسانی مالکین کامل نشد${
+            error instanceof Error ? `: ${error.message}` : '.'
+          }`,
+        );
+        return;
+      }
+
+      await invalidateLevelQueries(parcelId);
+      closeEditDialog(false);
+      toast.success('اطلاعات قطعه و مالکین با موفقیت ویرایش شد');
+    } catch (error) {
+      console.error('خطا در ویرایش قطعه:', error);
+      toast.error(
+        error instanceof Error ? error.message : 'ویرایش قطعه ناموفق بود.',
+      );
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    let message: string;
+
+    if (props.level === 'region') {
+      const result = await deleteRegionMutation.mutateAsync(props.data.id);
+      if (!result.success) {
+        toast.error(result.message);
+        throw new Error(result.message);
+      }
+      removeMapFeature(props.data.id);
+      message = 'منطقه با موفقیت حذف شد';
+    } else if (props.level === 'block') {
+      const result = await deleteBlockMutation.mutateAsync(props.data.id);
+      if (!result.success) {
+        toast.error(result.message);
+        throw new Error(result.message);
+      }
+      removeMapFeature(props.data.id);
+      message = 'بلوک با موفقیت حذف شد';
+    } else {
+      const result = await deleteParcelMutation.mutateAsync(props.data.id);
+      if (!result.success) {
+        toast.error(result.message);
+        throw new Error(result.message);
+      }
+      removeMapFeature(props.data.id);
+      message = 'قطعه با موفقیت حذف شد';
+    }
+
+    clearSelection();
+    setIsDeleteDialogOpen(false);
+    await invalidateLevelQueries(props.data.id);
+    toast.success(message);
+  };
 
   const copyIdFeature = () => {
     toast.success('شناسه کپی شد.');
@@ -100,33 +329,99 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
   return (
     <div className="w-full flex flex-col gap-7 mt-4">
       <div className="w-full flex items-center justify-between gap-5">
-        <button className="flex items-center gap-2 w-content p-4 rounded-xl bg-action-error/20 text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed">
+        <button
+          type="button"
+          onClick={() => setIsDeleteDialogOpen(true)}
+          className="flex items-center gap-2 w-content p-4 rounded-xl bg-action-error/20 text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed"
+        >
           <Trash stroke="var(--app-error)" />
         </button>
-        <button className="flex items-center justify-start gap-2 w-full p-4 rounded-xl bg-action-secondary text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed">
+        <button
+          type="button"
+          onClick={() => {
+            setEditStep(0);
+            setIsEditDialogOpen(true);
+          }}
+          className="flex items-center justify-start gap-2 w-full p-4 rounded-xl bg-action-secondary text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed"
+        >
           <Pencil stroke="var(--app-primary)" />
           ویرایش {levelFeature}
         </button>
       </div>
       <div className="flex items-center justify-between">
-          <span className='font-normal'>شناسه یکتا:</span>
-        <div className="flex itams-center gap-1">
-        <span dir="ltr" className="max-w-50 truncate text-sm">
-          {props.data.id}
-        </span>
+        <span className='font-normal text-sm'>شناسه یکتا:</span>
+        <div className="flex items-center gap-2">
+          <span dir="ltr" className="max-w-50 truncate text-sm">
+            {props.data.id}
+          </span>
           <button
-            className='cursor-pointer'
+            className='cursor-pointer hover:bg-background-hover p-2 rounded-full'
             type='button'
             onClick={copyIdFeature}
             title='کپی شناسه'
           >
-          <Copy size={20}/>
+            <Copy size={20}/>
           </button>
         </div>
       </div>
       <div className="w-full">
         <OverViewInfoCard {...props} />
       </div>
+      <Dialog
+        open={isEditDialogOpen}
+        onOpenChange={closeEditDialog}
+        title={
+          props.level === 'parcel' && editStep === 1
+            ? 'مالکان قطعه'
+            : props.level === 'parcel'
+              ? 'مشخصات قطعه'
+              : `ویرایش ${levelFeature}`
+        }
+        description={
+          props.level === 'parcel' && editStep === 1
+            ? 'مالکان و درصد سهم هرکدام را مشخص کنید.'
+            : `ویرایش اطلاعات ${levelFeature} ${props.data.name}`
+        }
+        className={props.level === 'parcel' ? 'sm:max-w-3xl' : ''}
+      >
+        {props.level === 'region' ? (
+          <RegionsUpdateForm
+            key={props.data.id}
+            region={props.data}
+            onUpdate={handleUpdateRegion}
+            isOpen={isEditDialogOpen}
+          />
+        ) : props.level === 'block' ? (
+          <BlocksUpdateForm
+            key={props.data.id}
+            block={props.data}
+            onUpdate={handleUpdateBlock}
+            isOpen={isEditDialogOpen}
+          />
+        ) : (
+          <ParcelsUpdateForm
+            key={props.data.id}
+            parcel={props.data}
+            onUpdate={handleUpdateParcel}
+            onStepChange={setEditStep}
+            isOpen={isEditDialogOpen}
+            isSubmitting={updateParcelMutation.isPending}
+          />
+        )}
+      </Dialog>
+      <DialogPopup
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        title={`حذف ${levelFeature}`}
+        description={`آیا از حذف ${levelFeature} «${props.data.name}» اطمینان دارید؟`}
+        confirmText={`حذف ${levelFeature}`}
+        isLoading={
+          deleteRegionMutation.isPending ||
+          deleteBlockMutation.isPending ||
+          deleteParcelMutation.isPending
+        }
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
