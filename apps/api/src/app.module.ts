@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { WorkflowsModule } from '@nestjs/workflows';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { typeormOptionsExample } from './database/typeorm-options.example';
 import { APP_FILTER } from '@nestjs/core';
@@ -34,6 +35,13 @@ import { TilesModule } from './modules/tiles/tiles.module';
         const database = configService.getOrThrow('DATABASE_NAME');
 
         return typeormOptionsExample(host, port, username, password, database);
+      },
+    }),
+    WorkflowsModule.forRoot({
+      worker: {
+        concurrency: 10, // instances this process executes at once
+        leaseDuration: '30s', // how long a crashed process keeps its instances
+        shutdownTimeout: '10s', // how long a deploy waits for running steps
       },
     }),
     AuthModule,
