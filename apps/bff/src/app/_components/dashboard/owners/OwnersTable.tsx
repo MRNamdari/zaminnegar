@@ -31,6 +31,7 @@ import { Dialog } from '../../Dialog';
 import OwnersUpdateForm from './owners-forms/OwnersUpdateForm';
 import { fromSafePromise } from 'neverthrow';
 import type { OwnerParcelShare } from './owners-forms/OwnerParcelsStep';
+import { faNum } from '@/app/util';
 
 // ========================================
 // Component
@@ -222,7 +223,7 @@ export default function OwnersTable({
       accessorKey: 'parcelsCount',
       header: 'تعداد قطعات',
       cell: ({ getValue }) => (
-        <span>{getValue<number | undefined>() ?? 0}</span>
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
       ),
     },
     {
@@ -231,7 +232,7 @@ export default function OwnersTable({
       cell: ({ getValue }) => {
         const area = getValue<number | undefined>();
 
-        return area != null ? `${area.toLocaleString('fa-IR')} متر مربع` : '—';
+        return area != null ? `${faNum(area)} متر مربع` : '—';
       },
     },
     {
@@ -341,7 +342,7 @@ export default function OwnersTable({
         description={
           editStep === 0
             ? `ویرایش اطلاعات مالک ${selectedOwner?.name ?? ''}`
-            : 'قطعه‌ها و درصد سهم مالک در هرکدام را مشخص کنید.'
+            : 'اختصاص قطعه اختیاری است؛ قطعه‌ها و درصد سهم مالک را مشخص کنید.'
         }
         className="sm:max-w-3xl"
       >

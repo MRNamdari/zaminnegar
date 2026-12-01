@@ -32,7 +32,7 @@ import {
   FiArrowDown,
   FiEye,
 } from "react-icons/fi";
-import { toPersianNumber } from "@/app/util";
+import { faNum } from "@/app/util";
 import { IOwner } from "@/app/features/owners/interface";
 import { IBlock } from "@/app/features/blocks/interface";
 import { IRegion } from "@/app/features/regions/interface";
@@ -109,7 +109,7 @@ export default function SelectedParcelsOwnersTable({
           return (
             <div>
               <div>
-                {toPersianNumber(
+                {faNum(
                   Math.round(parseFloat(row.original.parcel.areaM2) / 100) /
                     100,
                 )}{" "}

@@ -159,7 +159,7 @@ export default function OwnersCreateForm({
             if (!ownerValues) return;
             await onCreate(ownerValues, shares);
           }}
-          submitLabel="ایجاد مالک و ثبت قطعه‌ها"
+          submitLabel="ایجاد مالک"
         />
       )}
     </form.AppForm>

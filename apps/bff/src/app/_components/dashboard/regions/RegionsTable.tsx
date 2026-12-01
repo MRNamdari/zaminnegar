@@ -23,6 +23,7 @@ import {
   useUpdateRegionMutation,
 } from '@/app/features/regions/mutation';
 import RegionsUpdateForm from './RegionsUpdateForm';
+import { faNum } from '@/app/util';
 
 export default function RegionsTable() {
   const queryClient = useQueryClient();
@@ -112,21 +113,21 @@ export default function RegionsTable() {
       accessorKey: 'blocksCount',
       header: 'تعداد بلوک‌ها',
       cell: ({ getValue }) => (
-        <span>{getValue<number | undefined>() ?? 0}</span>
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
       ),
     },
     {
       accessorKey: 'parcelsCount',
       header: 'تعداد قطعات',
       cell: ({ getValue }) => (
-        <span>{getValue<number | undefined>() ?? 0}</span>
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
       ),
     },
     {
       accessorKey: 'areaM2',
       header: 'مساحت',
       cell: ({ getValue }) => (
-        <span>{getValue<number>().toLocaleString('fa-IR')} متر مربع</span>
+        <span>{faNum(getValue<number>())} متر مربع</span>
       ),
     },
     {

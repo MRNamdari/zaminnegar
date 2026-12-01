@@ -29,6 +29,7 @@ import { Dialog } from '../../Dialog';
 import DialogPopup from '../../DeletePopup';
 import { toast } from 'react-toastify';
 import ProjectsUpdateForm from './projects-forms/ProjectsUpdateForm';
+import { faNum } from '@/app/util';
 
 // ========================================
 // Component
@@ -191,18 +192,30 @@ export default function ProjectsTable() {
     {
       accessorKey: 'ownersCount',
       header: 'تعداد مالکین',
+      cell: ({ getValue }) => (
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
+      ),
     },
     {
       accessorKey: 'regionsCount',
       header: 'تعداد مناطق',
+      cell: ({ getValue }) => (
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
+      ),
     },
     {
       accessorKey: 'blocksCount',
       header: 'تعداد بلوک‌ها',
+      cell: ({ getValue }) => (
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
+      ),
     },
     {
       accessorKey: 'parcelsCount',
       header: 'تعداد قطعات',
+      cell: ({ getValue }) => (
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
+      ),
     },
     {
       id: 'actions',

@@ -24,6 +24,7 @@ import {
 } from '@/app/features/parcels/mutation';
 import ParcelsUpdateForm from './ParcelsUpdateForm';
 import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
+import { faNum } from '@/app/util';
 
 export default function ParcelsTable() {
   const queryClient = useQueryClient();
@@ -165,14 +166,14 @@ export default function ParcelsTable() {
       accessorKey: 'ownershipsCount',
       header: 'تعداد مالکین',
       cell: ({ getValue }) => (
-        <span>{getValue<number | undefined>() ?? 0}</span>
+        <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
       ),
     },
     {
       accessorKey: 'areaM2',
       header: 'مساحت',
       cell: ({ getValue }) => (
-        <span>{getValue<number>().toLocaleString('fa-IR')} متر مربع</span>
+        <span>{faNum(getValue<number>())} متر مربع</span>
       ),
     },
     {
@@ -266,7 +267,7 @@ export default function ParcelsTable() {
         description={
           editStep === 0
             ? 'اطلاعات اولیه قطعه جدید را وارد کنید.'
-            : 'مالکان و درصد سهم هرکدام را مشخص کنید.'
+            : 'اختصاص مالک اختیاری است؛ مالکان و درصد سهم هرکدام را مشخص کنید.'
         }
         className="sm:max-w-3xl"
       >

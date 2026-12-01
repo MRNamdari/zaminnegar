@@ -13,6 +13,7 @@ import type {
 } from '@zaminnegar/api-client';
 import { ChevronDown, Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { faNum } from '@/app/util';
 import { api } from '@/app/_lib/api.client';
 import Search from '@/app/_components/dashboard/Search';
 import { Dialog } from '@/app/_components/Dialog';
@@ -210,7 +211,7 @@ function RoleEditorDialog({
               </p>
             </div>
             <span className="rounded-full bg-action-primary/15 px-3 py-1 text-xs font-medium text-foreground">
-              {selectedPermissions.length.toLocaleString('fa-IR')} دسترسی
+              {faNum(selectedPermissions.length)} دسترسی
             </span>
           </div>
 
@@ -280,8 +281,8 @@ function RoleEditorDialog({
                       {resourceLabels[resource]}
                     </span>
                     <span className="text-xs text-text/60">
-                      {selectedCount.toLocaleString('fa-IR')} از{' '}
-                      {resourcePermissions.length.toLocaleString('fa-IR')}
+                      {faNum(selectedCount)} از{' '}
+                      {faNum(resourcePermissions.length)}
                     </span>
                     <span
                       aria-hidden="true"
@@ -466,7 +467,7 @@ export default function AccessManagementTable() {
       accessorFn: (role) => role.permissions.length,
       header: 'تعداد دسترسی‌ها',
       cell: ({ getValue }) => (
-        <span>{getValue<number>().toLocaleString('fa-IR')}</span>
+        <span>{faNum(getValue<number>())}</span>
       ),
     },
     {

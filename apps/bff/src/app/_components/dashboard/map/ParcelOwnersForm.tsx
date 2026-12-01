@@ -25,7 +25,7 @@ export function ParcelOwnersForm({
   onBack,
   isSubmitting,
   errorMessage,
-  submitLabel = 'ثبت قطعه و مالکیت‌ها',
+  submitLabel = 'ثبت قطعه',
   submitDisabled = false,
 }: ParcelOwnersFormProps) {
   const [selectedOwners, setSelectedOwners] = useState<ParcelOwnershipShare[]>(
@@ -49,13 +49,15 @@ export function ParcelOwnersForm({
   const areOwnersLoading = isCurrentUserPending || areOwnersPending;
 
   const handleContinue = () => {
-    if (!hasFullOwnership(selectedOwners)) {
+    if (selectedOwners.length > 0 && !hasFullOwnership(selectedOwners)) {
       setFormError('برای ثبت قطعه، مجموع سهم مالکان باید دقیقاً ۱۰۰٪ باشد.');
       return;
     }
 
     onSubmit({ ownerships: selectedOwners });
   };
+  const canContinue =
+    selectedOwners.length === 0 || hasFullOwnership(selectedOwners);
   const form = useAppForm({
     defaultValues: {},
     onSubmit: handleContinue,
@@ -76,6 +78,11 @@ export function ParcelOwnersForm({
           پروژهٔ فعالی برای دریافت مالکان انتخاب نشده است.
         </p>
       )}
+      <p className="text-sm text-text/70">
+        اختصاص مالک اختیاری است؛ می‌توانید قطعه را بدون مالک ثبت کنید و بعداً
+        مالک را اختصاص دهید. در صورت انتخاب مالک، مجموع سهم‌ها باید دقیقاً ۱۰۰٪
+        باشد.
+      </p>
       <ParcelOwnershipEditor
         selectedOwners={selectedOwners}
         onChange={setSelectedOwners}
@@ -97,10 +104,9 @@ export function ParcelOwnersForm({
             isLoading={isSubmitting}
             disabled={
               submitDisabled ||
-              !hasFullOwnership(selectedOwners) ||
-              areOwnersError ||
-              !projectId ||
-              areOwnersLoading
+              !canContinue ||
+              (selectedOwners.length > 0 &&
+                (areOwnersError || !projectId || areOwnersLoading))
             }
           />
         </div>

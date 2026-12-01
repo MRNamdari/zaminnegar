@@ -1,4 +1,4 @@
-import { toPersianNumber } from '@/app/util';
+import { faNum } from '@/app/util';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type PaginatorProps = {
@@ -22,7 +22,7 @@ export function Paginator({
   return (
     <div className="flex items-center justify-between gap-4">
       <span className="text-sm text-gray-500">
-        {toPersianNumber(total)} مالک
+        {faNum(total)} مالک
       </span>
 
       <div className="flex items-center gap-3">
@@ -37,8 +37,7 @@ export function Paginator({
         </button>
 
         <span className="text-sm select-none">
-          صفحه {toPersianNumber(page)} از{' '}
-          {toPersianNumber(Math.max(1, pageCount))}
+          صفحه {faNum(page)} از {faNum(Math.max(1, pageCount))}
         </span>
 
         <button
