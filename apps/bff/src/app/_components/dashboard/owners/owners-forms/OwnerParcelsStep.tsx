@@ -238,7 +238,6 @@ export default function OwnerParcelsStep({
                     min={0.0001}
                     max={100}
                     step={0.0001}
-                    required
                   />
                 )}
               </form.AppField>

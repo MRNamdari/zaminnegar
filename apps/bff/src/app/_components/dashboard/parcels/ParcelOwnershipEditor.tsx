@@ -98,167 +98,166 @@ export function ParcelOwnershipEditor({
 
   return (
     <form.AppForm>
-    <section dir="rtl" className="space-y-3">
-      {isLoading && (
-        <p className="text-sm text-text/65" role="status">
-          در حال دریافت فهرست مالکان...
-        </p>
-      )}
-      {isError && (
-        <p className="text-sm text-action-error" role="alert">
-          دریافت فهرست مالکان ناموفق بود. لطفاً دوباره تلاش کنید.
-        </p>
-      )}
-      {!isLoading && !isError && availableOwners.length === 0 && (
-        <p className="rounded-xl bg-surface p-4 text-sm text-text/70">
-          هنوز مالکی برای این پروژه ثبت نشده است.
-        </p>
-      )}
+      <section dir="rtl" className="space-y-3">
+        {isLoading && (
+          <p className="text-sm text-text/65" role="status">
+            در حال دریافت فهرست مالکان...
+          </p>
+        )}
+        {isError && (
+          <p className="text-sm text-action-error" role="alert">
+            دریافت فهرست مالکان ناموفق بود. لطفاً دوباره تلاش کنید.
+          </p>
+        )}
+        {!isLoading && !isError && availableOwners.length === 0 && (
+          <p className="rounded-xl bg-surface p-4 text-sm text-text/70">
+            هنوز مالکی برای این پروژه ثبت نشده است.
+          </p>
+        )}
 
-      <div className="flex flex-col items-end gap-3 rounded-xl border border-border p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
-        <div className="w-full">
-          <label className="block text-foreground mb-2">
-            جستجوی مالک
-            <input
-              type="search"
-              value={ownerSearch}
-              onChange={(event) => {
-                setOwnerSearch(event.target.value);
-                setSelectedOwnerId('');
-              }}
-              placeholder="نام یا کد ملی مالک را جستجو کنید"
-              aria-label="جستجوی مالک"
-              className="w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none"
-              disabled={isLoading || isError}
-            />
-          </label>
-          <div
-            role="group"
-            aria-label="نتایج جستجوی مالک"
-            className="max-h-48 overflow-y-auto rounded-lg border border-border bg-background"
-          >
-            {selectableOwners.map((owner) => (
-              <button
-                key={owner.id}
-                type="button"
-                aria-pressed={selectedOwnerId === owner.id}
-                onClick={() => setSelectedOwnerId(owner.id)}
-                className={`block min-h-10 w-full px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
-                  selectedOwnerId === owner.id
-                    ? 'bg-surface-hover font-semibold text-foreground'
-                    : 'text-text'
-                }`}
-              >
-                {formatOwnerLabel(owner)}
-                {selectedOwnerId === owner.id && ' — انتخاب‌شده'}
-              </button>
-            ))}
-            {!isLoading && !isError && selectableOwners.length === 0 && (
-              <p className="px-3 py-2 text-sm text-text/65" role="status">
-                {ownerSearch.trim()
-                  ? 'مالکی با این مشخصات پیدا نشد.'
-                  : 'مالک قابل انتخابی باقی نمانده است.'}
-              </p>
-            )}
-          </div>
-        </div>
-        <form.AppField name="sharePct">
-          {(field) => (
-            <field.NumberField
-              label="درصد سهم"
-              placeholder="مثلاً ۵۰"
-              min={0.0001}
-              max={100}
-              step={0.0001}
-              required
-            />
-          )}
-        </form.AppField>
-        <form.SubmitButton
-          type="button"
-          onClick={() => void form.handleSubmit()}
-          label="افزودن مالک"
-          disabled={isLoading || isError || !selectedOwnerId}
-          icon={UserPlus}
-        />
-      </div>
-
-      {formError && (
-        <p role="alert" className="text-sm text-action-error">
-          {formError}
-        </p>
-      )}
-
-      {selectedOwners.length > 0 && (
-        <ul className="space-y-2" aria-label="مالکان انتخاب‌شده">
-          {selectedOwners.map((ownerShare) => {
-            const owner = ownerById.get(ownerShare.ownerId);
-            return (
-              <li
-                key={ownerShare.ownerId}
-                className="grid items-center gap-3 rounded-xl bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-medium text-foreground">
-                    {owner
-                      ? formatOwnerLabel(owner)
-                      : `مالک ${ownerShare.ownerId}`}
-                  </span>
-                  <span className="mt-1 block text-xs text-text/60">
-                    سهم مالک از قطعه
-                  </span>
-                </span>
-                <label className="text-sm text-text">
-                  درصد سهم
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.0001"
-                    value={ownerShare.sharePct || ''}
-                    aria-label={`درصد سهم ${owner?.name ?? 'مالک'}`}
-                    onChange={(event) =>
-                      updateShare(ownerShare.ownerId, event.target.value)
-                    }
-                    className="mt-1 min-h-11 w-full rounded-lg bg-background px-3 text-foreground outline-none focus:ring-2 focus:ring-action-primary"
-                  />
-                </label>
+        <div className="flex flex-col items-end gap-3 rounded-xl border border-border p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
+          <div className="w-full">
+            <label className="block text-foreground mb-2">
+              جستجوی مالک
+              <input
+                type="search"
+                value={ownerSearch}
+                onChange={(event) => {
+                  setOwnerSearch(event.target.value);
+                  setSelectedOwnerId('');
+                }}
+                placeholder="نام یا کد ملی مالک را جستجو کنید"
+                aria-label="جستجوی مالک"
+                className="w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none"
+                disabled={isLoading || isError}
+              />
+            </label>
+            <div
+              role="group"
+              aria-label="نتایج جستجوی مالک"
+              className="max-h-48 overflow-y-auto rounded-lg border border-border bg-background"
+            >
+              {selectableOwners.map((owner) => (
                 <button
+                  key={owner.id}
                   type="button"
-                  aria-label={`حذف ${owner?.name ?? 'مالک'} از فهرست`}
-                  onClick={() =>
-                    onChange(
-                      selectedOwners.filter(
-                        (selected) => selected.ownerId !== ownerShare.ownerId,
-                      ),
-                    )
-                  }
-                  className="flex size-11 items-center justify-center rounded-lg text-action-error transition hover:bg-action-error/10"
+                  aria-pressed={selectedOwnerId === owner.id}
+                  onClick={() => setSelectedOwnerId(owner.id)}
+                  className={`block min-h-10 w-full px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
+                    selectedOwnerId === owner.id
+                      ? 'bg-surface-hover font-semibold text-foreground'
+                      : 'text-text'
+                  }`}
                 >
-                  <Trash2 size={18} />
+                  {formatOwnerLabel(owner)}
+                  {selectedOwnerId === owner.id && ' — انتخاب‌شده'}
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              ))}
+              {!isLoading && !isError && selectableOwners.length === 0 && (
+                <p className="px-3 py-2 text-sm text-text/65" role="status">
+                  {ownerSearch.trim()
+                    ? 'مالکی با این مشخصات پیدا نشد.'
+                    : 'مالک قابل انتخابی باقی نمانده است.'}
+                </p>
+              )}
+            </div>
+          </div>
+          <form.AppField name="sharePct">
+            {(field) => (
+              <field.NumberField
+                label="درصد سهم"
+                placeholder="مثلاً ۵۰"
+                min={0.0001}
+                max={100}
+                step={0.0001}
+              />
+            )}
+          </form.AppField>
+          <form.SubmitButton
+            type="button"
+            onClick={() => void form.handleSubmit()}
+            label="افزودن مالک"
+            disabled={isLoading || isError || !selectedOwnerId}
+            icon={UserPlus}
+          />
+        </div>
 
-      <div className="flex items-center justify-between rounded-xl bg-surface p-3 text-sm">
-        <span className="text-text/70">مجموع سهم</span>
-        <span
-          className={
-            totalShare === 1_000_000
-              ? 'font-semibold text-emerald-600'
-              : 'font-semibold text-action-error'
-          }
-        >
-          {(totalShare / 10000).toLocaleString('fa-IR', {
-            maximumFractionDigits: 4,
-          })}
-          ٪ از ۱۰۰٪
-        </span>
-      </div>
-    </section>
+        {formError && (
+          <p role="alert" className="text-sm text-action-error">
+            {formError}
+          </p>
+        )}
+
+        {selectedOwners.length > 0 && (
+          <ul className="space-y-2" aria-label="مالکان انتخاب‌شده">
+            {selectedOwners.map((ownerShare) => {
+              const owner = ownerById.get(ownerShare.ownerId);
+              return (
+                <li
+                  key={ownerShare.ownerId}
+                  className="grid items-center gap-3 rounded-xl bg-surface p-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-foreground">
+                      {owner
+                        ? formatOwnerLabel(owner)
+                        : `مالک ${ownerShare.ownerId}`}
+                    </span>
+                    <span className="mt-1 block text-xs text-text/60">
+                      سهم مالک از قطعه
+                    </span>
+                  </span>
+                  <label className="text-sm text-text">
+                    درصد سهم
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.0001"
+                      value={ownerShare.sharePct || ''}
+                      aria-label={`درصد سهم ${owner?.name ?? 'مالک'}`}
+                      onChange={(event) =>
+                        updateShare(ownerShare.ownerId, event.target.value)
+                      }
+                      className="mt-1 min-h-11 w-full rounded-lg bg-background px-3 text-foreground outline-none focus:ring-2 focus:ring-action-primary"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    aria-label={`حذف ${owner?.name ?? 'مالک'} از فهرست`}
+                    onClick={() =>
+                      onChange(
+                        selectedOwners.filter(
+                          (selected) => selected.ownerId !== ownerShare.ownerId,
+                        ),
+                      )
+                    }
+                    className="flex size-11 items-center justify-center rounded-lg text-action-error transition hover:bg-action-error/10"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <div className="flex items-center justify-between rounded-xl bg-surface p-3 text-sm">
+          <span className="text-text/70">مجموع سهم</span>
+          <span
+            className={
+              totalShare === 1_000_000
+                ? 'font-semibold text-emerald-600'
+                : 'font-semibold text-action-error'
+            }
+          >
+            {(totalShare / 10000).toLocaleString('fa-IR', {
+              maximumFractionDigits: 4,
+            })}
+            ٪ از ۱۰۰٪
+          </span>
+        </div>
+      </section>
     </form.AppForm>
   );
 }
