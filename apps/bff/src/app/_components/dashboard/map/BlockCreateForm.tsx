@@ -12,9 +12,8 @@ export function BlockCreateForm({
   isSubmitting,
   errorMessage,
 }: FeatureCreateFormProps) {
-  console.log(values)
-  const description =
-    'description' in values ? (values.description ?? '') : '';
+  console.log(values);
+  const description = 'description' in values ? (values.description ?? '') : '';
 
   const defaultValues: z.input<typeof CreateBlockDto> = {
     name: '',
@@ -32,13 +31,14 @@ export function BlockCreateForm({
         description: value.description ?? '',
         status: value.status,
       });
-      formApi.reset()
+      formApi.reset();
     },
   });
 
   return (
     <form.AppForm>
       <form
+        dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
           event.stopPropagation();

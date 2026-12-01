@@ -12,8 +12,7 @@ export function RegionCreateForm({
   isSubmitting,
   errorMessage,
 }: FeatureCreateFormProps) {
-  const description =
-    'description' in values ? (values.description ?? '') : '';
+  const description = 'description' in values ? (values.description ?? '') : '';
 
   const defaultValues: z.input<typeof CreateRegionDto> = {
     name: '',
@@ -31,12 +30,13 @@ export function RegionCreateForm({
         description: value.description ?? '',
         status: value.status,
       });
-      formApi.reset()
+      formApi.reset();
     },
   });
   return (
     <form.AppForm>
       <form
+        dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
           event.stopPropagation();
