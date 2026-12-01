@@ -48,7 +48,12 @@ export class Owner extends TimestampedEntity implements IOwner {
   @Column({ type: 'enum', enum: OwnerStatus, enumName: 'owners_status_enum' })
   status!: OwnerStatus;
 
-  @Column({ type: 'enum', enum: OwnerType, enumName: 'owners_type_enum' })
+  @Column({
+    type: 'enum',
+    enum: OwnerType,
+    enumName: 'owners_type_enum',
+    default: OwnerType.owner,
+  })
   type!: OwnerType;
 
   @ManyToOne(() => Project, (project) => project.owners, {
