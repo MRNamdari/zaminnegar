@@ -1,9 +1,10 @@
 'use server';
 
 import { getServerApi } from '../_lib/api.server';
-import type {
-  CreateProjectDto,
-  UpdateProjectDto,
+import {
+  TypedStatusError,
+  type CreateProjectDto,
+  type UpdateProjectDto,
 } from '@zaminnegar/api-client';
 
 import { fromSafePromise } from 'neverthrow';
@@ -83,22 +84,29 @@ export async function deleteProjectAction(id: string) {
     const response = await getServerApi().client.delete('/projects/{id}', {
       path: { id },
       withResponse: true,
+      throwOnStatusError: true,
     });
-
-    if (!response.ok) {
-      console.log('Delete Project Error:', response.status, response.data);
-
-      return {
-        success: false,
-        message: 'خطا در حذف پروژه',
-      };
-    }
 
     return {
       success: true,
       data: response.data,
     };
   } catch (error) {
+    if (error instanceof TypedStatusError) {
+      console.error(
+        'Delete Project API Error:',
+        error.status,
+        error.response.data,
+      );
+      return {
+        success: false,
+        message:
+          error.status === 409
+            ? 'این پروژه هنوز شامل منطقه، بلوک، قطعه یا مالک است و حذف نمی‌شود.'
+            : 'خطا در حذف پروژه',
+      };
+    }
+
     console.error('Delete Project Error:', error);
 
     return {

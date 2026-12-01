@@ -116,8 +116,15 @@ export default function ProjectsTable() {
   const handleConfirmDelete = async () => {
     if (!selectedProject) return;
 
+    let deleteFailureMessage: string | undefined;
     try {
-      await deleteProjectMutation.mutateAsync(selectedProject.id);
+      const result = await deleteProjectMutation.mutateAsync(
+        selectedProject.id,
+      );
+      if (!result.success) {
+        deleteFailureMessage = result.message;
+        throw new Error(result.message);
+      }
 
       await queryClient.invalidateQueries({
         queryKey: projectsQuery.queryKey,
@@ -125,7 +132,7 @@ export default function ProjectsTable() {
 
       toast.success('پروژه با موفقیت حذف شد');
     } catch (error) {
-      toast.error('حذف پروژه با خطا مواجه شد');
+      toast.error(deleteFailureMessage ?? 'حذف پروژه با خطا مواجه شد');
       throw error;
     }
   };

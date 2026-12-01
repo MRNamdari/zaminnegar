@@ -50,6 +50,7 @@ export async function deleteRegionAction(id: string) {
     const response = await getServerApi().client.delete('/regions/{id}', {
       path: { id },
       withResponse: true,
+      throwOnStatusError: true,
     });
 
     return {
