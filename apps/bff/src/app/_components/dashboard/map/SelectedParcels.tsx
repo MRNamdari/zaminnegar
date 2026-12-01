@@ -49,9 +49,9 @@ export default function SelectedParcels() {
                   ? 'بلوک'
                   : selectedFeature.properties.level === 'region'
                     ? 'منطقه'
-                    : 'عارضه'
+                    : 'اراضی'
               } انتخاب‌شده`
-            : 'قطعات عارضه انتخاب‌شده'}
+            : 'قطعات اراضی انتخاب‌شده'}
         </h3>
         <span className="mr-auto rounded-md bg-surface-raised px-2 py-1 text-[10px] text-text">
           {faNum(parcels.length)} قطعه
@@ -93,7 +93,7 @@ export default function SelectedParcels() {
         ) : (
           <div className="col-span-2 flex items-center justify-center text-center text-xs text-text">
             {selectedFeature
-              ? 'قطعه‌ای برای این عارضه پیدا نشد'
+              ? 'قطعه‌ای برای این اراضی پیدا نشد'
               : 'برای مشاهده قطعات، ابتدا یک بلوک یا منطقه انتخاب کنید'}
           </div>
         )}
