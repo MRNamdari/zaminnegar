@@ -39,8 +39,12 @@ import { faNum } from '@/app/util';
 
 export default function OwnersTable({
   showSearch = true,
+  onRowClick,
+  selectedOwnerId,
 }: {
   showSearch?: boolean;
+  onRowClick?: (owner: Owner) => void;
+  selectedOwnerId?: string | null;
 }) {
   const queryClient = useQueryClient();
   // ========================================
@@ -215,8 +219,11 @@ export default function OwnersTable({
     {
       accessorKey: 'name',
       header: 'نام مالک',
-      cell: ({ getValue }) => (
-        <span className="font-medium text-primary">{getValue<string>()}</span>
+      cell: ({ getValue, row }) => (
+        <div className="flex items-center gap-3">
+            <span className={`${selectedOwnerId === row.original.id ? 'bg-action-primary' : 'bg-background-hover'} rounded-full w-5 h-5`}></span>
+          <span className="font-medium text-primary">{getValue<string>()}</span>
+        </div>
       ),
     },
     {
@@ -275,7 +282,10 @@ export default function OwnersTable({
         const owner = row.original;
 
         return (
-          <div className="flex items-center justify-start gap-2.5">
+          <div
+            className="flex items-center justify-start gap-2.5"
+            onClick={(event) => event.stopPropagation()}
+          >
             <button
               type="button"
               title="ویرایش پروژه"
@@ -324,7 +334,11 @@ export default function OwnersTable({
           خطا در دریافت اطلاعات مالکین
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} />
+        <Table
+          table={table}
+          isLoading={isPending}
+          onRowClick={onRowClick}
+        />
       )}
 
       {/* Edit Project Dialog */}
