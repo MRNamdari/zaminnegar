@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useTable, type ColumnDef } from '@tanstack/react-table';
 
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, Users } from 'lucide-react';
 
 import type { ProjectResponseDto as Project,UpdateProjectDto } from '@zaminnegar/api-client';
 
@@ -193,10 +193,6 @@ export default function ProjectsTable() {
       ),
     },
     {
-      accessorKey: 'description',
-      header: 'توضیحات',
-    },
-    {
       accessorKey: 'ownersCount',
       header: 'تعداد مالکین',
       cell: ({ getValue }) => (
@@ -251,6 +247,17 @@ export default function ProjectsTable() {
             >
               <Trash2 size={17} />
               <span>حذف</span>
+            </button>
+
+            <button
+              type="button"
+              title="مدیریت اعضا"
+              onClick={() => router.push(`/projects/${project.id}/members`)}
+              className="rounded-xl p-3 text-action-info bg-action-info/10 dark:bg-action-info/70 dark:text-current dark:hover:bg-action-info-hover hover:bg-action-info/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
+            >
+
+              <Users size={17} />
+              <span>مدیریت اعضا</span>
             </button>
           </div>
         );
