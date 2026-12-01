@@ -15,7 +15,14 @@ import {
   useWorkspaceActions,
   useWorkspaceState,
 } from '@/app/features/map-editor';
-import { Check, ChevronDown, ChevronUp, Layers2, Lock, LockOpen } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Layers2,
+  Lock,
+  LockOpen,
+} from 'lucide-react';
 
 // --------------------------------------------------
 // Constants
@@ -182,23 +189,18 @@ export default function LevelManagement() {
   // Feature editing
   // ------------------------------------------------
 
-  const handleModeChange = useCallback<FeatureModeChange>(
-    ({ level, mode }) => {
-      const current = editableFeatureIdsRef.current;
+  const handleModeChange = useCallback<FeatureModeChange>(({ level, mode }) => {
+    const current = editableFeatureIdsRef.current;
 
-      if (mode === 'edit' && !current.has(level.id)) {
-        actionsRef.current.setEditableFeatureIds(
-          new Set([...current, level.id]),
-        );
-      } else if (mode === 'view' && current.has(level.id)) {
-        const next = new Set(current);
-        next.delete(level.id);
+    if (mode === 'edit' && !current.has(level.id)) {
+      actionsRef.current.setEditableFeatureIds(new Set([...current, level.id]));
+    } else if (mode === 'view' && current.has(level.id)) {
+      const next = new Set(current);
+      next.delete(level.id);
 
-        actionsRef.current.setEditableFeatureIds(next);
-      }
-    },
-    [],
-  );
+      actionsRef.current.setEditableFeatureIds(next);
+    }
+  }, []);
 
   // ------------------------------------------------
   // Feature selection
@@ -219,26 +221,36 @@ export default function LevelManagement() {
     [],
   );
 
+  const { lifecycle } = useWorkspaceState();
+  useEffect(() => {
+    const { status } = lifecycle;
+    switch (status) {
+      case 'drawing':
+      case 'editing':
+        setIsPanelOpen(false);
+        break;
+      default:
+        setIsPanelOpen(true);
+    }
+  }, [lifecycle.status, setIsPanelOpen]);
   // ------------------------------------------------
   // Render
   // ------------------------------------------------
 
   return (
-    <aside className="flex gap-3 h-full max-h-full flex-col overflow-hidden pt-3 pl-2 pr-3">
-      <div className="flex shrink-0 items-center gap-2">
+    <aside className="flex gap-3 h-full max-h-full flex-col overflow-hidden pt-3 px-3">
+      <div className="flex shrink-0 gap-2">
         <button
           type="button"
           aria-label={isPanelOpen ? 'بستن پنل لایه‌ها' : 'باز کردن پنل لایه‌ها'}
           aria-expanded={isPanelOpen}
           aria-controls="layer-management-content"
           onClick={() => setIsPanelOpen((open) => !open)}
-          className="rounded-md p-1 transition-colors hover:bg-background-hover cursor-pointer"
+          className="rounded-md p-1 flex items-center gap-3 w-full transition-colors hover:bg-background-hover cursor-pointer"
         >
           <Layers2 size={20} />
+          <h3 className="text-medium font-semibold block">مدیریت لایه ها</h3>
         </button>
-        <h3 className="text-medium font-semibold block">
-          مدیریت لایه ها
-        </h3>
       </div>
 
       <div
@@ -395,7 +407,6 @@ const FeatureRow = memo(function FeatureRow({
   return (
     <div className="flex items-center">
       <label className="w-full flex items-center cursor-pointer gap-3 text-sm font-medium select-none">
-
         <div className="relative">
           <input
             type="radio"
@@ -414,20 +425,25 @@ const FeatureRow = memo(function FeatureRow({
               } as React.CSSProperties
             }
             className="peer appearance-none w-5 h-5 border border-border-strong checked:border-0 rounded-sm cursor-pointer transition-colors duration-200 checked:bg-(--input)"
-            />
+          />
 
           <Check
             size={16}
             className="peer-checked:block hidden absolute top-0.5 left-0.5 m-auto text-background"
           />
         </div>
-            <span>{item.properties.name}</span>
+        <span>{item.properties.name}</span>
       </label>
 
       <label className="relative min-w-fit shrink-0 rounded-full transition-colors hover:bg-background-hover p-2">
         <input
           name="mode"
           type="checkbox"
+          title={
+            editable
+              ? 'برای غیرفعال کردن ویرایش کلیک کنید'
+              : 'برای فعال کردن ویرایش کلیک کنید'
+          }
           className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           checked={editable}
           onChange={(e) => {
@@ -438,10 +454,9 @@ const FeatureRow = memo(function FeatureRow({
           }}
         />
 
-        <LockOpen className="peer-not-checked:hidden text-border-strong" />
-        <Lock className="peer-checked:hidden text-border-strong" />
+        <LockOpen size={20} className="peer-not-checked:hidden text-border-strong" />
+        <Lock size={20} className="peer-checked:hidden text-border-strong" />
       </label>
-
     </div>
   );
 });
