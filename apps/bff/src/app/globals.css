@@ -69,10 +69,9 @@ html[data-theme='dark'] .global-scroll-indicator {
 .ui-dialog-content form > button:last-child,
 .ui-dialog-content form > :last-child:has(button) {
   position: sticky;
-  bottom: -10px;
-  padding-top: 0.5rem;
+  bottom: -7px;
+  margin-block: 0.5rem;
   z-index: 1;
-  background-color: var(--app-bg);
 }
 
 dialog.ui-dialog:not([open]) {
