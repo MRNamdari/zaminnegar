@@ -26,7 +26,8 @@ export function StatusBar() {
 
   switch (lifecycle.status) {
     case 'drawing':
-      message = 'Click to add points, Enter to finish, Esc to cancel';
+      message =
+        'برای افزودن نقاط کلیک کنید، برای پایان Enter و برای لغو Esc را بزنید';
       controls.push(
         <button
           key="c"
@@ -39,10 +40,10 @@ export function StatusBar() {
       break;
     case 'configuring':
       if (lifecycle.dialogOpen) {
-        message = 'Complete the feature information';
+        message = 'اطلاعات مرزبندی را تکمیل کنید';
       } else {
         // The dialog was closed without submitting. The drawing is kept; offer the way back in.
-        message = 'اطلاعات ویژگی هنوز تکمیل نشده است';
+        message = 'اطلاعات مرزبندی هنوز تکمیل نشده است';
         controls.push(
           <button
             key="r"
