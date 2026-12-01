@@ -4,6 +4,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import { AlertCircle, FileText, Trash2, UploadCloud } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useDropzone, type Accept, type FileRejection } from 'react-dropzone';
+import { faNum } from '@/app/util';
 
 const DEFAULT_MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -143,8 +144,8 @@ export default function FileUploadField({
               />
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                 {file.name}
-                <span className="mr-2 text-xs text-text/60">
-                  {formatFileSize(file.size)}
+                <span dir='rtl' className="mr-2 text-xs text-text/60">
+                  {faNum(formatFileSize(file.size))}
                 </span>
               </span>
               <button
