@@ -66,6 +66,15 @@ html[data-theme='dark'] .global-scroll-indicator {
   transition-behavior: allow-discrete;
 }
 
+.ui-dialog-content form > button:last-child,
+.ui-dialog-content form > :last-child:has(button) {
+  position: sticky;
+  bottom: -10px;
+  padding-top: 0.5rem;
+  z-index: 1;
+  background-color: var(--app-bg);
+}
+
 dialog.ui-dialog:not([open]) {
   display: none;
 }
@@ -398,7 +407,7 @@ input[type='search'] {
   overflow: hidden;
 }
 
-.split-root[data-direction="vertical"] {
+.split-root[data-direction='vertical'] {
   flex-direction: column;
 }
 
@@ -433,7 +442,7 @@ input[type='search'] {
   transition: background-color 150ms ease;
 }
 
-.split-root[data-direction="vertical"] .split-handle {
+.split-root[data-direction='vertical'] .split-handle {
   cursor: row-resize;
 }
 
@@ -460,7 +469,7 @@ input[type='search'] {
   transition: opacity 150ms ease;
 }
 
-.split-root[data-direction="vertical"] .split-handle-grip {
+.split-root[data-direction='vertical'] .split-handle-grip {
   width: 28px;
   height: 3px;
 }
@@ -469,10 +478,10 @@ input[type='search'] {
   opacity: 0.7;
 }
 
-.split-root[data-dragging="true"] {
+.split-root[data-dragging='true'] {
   cursor: inherit;
 }
 
-.split-root[data-dragging="true"] .split-handle {
+.split-root[data-dragging='true'] .split-handle {
   background-color: rgb(128 128 128 / 20%);
 }
