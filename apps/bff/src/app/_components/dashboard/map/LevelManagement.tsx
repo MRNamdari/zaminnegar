@@ -96,6 +96,15 @@ export default function LevelManagement() {
   const [selectedLayer, setSelectedLayer] = useState<Level>(activeLevel);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
 
+  useEffect(() => {
+    const selectedFeature = features.features.find(
+      (feature) => feature.id === selectedFeatureId,
+    );
+    if (selectedFeature?.properties.level === 'block') {
+      setSelectedLayer('block');
+    }
+  }, [features.features, selectedFeatureId]);
+
   // ------------------------------------------------
   // Refs: latest values without changing callbacks
   // ------------------------------------------------
