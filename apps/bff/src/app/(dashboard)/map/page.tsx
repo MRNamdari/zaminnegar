@@ -45,6 +45,7 @@ function MapPageContent() {
   const { activeLevel, features, selectedFeatureId } = useWorkspaceState();
   const [ownerFilterId, setOwnerFilterId] = useState<string | null>(null);
   const handledCreateLevel = useRef<string | null>(null);
+  const handledSelectFeatureId = useRef<string | null>(null);
   const ownerFilterIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -87,6 +88,37 @@ function MapPageContent() {
 
     router.replace('/map');
   }, [actions, activeLevel, isMapReady, router, searchParams]);
+
+  useEffect(() => {
+    const requestedFeatureId = searchParams.get('select');
+    if (!requestedFeatureId) {
+      handledSelectFeatureId.current = null;
+      return;
+    }
+
+    if (!isMapReady || handledSelectFeatureId.current === requestedFeatureId) {
+      return;
+    }
+
+    const feature = features.features.find(
+      (item) => item.id === requestedFeatureId,
+    );
+    if (!feature) return;
+
+    handledSelectFeatureId.current = requestedFeatureId;
+    const selectResult = actions.selectFeature(requestedFeatureId);
+    if (selectResult.isErr()) {
+      toast.error('انتخاب بلوک روی نقشه ممکن نشد');
+      router.replace('/map');
+      return;
+    }
+
+    const focusResult = actions.focusFeature(requestedFeatureId);
+    if (focusResult.isErr()) {
+      toast.error('نمایش بلوک روی نقشه ممکن نشد');
+    }
+    router.replace('/map');
+  }, [actions, features.features, isMapReady, router, searchParams]);
 
   const selectedFeature = features.features.find(
     (f) => f.id === selectedFeatureId,
