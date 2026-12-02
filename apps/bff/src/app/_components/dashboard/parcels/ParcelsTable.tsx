@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTable, type ColumnDef } from '@tanstack/react-table';
-import type {
+import {
   ParcelResponseDto as Parcel,
   UpdateParcelDto,
 } from '@zaminnegar/api-client';
@@ -35,7 +35,9 @@ export default function ParcelsTable() {
   const [editStep, setEditStep] = useState<0 | 1>(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const parcelsQuery = api.get('/parcels').queryOptions;
+  const [page, setPage] = useState(1);
+
+  const parcelsQuery = api.get('/parcels', {query: {search, page}}).queryOptions;
   const { data: parcels, isPending, isError } = useQuery(parcelsQuery);
 
   const deleteParcelMutation = useDeleteParcelMutation();
@@ -132,13 +134,6 @@ export default function ParcelsTable() {
       }),
     ]);
   };
-
-  const query = search.trim().toLocaleLowerCase();
-  const filteredParcels = (parcels?.items ?? []).filter((parcel) =>
-    `${parcel.name} ${parcel.region?.name ?? ''} ${parcel.block?.name ?? ''}`
-      .toLocaleLowerCase()
-      .includes(query),
-  );
 
   const columns: ColumnDef<BasicTableFeatures, Parcel>[] = [
     {
@@ -254,7 +249,7 @@ export default function ParcelsTable() {
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredParcels,
+    data: parcels?.items ?? [],
   });
 
   return (
@@ -266,7 +261,7 @@ export default function ParcelsTable() {
           خطا در دریافت اطلاعات قطعه‌ها
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} />
+        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: parcels?.limit ?? 20 , page, total: parcels?.total ?? 0}} />
       )}
 
       <Dialog

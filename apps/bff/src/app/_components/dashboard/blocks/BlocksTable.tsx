@@ -32,10 +32,10 @@ export default function BlocksTable() {
   const [selectedBlock, setSelectedBlock] = useState<Block>();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  const blocksQuery = api.get('/blocks').queryOptions;
+  const [page, setPage] = useState(1)
+  const blocksQuery = api.get('/blocks', {query: {search, page}}).queryOptions;
   const { data: blocks, isPending, isError } = useQuery(blocksQuery);
-
+  
   const deleteBlockMutation = useDeleteBlockMutation();
   const updateBlockMutation = useUpdateBlockMutation();
 
@@ -90,13 +90,6 @@ export default function BlocksTable() {
     setSelectedBlock(undefined);
     toast.success('بلوک با موفقیت ویرایش شد');
   };
-
-  const query = search.trim().toLocaleLowerCase();
-  const filteredBlocks = (blocks?.items ?? []).filter((block) =>
-    `${block.name} ${block.description ?? ''} ${block.region?.name ?? ''}`
-      .toLocaleLowerCase()
-      .includes(query),
-  );
 
   const columns: ColumnDef<BasicTableFeatures, Block>[] = [
     {
@@ -199,7 +192,7 @@ export default function BlocksTable() {
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredBlocks,
+    data: blocks?.items ?? [],
   });
 
   return (
@@ -211,7 +204,7 @@ export default function BlocksTable() {
           خطا در دریافت اطلاعات بلوک‌ها
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} />
+        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: blocks?.limit ?? 20, page, total: blocks?.total ?? 0}}/>
       )}
 
       <Dialog

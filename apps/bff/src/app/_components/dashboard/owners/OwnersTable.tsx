@@ -60,13 +60,15 @@ export default function OwnersTable({
   const [editStep, setEditStep] = useState<0 | 1>(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
+  const [page, setPage] = useState(1);
+
   // ========================================
   // Query
   // ========================================
 
   // Fetches the owners list from the API.
   // Replace this endpoint if your backend uses a different owners route.
-  const ownersQuery = api.get('/owners').queryOptions;
+  const ownersQuery = api.get('/owners' , {query: {search , page}}).queryOptions;
 
   const {
     data: owners,
@@ -201,17 +203,6 @@ export default function OwnersTable({
   // Data Filtering
   // ========================================
 
-  // Filters owners by name, national ID, or phone number.
-  const query = search.trim().toLocaleLowerCase();
-
-  const filteredOwners = (owners?.items ?? []).filter((owner) => {
-    return (
-      owner.name.toLocaleLowerCase().includes(query) ||
-      owner.nationalId.includes(query) ||
-      owner.phone?.toLocaleLowerCase().includes(query)
-    );
-  });
-
   // ========================================
   // Columns
   // ========================================
@@ -332,7 +323,7 @@ export default function OwnersTable({
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredOwners,
+    data: owners?.items ?? [],
   });
 
   // ========================================
@@ -352,6 +343,8 @@ export default function OwnersTable({
           table={table}
           isLoading={isPending}
           onRowClick={onRowClick}
+          onPageChange={setPage}
+          pagination={{limit: owners?.limit ?? 20, page, total: owners?.total ?? 0}}
         />
       )}
 

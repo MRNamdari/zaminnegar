@@ -33,7 +33,9 @@ export default function RegionsTable() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const regionsQuery = api.get('/regions').queryOptions;
+  const [page, setPage] = useState(1);
+
+  const regionsQuery = api.get('/regions' , {query: {search , page}}).queryOptions;
   const { data: regions, isPending, isError } = useQuery(regionsQuery);
 
   const deleteRegionMutation = useDeleteRegionMutation();
@@ -90,13 +92,6 @@ export default function RegionsTable() {
     setSelectedRegion(undefined);
     toast.success('منطقه با موفقیت ویرایش شد');
   };
-
-  const query = search.trim().toLocaleLowerCase();
-  const filteredRegions = (regions?.items ?? []).filter((region) =>
-    `${region.name} ${region.description ?? ''}`
-      .toLocaleLowerCase()
-      .includes(query),
-  );
 
   const columns: ColumnDef<BasicTableFeatures, Region>[] = [
     {
@@ -193,7 +188,7 @@ export default function RegionsTable() {
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredRegions,
+    data: regions?.items ?? [],
   });
 
   return (
@@ -205,7 +200,7 @@ export default function RegionsTable() {
           خطا در دریافت اطلاعات مناطق
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} />
+        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: regions?.limit ?? 20 , page, total: regions?.total ?? 0}} />
       )}
 
       <Dialog

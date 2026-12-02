@@ -53,8 +53,9 @@ export default function ProjectsTable() {
   // ========================================
   // Query
   // ========================================
+  const [page, setPage] = useState(1);
 
-  const projectsQuery = api.get('/projects').queryOptions;
+  const projectsQuery = api.get('/projects' , {query: {search , page}}).queryOptions;
 
   const {
     data: projects,
@@ -161,19 +162,6 @@ export default function ProjectsTable() {
   };
 
   // ========================================
-  // Data Filtering
-  // ========================================
-
-  const filteredProjects = (projects?.items ?? []).filter((project) => {
-    const query = search.trim().toLocaleLowerCase();
-
-    return (
-      project.name.toLocaleLowerCase().includes(query) ||
-      project.description?.toLocaleLowerCase().includes(query)
-    );
-  });
-
-  // ========================================
   // Columns
   // ========================================
 
@@ -239,7 +227,7 @@ export default function ProjectsTable() {
               <Users size={17} />
               <span>مدیریت اعضا</span>
             </button>
-            
+
             <button
               type="button"
               title="ویرایش پروژه"
@@ -273,7 +261,7 @@ export default function ProjectsTable() {
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredProjects,
+    data: projects?.items ?? [],
   });
 
   // ========================================
@@ -289,7 +277,7 @@ export default function ProjectsTable() {
           خطا در دریافت اطلاعات پروژه‌ها
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} />
+        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: projects?.limit ?? 20 , page, total: projects?.total ?? 0}} />
       )}
 
       {/* Edit Project Dialog */}
