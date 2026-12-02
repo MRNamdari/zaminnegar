@@ -33,6 +33,19 @@ const pageTitles: Record<string, string> = {
   'access-management': 'مدیریت دسترسی‌ها',
 };
 
+const detailPageTitles = {
+  blocks: pageTitles.blocks,
+  parcels: pageTitles.parcels,
+  regions: pageTitles.regions,
+  owners: pageTitles.owners,
+};
+
+type DetailType = keyof typeof detailPageTitles;
+
+function isDetailType(segment: string): segment is DetailType {
+  return Object.hasOwn(detailPageTitles, segment);
+}
+
 export default function DashboardHeader() {
   const pathname = usePathname();
   const router = useRouter();
@@ -65,10 +78,7 @@ export default function DashboardHeader() {
   const currentSegment = segments.at(-1);
 
   const detailType =
-    segments.length === 2 &&
-    (segments[0] === 'blocks' ||
-      segments[0] === 'parcels' ||
-      segments[0] === 'regions')
+    segments.length === 2 && isDetailType(segments[0])
       ? segments[0]
       : null;
   const detailId = detailType ? segments[1] : '';
@@ -85,23 +95,20 @@ export default function DashboardHeader() {
     ...api.get('/regions/{id}/detail', { path: { id: detailId } }).queryOptions,
     enabled: detailType === 'regions',
   });
+  const ownerDetailQuery = useQuery({
+    ...api.get('/owners/{id}', { path: { id: detailId } }).queryOptions,
+    enabled: detailType === 'owners',
+  });
 
-  const detailTitle =
-    detailType === 'blocks'
-      ? blockDetailQuery.data?.name
-      : detailType === 'parcels'
-        ? parcelDetailQuery.data?.name
-        : detailType === 'regions'
-          ? regionDetailQuery.data?.name
-          : undefined;
-  const detailQueryError =
-    detailType === 'blocks'
-      ? blockDetailQuery.error
-      : detailType === 'parcels'
-        ? parcelDetailQuery.error
-        : detailType === 'regions'
-          ? regionDetailQuery.error
-          : null;
+  const detailQueries = {
+    blocks: blockDetailQuery,
+    parcels: parcelDetailQuery,
+    regions: regionDetailQuery,
+    owners: ownerDetailQuery,
+  };
+  const activeDetailQuery = detailType ? detailQueries[detailType] : undefined;
+  const detailTitle = activeDetailQuery?.data?.name;
+  const detailQueryError = activeDetailQuery?.error ?? null;
 
   const pageTitle =
     detailTitle ??
