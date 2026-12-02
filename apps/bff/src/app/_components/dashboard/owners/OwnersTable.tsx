@@ -20,7 +20,7 @@ import {
 } from '../table/Table';
 
 import Search from '@/app/_components/dashboard/Search';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Check, Pencil, Trash2 } from 'lucide-react';
 import {
   useDeleteOwnerMutation,
   useUpdateOwnerMutation,
@@ -221,7 +221,9 @@ export default function OwnersTable({
       header: 'نام مالک',
       cell: ({ getValue, row }) => (
         <div className="flex items-center gap-3">
-            <span className={`${selectedOwnerId === row.original.id ? 'bg-action-primary' : 'bg-background-hover'} rounded-full w-5 h-5`}></span>
+          {onRowClick && <span className={`${selectedOwnerId === row.original.id ? 'bg-action-primary' : 'bg-background-hover'} flex items-center justify-center rounded-full w-5 h-5`}>
+            <Check size={15} className={`${selectedOwnerId === row.original.id ? 'block' : 'hidden'}`} color='var(--app-text-dark)' />
+          </span>}
           <span className="font-medium text-primary">{getValue<string>()}</span>
         </div>
       ),
