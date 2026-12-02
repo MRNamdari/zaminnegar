@@ -357,13 +357,15 @@ function OwnerInfoPanel({
   projectName,
   activeTab,
   totalOwnedArea,
-  parcelCount,
+  parcels,
+  onTabChange,
 }: {
   data: OwnerResponseDto;
   projectName: string;
   activeTab: FeatureTab;
   totalOwnedArea: number;
-  parcelCount: number;
+  parcels: OwnershipWithParcelResponseDto[];
+  onTabChange: (tab: FeatureTab) => void;
 }) {
   const fields = [
     { label: 'نام مالک', value: data.name, icon: UserRound },
@@ -435,10 +437,44 @@ function OwnerInfoPanel({
               مساحت کل سهم مالک
             </span>
           </div>
-          <div className="mx-auto flex flex-1 items-center text-center text-action-primary">
-            <span className="text-3xl font-bold p-8 rounded-xl bg-coal-fixed/60">
-              سهم در {toPersianNumber(parcelCount)} قطعه
-            </span>
+          <div className="mx-auto w-full flex-1 text-action-primary">
+            {parcels.length === 0 ? (
+              <p className="rounded-xl bg-coal-fixed/60 p-4 text-center text-white/70">
+                قطعه‌ای برای این مالک ثبت نشده است.
+              </p>
+            ) : (
+              <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+                {parcels.slice(0, 3).map(({ parcel, sharePct }) => (
+                  <div
+                    key={parcel.id}
+                    className="min-w-0 rounded-xl bg-coal-fixed/40 p-4 text-start"
+                  >
+                    <span className="block truncate text-sm font-semibold text-white">
+                      {parcel.name}
+                    </span>
+                    <strong className="block text-action-primary mt-1">
+                      {toPersianNumber(
+                        (parcel.areaM2 * sharePct) / 100,
+                      )}{' '}
+                      متر مربع
+                    </strong>
+                    <span className="mt-1 block text-xs text-white/70">
+                      درصد مالکیت: {toPersianNumber(sharePct)}٪
+                    </span>
+                  </div>
+                ))}
+                {parcels.length > 3 && (
+                  <button
+                    key="view-all-parcels"
+                    type="button"
+                    onClick={() => onTabChange('parcels')}
+                    className="min-w-0 w-fit h-fit m-auto rounded-xl cursor-pointer text-center font-semibold text-action-primary hover:text-action-primary-hover/50"
+                  >
+                    مشاهده همه
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-4">
             <h3 className="text-4xl text-action-primary font-bold">
@@ -455,6 +491,7 @@ function OwnerInfoPanel({
 export function FeatureInfoPanel(
   props: FeatureDetailsBoxProps & {
   activeTab: FeatureTab;
+  onTabChange: (tab: FeatureTab) => void;
   blockCount: number;
   parcelCount: number;
   ownerCount: number;
@@ -471,7 +508,8 @@ export function FeatureInfoPanel(
         projectName={props.projectName}
         activeTab={props.activeTab}
         totalOwnedArea={totalOwnedArea}
-        parcelCount={props.parcels.length}
+        parcels={props.parcels}
+        onTabChange={props.onTabChange}
       />
     );
   }
