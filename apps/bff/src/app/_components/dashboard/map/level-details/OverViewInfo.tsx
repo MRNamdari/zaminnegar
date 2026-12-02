@@ -33,6 +33,7 @@ import {
 } from '@/app/features/parcels/mutation';
 import {
   useWorkspaceActions,
+  useWorkspaceState,
   type AreaCollection,
 } from '@/app/features/map-editor';
 
@@ -116,6 +117,7 @@ function OverViewInfoCard({ data, level }: OverViewInfoPrCardProps) {
 export default function OverViewInfo(props: OverViewInfoPrCardProps) {
   const queryClient = useQueryClient();
   const { clearSelection } = useWorkspaceActions();
+  const { editableFeatureIds } = useWorkspaceState();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [editStep, setEditStep] = useState<0 | 1>(0);
@@ -126,12 +128,14 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
   const updateParcelMutation = useUpdateParcelMutation();
   const deleteParcelMutation = useDeleteParcelMutation();
 
+
   const levelFeatures = {
     parcel: 'قطعه',
     block: 'بلوک',
     region: 'منطقه',
   };
   const levelFeature = levelFeatures[props.level];
+  const isEditable = editableFeatureIds.has(props.data.id);
 
   const closeEditDialog = (open: boolean) => {
     setIsEditDialogOpen(open);
@@ -332,7 +336,9 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
         <button
           type="button"
           onClick={() => setIsDeleteDialogOpen(true)}
-          className="flex items-center gap-2 w-content p-4 rounded-xl bg-action-error/20 text-base font-medium text-white transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed"
+          title={isEditable ? 'حذف' : 'برای حذف ابتدا حالت ویرایش را فعال کنید'}
+          disabled={!isEditable}
+          className="flex items-center gap-2 w-content p-4 rounded-xl bg-action-error/20 text-base font-medium text-white transition duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Trash stroke="var(--app-error)" />
         </button>
