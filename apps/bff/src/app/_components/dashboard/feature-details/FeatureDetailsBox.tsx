@@ -349,6 +349,7 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
       <FeatureInfoPanel
         {...props}
         activeTab={activeTab}
+        onTabChange={setActiveTab}
         blockCount={blocks.length}
         parcelCount={parcels.length}
         ownerCount={ownerships.length}
