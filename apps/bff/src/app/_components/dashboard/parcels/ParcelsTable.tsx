@@ -144,8 +144,13 @@ export default function ParcelsTable() {
     {
       accessorKey: 'name',
       header: 'نام قطعه',
-      cell: ({ getValue }) => (
-        <span className="font-medium text-primary">{getValue<string>()}</span>
+      cell: ({ row }) => (
+        <Link
+          href={`/parcels/${row.original.id}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.name ?? 'مشاهده قطعه'}
+        </Link>
       ),
     },
     {
