@@ -8,6 +8,7 @@ import type {
   UpdateBlockDto,
 } from '@zaminnegar/api-client';
 import { Pencil, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { toast } from 'react-toastify';
 import { api } from '@/app/_lib/api.client';
 import Search from '@/app/_components/dashboard/Search';
@@ -105,8 +106,13 @@ export default function BlocksTable() {
     {
       accessorKey: 'name',
       header: 'نام بلوک',
-      cell: ({ getValue }) => (
-        <span className="font-medium text-primary">{getValue<string>()}</span>
+      cell: ({ row }) => (
+        <Link
+          href={`/blocks/${row.original.id}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.name}
+        </Link>
       ),
     },
     {
