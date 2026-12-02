@@ -20,26 +20,8 @@ export function Paginator({
   const hasNextPage = page < pageCount;
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      <span className="text-sm text-gray-500">
-        {faNum(total)} مالک
-      </span>
-
+    <div className="flex items-center justify-between gap-4 pb-20 px-3">
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Previous page"
-          onClick={() => onPageChange(page - 1)}
-          disabled={!hasPreviousPage}
-          className="rounded-full transition-colors ease-in-out bg-action-primary hover:bg-action-primary-hover disabled:bg-surface-muted p-2 cursor-pointer disabled:cursor-not-allowed"
-        >
-          <ChevronRight />
-        </button>
-
-        <span className="text-sm select-none">
-          صفحه {faNum(page)} از {faNum(Math.max(1, pageCount))}
-        </span>
-
         <button
           type="button"
           aria-label="Next page"
@@ -49,7 +31,23 @@ export function Paginator({
         >
           <ChevronLeft />
         </button>
+
+        <span className="text-sm select-none">
+          صفحه {faNum(page)} از {faNum(Math.max(1, pageCount))}
+        </span>
+        <button
+          type="button"
+          aria-label="Previous page"
+          onClick={() => onPageChange(page - 1)}
+          disabled={!hasPreviousPage}
+          className="rounded-full transition-colors ease-in-out bg-action-primary hover:bg-action-primary-hover disabled:bg-surface-muted p-2 cursor-pointer disabled:cursor-not-allowed"
+        >
+          <ChevronRight />
+        </button>
       </div>
+      <span dir="rtl" className="text-base text-gray-500">
+        {faNum(total)} مالک
+      </span>
     </div>
   );
 }
