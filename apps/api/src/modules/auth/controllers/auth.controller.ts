@@ -20,6 +20,7 @@ import {
 } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
 import type { Principal } from '../auth.types';
+import { Action, Resource } from '../permissions';
 import { LoginCommand } from '../commands/login.command';
 import { LogoutCommand } from '../commands/logout.command';
 import { RegisterUserCommand } from '../commands/register-user.command';
@@ -34,10 +35,12 @@ import {
   ApiProtectedErrors,
 } from '../decorators/api-error-responses.decorator';
 import {
+  ActiveProjectId,
   ApiSessionAuth,
   AuthenticatedOnly,
   CurrentPrincipal,
   Public,
+  RequirePermission,
 } from '../decorators/access.decorators';
 import { CurrentUserResponseDto } from '../dto/current-user-response.dto';
 import { ForgotPasswordDto } from '../dto/forgot-password.dto';
@@ -65,15 +68,17 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  @Public()
+  @ApiSessionAuth()
+  @RequirePermission(Resource.member, Action.invite, { scope: 'active' })
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
-    summary: 'Start a registration',
+    summary: 'Start a user registration in the active project',
     description:
-      'Sends a verification code to the phone number. The answer is the same whether or not the username or phone is already registered.',
+      'Requires `member:invite` in the active project. Sends a verification code to the phone number. The answer is the same whether or not the username or phone is already registered.',
   })
   @ApiAcceptedResponse({ type: OtpDispatchResponseDto })
   @ApiBadRequestErrors()
+  @ApiProtectedErrors()
   @ApiErrorResponse(
     429,
     'Code requested too often for this phone or from this address (`OTP_COOLDOWN`, `OTP_RATE_LIMITED`)',
@@ -81,9 +86,11 @@ export class AuthController {
   async register(
     @Body() dto: RegisterUserDto,
     @Ip() ip: string,
+    @ActiveProjectId() projectId: string,
+    @CurrentPrincipal() principal: Principal,
   ): Promise<OtpDispatchResponseDto> {
     return this.commandBus.execute<RegisterUserCommand, OtpDispatchResponseDto>(
-      new RegisterUserCommand(dto, ip || null),
+      new RegisterUserCommand(principal, dto, ip || null, projectId),
     );
   }
 

@@ -769,7 +769,7 @@ export namespace Endpoints {
   // <Endpoints>
 
   /**
-   * Sends a verification code to the phone number. The answer is the same whether or not the username or phone is already registered.
+   * Requires `member:invite` in the active project. Sends a verification code to the phone number. The answer is the same whether or not the username or phone is already registered.
    */
   export type post_AuthController_register = {
     method: "POST";
@@ -782,6 +782,8 @@ export namespace Endpoints {
     responses: {
       202: Schemas.OtpDispatchResponseDto;
       400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
       429: Schemas.ErrorResponseDto;
     };
   };

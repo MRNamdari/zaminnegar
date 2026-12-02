@@ -3,7 +3,7 @@
   "paths": {
     "/auth/register": {
       "post": {
-        "description": "Sends a verification code to the phone number. The answer is the same whether or not the username or phone is already registered.",
+        "description": "Requires `member:invite` in the active project. Sends a verification code to the phone number. The answer is the same whether or not the username or phone is already registered.",
         "operationId": "AuthController_register",
         "parameters": [],
         "requestBody": {
@@ -44,6 +44,26 @@
               }
             }
           },
+          "401": {
+            "description": "No valid session (`NOT_AUTHENTICATED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`PERMISSION_DENIED`, `PRIVILEGE_ESCALATION`, `FIELD_NOT_WRITABLE`) or rejected origin (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Code requested too often for this phone or from this address (`OTP_COOLDOWN`, `OTP_RATE_LIMITED`)",
             "content": {
@@ -55,7 +75,12 @@
             }
           }
         },
-        "summary": "Start a registration",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Start a user registration in the active project",
         "tags": [
           "auth"
         ]
@@ -4410,14 +4435,14 @@
   },
   "info": {
     "title": "Zaminnegar API",
-    "description": "Farmland management API. Geometry is GeoJSON in WGS 84 (EPSG:4326) with `[longitude, latitude]` ordering. Errors raised by the application share one envelope (`ErrorResponseDto`); request validation errors use `ValidationErrorResponseDto`.\n\n**Authentication.** Register with `POST /auth/register` and confirm the phone with `POST /auth/register/verify`, then `POST /auth/login` with username and password. The server answers with an HTTP-only session cookie, which the browser sends on every later request (the session identifier never appears in a response body). A user has one session at a time; it ends after an idle period or an absolute deadline. A missing, invalid or expired session gives `401`; a valid session without the required permission gives `403`.\n\n**Authorization.** Permissions come from roles stored in the database: a *system role* (held once, applies to every project) and one *project role* per project membership (applies to that project only; custom roles belong to a single project). A project or record you have no relationship with answers `404`.",
+    "description": "Farmland management API. Geometry is GeoJSON in WGS 84 (EPSG:4326) with `[longitude, latitude]` ordering. Errors raised by the application share one envelope (`ErrorResponseDto`); request validation errors use `ValidationErrorResponseDto`.\n\n**Authentication.** A user with `member:invite` in the active project starts registration with `POST /auth/register`; confirm the phone with `POST /auth/register/verify`, then `POST /auth/login` with username and password. The server answers with an HTTP-only session cookie, which the browser sends on every later request (the session identifier never appears in a response body). A user has one session at a time; it ends after an idle period or an absolute deadline. A missing, invalid or expired session gives `401`; a valid session without the required permission gives `403`.\n\n**Authorization.** Permissions come from roles stored in the database: a *system role* (held once, applies to every project) and one *project role* per project membership (applies to that project only; custom roles belong to a single project). A project or record you have no relationship with answers `404`.",
     "version": "1.0.0",
     "contact": {}
   },
   "tags": [
     {
       "name": "auth",
-      "description": "Registration, sign in / out, password reset and the current session. The registration, login and password routes are public."
+      "description": "Registration (requires `member:invite` in the active project), sign in / out, password reset and the current session. Login and password routes are public."
     },
     {
       "name": "users",

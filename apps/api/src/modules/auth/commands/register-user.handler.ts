@@ -1,8 +1,14 @@
 import { BadRequestException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
+import {
+  AccessPolicyService,
+  projectAttributes,
+} from '../abilities/access-policy.service';
 import { OtpDispatchResponseDto } from '../dto/otp-dispatch-response.dto';
 import { OtpPurpose } from '../entities/otp-challenge.entity';
+import { Action, Resource } from '../permissions';
+import { UserRepository } from '../repositories/user.repository';
 import { OtpService, type IssuedOtp } from '../services/otp.service';
 import { PasswordService } from '../services/password.service';
 import { normalizeIranMobile } from '../utils/iran-phone';
@@ -23,9 +29,22 @@ export class RegisterUserHandler implements ICommandHandler<RegisterUserCommand,
     private readonly dataSource: DataSource,
     private readonly passwords: PasswordService,
     private readonly otp: OtpService,
+    private readonly users: UserRepository,
+    private readonly policy: AccessPolicyService,
   ) {}
 
-  async execute({ dto, ip }: RegisterUserCommand): Promise<OtpDispatchResponseDto> {
+  async execute({
+    actor,
+    dto,
+    ip,
+    projectId,
+  }: RegisterUserCommand): Promise<OtpDispatchResponseDto> {
+    this.policy.assertCan(
+      actor,
+      Action.invite,
+      Resource.member,
+      projectAttributes(Resource.member, projectId),
+    );
     const phone = normalizeIranMobile(dto.phone);
     if (!phone) throw new BadRequestException({ code: 'INVALID_PHONE', message: 'phone must be a valid Iranian mobile number' });
     const passwordHash = await this.passwords.hash(dto.password);
@@ -51,11 +70,13 @@ export class RegisterUserHandler implements ICommandHandler<RegisterUserCommand,
         `DELETE FROM users WHERE phone_verified_at IS NULL AND phone IS NOT NULL AND (username = $1 OR phone = $2)`,
         [dto.username, phone],
       );
-      const user = await firstRow<{ id: string }>(
-        manager,
-        `INSERT INTO users (username, phone, email, password_hash) VALUES ($1, $2, $3, $4) RETURNING id`,
-        [dto.username, phone, dto.email ?? null, passwordHash],
-      );
+      const user = await this.users.insertPendingRegistration(manager, {
+        username: dto.username,
+        phone,
+        email: dto.email ?? null,
+        passwordHash,
+        projectId,
+      });
       if (!user) throw new Error('User was not stored');
       const issued = await this.otp.issue(manager, { subjectKey: phone, purpose: OtpPurpose.registration, userId: user.id, ip });
       return { ...issued, deliver: true };

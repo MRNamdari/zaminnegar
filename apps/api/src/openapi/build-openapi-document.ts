@@ -21,7 +21,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
       'Farmland management API. Geometry is GeoJSON in WGS 84 (EPSG:4326) with `[longitude, latitude]` ordering. ' +
         'Errors raised by the application share one envelope (`ErrorResponseDto`); request validation errors use ' +
         '`ValidationErrorResponseDto`.\n\n' +
-        '**Authentication.** Register with `POST /auth/register` and confirm the phone with `POST /auth/register/verify`, ' +
+        '**Authentication.** A user with `member:invite` in the active project starts registration with `POST /auth/register`; confirm the phone with `POST /auth/register/verify`, ' +
         'then `POST /auth/login` with username and password. The server answers with an HTTP-only session cookie, which ' +
         'the browser sends on every later request (the session identifier never appears in a response body). A user has ' +
         'one session at a time; it ends after an idle period or an absolute deadline. A missing, invalid or expired ' +
@@ -43,7 +43,7 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     )
     .addTag(
       'auth',
-      'Registration, sign in / out, password reset and the current session. The registration, login and password routes are public.',
+      'Registration (requires `member:invite` in the active project), sign in / out, password reset and the current session. Login and password routes are public.',
     )
     .addTag(
       'users',

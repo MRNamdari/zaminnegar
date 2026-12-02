@@ -11,6 +11,7 @@ import {
   Unique,
 } from 'typeorm';
 import { TimestampedEntity } from '../../../common/base/timestamped.entity';
+import { Project } from '../../project/entities/project.entity';
 import type { E164Phone } from '../auth.types';
 import { ProjectMember } from './project-member.entity';
 import { Role } from './role.entity';
@@ -23,6 +24,7 @@ import { Role } from './role.entity';
 @Unique('uq_users__username', ['username'])
 @Unique('uq_users__phone', ['phone'])
 @Index('ix_users__system_role_id', ['systemRoleId'])
+@Index('ix_users__project_id', ['projectId'])
 @Index('uq_users__secondary_phone', ['secondaryPhone'], { unique: true })
 @Check('ck_users__username_format', `"username" ~ '^[a-z0-9_]{3,32}$'`)
 @Check(
@@ -90,6 +92,9 @@ export class User extends TimestampedEntity {
   @Column({ type: 'uuid', name: 'system_role_id', nullable: true })
   systemRoleId!: string | null;
 
+  @Column({ type: 'uuid', name: 'project_id', nullable: true })
+  projectId!: string | null;
+
   @ManyToOne(() => Role, { nullable: true, onDelete: 'RESTRICT' })
   @JoinColumn({
     name: 'system_role_id',
@@ -97,6 +102,14 @@ export class User extends TimestampedEntity {
     foreignKeyConstraintName: 'fk_users__system_role_id__roles',
   })
   systemRole?: Relation<Role> | null;
+
+  @ManyToOne(() => Project, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({
+    name: 'project_id',
+    referencedColumnName: 'id',
+    foreignKeyConstraintName: 'fk_users__project_id__projects',
+  })
+  project?: Relation<Project> | null;
 
   @OneToMany(() => ProjectMember, (member) => member.user)
   memberships?: Relation<ProjectMember>[];

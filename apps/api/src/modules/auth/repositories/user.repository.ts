@@ -70,6 +70,30 @@ export class UserRepository extends BaseRepository<User> {
     );
   }
 
+  async insertPendingRegistration(
+    manager: EntityManager,
+    user: {
+      username: string;
+      phone: E164Phone;
+      email: string | null;
+      passwordHash: string;
+      projectId: string;
+    },
+  ): Promise<{ id: string } | undefined> {
+    return firstRow<{ id: string }>(
+      manager,
+      `INSERT INTO users (username, phone, email, password_hash, project_id)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [
+        user.username,
+        user.phone,
+        user.email,
+        user.passwordHash,
+        user.projectId,
+      ],
+    );
+  }
+
   /** The stored Argon2 hash, which is never selected by default. Undefined when there is no such account. */
   async findPasswordHash(userId: string): Promise<string | null | undefined> {
     const row = await firstRow<{ passwordHash: string | null }>(

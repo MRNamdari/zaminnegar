@@ -1103,6 +1103,8 @@ export const post_AuthController_register = {
             .length === 1,
         { message: "oneOf" },
       ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
     429: ErrorResponseDto,
   },
 };
@@ -2491,13 +2493,7 @@ export const endpointResponseFormats = {} as Partial<{
 export const defaultSecurityRequirements = [["session"]] as SecurityRequirements;
 /** Endpoint-specific security requirements that differ from the default. */
 export const endpointSecurityRequirements = {
-  post: {
-    "/auth/register": [],
-    "/auth/register/verify": [],
-    "/auth/login": [],
-    "/auth/password/forgot": [],
-    "/auth/password/reset": [],
-  },
+  post: { "/auth/register/verify": [], "/auth/login": [], "/auth/password/forgot": [], "/auth/password/reset": [] },
   get: { "/tiles/{z}/{x}/{y}": [] },
 } as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }> }>;
 // </EndpointSecurityRequirements>
