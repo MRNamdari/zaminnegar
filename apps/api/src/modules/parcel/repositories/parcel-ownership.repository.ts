@@ -106,7 +106,7 @@ export class ParcelOwnershipRepository {
   ): Promise<ParcelOwnership[]> {
     return this.repo(manager).find({
       where: { ownerId },
-      relations: { parcel: true },
+      relations: { parcel: {boundary: true} },
       order: { createdAt: 'ASC' },
     });
   }
