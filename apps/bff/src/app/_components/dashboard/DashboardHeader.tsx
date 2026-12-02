@@ -64,9 +64,59 @@ export default function DashboardHeader() {
   const segments = pathname.split('/').filter(Boolean);
   const currentSegment = segments.at(-1);
 
-  const pageTitle = pageTitles[currentSegment ?? ''] ?? 'صفحه';
+  const detailType =
+    segments.length === 2 &&
+    (segments[0] === 'blocks' ||
+      segments[0] === 'parcels' ||
+      segments[0] === 'regions')
+      ? segments[0]
+      : null;
+  const detailId = detailType ? segments[1] : '';
+
+  const blockDetailQuery = useQuery({
+    ...api.get('/blocks/{id}/detail', { path: { id: detailId } }).queryOptions,
+    enabled: detailType === 'blocks',
+  });
+  const parcelDetailQuery = useQuery({
+    ...api.get('/parcels/{id}/detail', { path: { id: detailId } }).queryOptions,
+    enabled: detailType === 'parcels',
+  });
+  const regionDetailQuery = useQuery({
+    ...api.get('/regions/{id}/detail', { path: { id: detailId } }).queryOptions,
+    enabled: detailType === 'regions',
+  });
+
+  const detailTitle =
+    detailType === 'blocks'
+      ? blockDetailQuery.data?.name
+      : detailType === 'parcels'
+        ? parcelDetailQuery.data?.name
+        : detailType === 'regions'
+          ? regionDetailQuery.data?.name
+          : undefined;
+  const detailQueryError =
+    detailType === 'blocks'
+      ? blockDetailQuery.error
+      : detailType === 'parcels'
+        ? parcelDetailQuery.error
+        : detailType === 'regions'
+          ? regionDetailQuery.error
+          : null;
+
+  const pageTitle =
+    detailTitle ??
+    pageTitles[detailType ?? currentSegment ?? ''] ??
+    'صفحه';
 
   const showBreadcrumb = pathname !== '/projects';
+
+  useEffect(() => {
+    if (detailQueryError && detailType && detailId) {
+      toast.error('دریافت عنوان جزئیات صفحه ناموفق بود', {
+        toastId: `dashboard-header-${detailType}-${detailId}`,
+      });
+    }
+  }, [detailId, detailQueryError, detailType]);
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
@@ -213,7 +263,22 @@ export default function DashboardHeader() {
 
             <span>/</span>
 
-            <span className="text-foreground font-medium">{pageTitle}</span>
+            {detailType ? (
+              <>
+                <a
+                  href={`/${detailType}`}
+                  className="transition duration-300 text-text/50 hover:text-text"
+                >
+                  {pageTitles[detailType]}
+                </a>
+                <span>/</span>
+                <span className="text-foreground font-medium">
+                  {pageTitle}
+                </span>
+              </>
+            ) : (
+              <span className="text-foreground font-medium">{pageTitle}</span>
+            )}
           </div>
         )}
 
