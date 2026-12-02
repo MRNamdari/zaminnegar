@@ -231,6 +231,17 @@ export default function ProjectsTable() {
           <div className="flex items-center justify-start gap-2.5">
             <button
               type="button"
+              title="مدیریت اعضا"
+              onClick={() => router.push(`/projects/${project.id}/members`)}
+              className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
+            >
+
+              <Users size={17} />
+              <span>مدیریت اعضا</span>
+            </button>
+            
+            <button
+              type="button"
               title="ویرایش پروژه"
               onClick={() => handleEditProject(project)}
               className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
@@ -249,16 +260,6 @@ export default function ProjectsTable() {
               <span>حذف</span>
             </button>
 
-            <button
-              type="button"
-              title="مدیریت اعضا"
-              onClick={() => router.push(`/projects/${project.id}/members`)}
-              className="rounded-xl p-3 text-action-info bg-action-info/10 dark:bg-action-info/70 dark:text-current dark:hover:bg-action-info-hover hover:bg-action-info/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
-            >
-
-              <Users size={17} />
-              <span>مدیریت اعضا</span>
-            </button>
           </div>
         );
       },
