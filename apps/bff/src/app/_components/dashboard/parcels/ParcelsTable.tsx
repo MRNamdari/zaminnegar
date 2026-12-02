@@ -25,6 +25,7 @@ import {
 import ParcelsUpdateForm from './ParcelsUpdateForm';
 import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
 import { faNum } from '@/app/util';
+import Link from 'next/link';
 
 export default function ParcelsTable() {
   const queryClient = useQueryClient();
@@ -35,11 +36,7 @@ export default function ParcelsTable() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const parcelsQuery = api.get('/parcels').queryOptions;
-  const {
-    data: parcels,
-    isPending,
-    isError,
-  } = useQuery(parcelsQuery);
+  const { data: parcels, isPending, isError } = useQuery(parcelsQuery);
 
   const deleteParcelMutation = useDeleteParcelMutation();
   const updateParcelMutation = useUpdateParcelMutation();
@@ -155,12 +152,27 @@ export default function ParcelsTable() {
       accessorFn: (parcel) => parcel.region?.name ?? '',
       id: 'region',
       header: 'منطقه',
+      cell: ({ row }) => (
+        <Link
+          href={`/regions/${row.original.regionId}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.region?.name ?? 'مشاهده منطقه'}
+        </Link>
+      ),
     },
     {
       accessorFn: (parcel) => parcel.block?.name ?? '',
       id: 'block',
       header: 'بلوک',
-      cell: ({ getValue }) => <span>{getValue<string>() || '—'}</span>,
+      cell: ({ row }) => (
+        <Link
+          href={`/blocks/${row.original.blockId}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.block?.name ?? 'مشاهده بلوک'}
+        </Link>
+      ),
     },
     {
       accessorKey: 'ownershipsCount',
@@ -172,9 +184,7 @@ export default function ParcelsTable() {
     {
       accessorKey: 'areaM2',
       header: 'مساحت',
-      cell: ({ getValue }) => (
-        <span>{faNum(getValue<number>())} متر مربع</span>
-      ),
+      cell: ({ getValue }) => <span>{faNum(getValue<number>())} متر مربع</span>,
     },
     {
       accessorKey: 'status',
