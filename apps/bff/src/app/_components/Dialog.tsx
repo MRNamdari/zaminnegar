@@ -182,7 +182,7 @@ export function Dialog({
       onClick={handleBackdropClick}
       className={`
         flex flex-col
-        max-h-[80%]
+        max-h-4/5
         ui-dialog
         m-0 mt-auto w-full max-w-none
         
@@ -200,7 +200,17 @@ export function Dialog({
     >
       {(title || description || showCloseButton) && (
         <header
-          className="flex shrink-0 items-start justify-between gap-4 bg-background px-5 pt-2 pb-3 sm:px-6"
+          className="flex shrink-0 items-start justify-between gap-4
+                     bg-background relative
+                     border-b-10 border-b-transparent
+                     after:h-10
+                     after:w-full
+                     after:bg-linear-to-b
+                     after:from-background
+                     after:from-50%
+                     after:to-transparent
+                     after:absolute
+                     after:top-full "
           dir="rtl"
         >
           <div className="min-w-0 flex-1">
@@ -216,7 +226,7 @@ export function Dialog({
             {description && (
               <p
                 id={descriptionId}
-                className="mt-1 text-sm leading-6 text-text"
+                className="text-sm leading-6 text-text pt-4"
               >
                 {description}
               </p>
@@ -248,7 +258,7 @@ export function Dialog({
         </header>
       )}
 
-      <div className="ui-dialog-content min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pr-2">
+      <div className="ui-dialog-content min-h-0 flex-1 overflow-y-auto overscroll-contain pt-10 pr-2">
         {children}
       </div>
     </dialog>
