@@ -2,7 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { useTable, type ColumnDef } from '@tanstack/react-table';
-import type { MemberResponseDto as Member } from '@zaminnegar/api-client';
+import type {
+  MemberResponseDto as Member,
+  UpdateMemberDto,
+} from '@zaminnegar/api-client';
 import { Pencil, Trash2, UserShield } from 'lucide-react';
 import { faNum } from '@/app/util';
 import Search from '@/app/_components/dashboard/Search';
@@ -12,6 +15,14 @@ import {
   type BasicTableFeatures,
 } from '@/app/_components/dashboard/table/Table';
 import { useRouter } from 'next/navigation';
+import DialogPopup from '../../DeletePopup';
+import { Dialog } from '../../Dialog';
+import {
+  useDeleteProjectMemberMutation,
+  useUpdateProjectMemberMutation,
+} from '@/app/features/members/mutation';
+import { toast } from 'react-toastify';
+import MemberUpdateForm from './MemberUpdateForm';
 
 interface MembersTableProps {
   data: Member[];
@@ -32,6 +43,8 @@ export default function MembersTable({
   const [search, setSearch] = useState('');
   const query = search.trim().toLocaleLowerCase();
   const router = useRouter();
+  const deleteMemberMutation = useDeleteProjectMemberMutation();
+  const updateMemberMutation = useUpdateProjectMemberMutation();
 
   const filteredMembers = useMemo(
     () =>
@@ -42,6 +55,79 @@ export default function MembersTable({
       ),
     [data, query],
   );
+
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<Member>();
+
+  const handleDeleteMember = (member: Member) => {
+    if (onDeleteMember) {
+      onDeleteMember(member);
+      return;
+    }
+
+    setSelectedMember(member);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleCloseDeleteDialog = (open: boolean) => {
+    setIsDeleteDialogOpen(open);
+    if (!open) {
+      setSelectedMember(undefined);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!selectedMember) return;
+
+    const result = await deleteMemberMutation.mutateAsync({
+      projectId: selectedMember.projectId,
+      userId: selectedMember.userId,
+    });
+    if (!result.success) {
+      toast.error(result.message);
+      throw new Error(result.message);
+    }
+
+    toast.success('عضو با موفقیت از پروژه حذف شد');
+    router.refresh();
+  };
+
+  const handleEditMember = (member: Member) => {
+    if (onEditMember) {
+      onEditMember(member);
+      return;
+    }
+
+    setSelectedMember(member);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleCloseEditDialog = (open: boolean) => {
+    setIsEditDialogOpen(open);
+    if (!open) {
+      setSelectedMember(undefined);
+    }
+  };
+
+  const handleUpdateMember = async (value: UpdateMemberDto) => {
+    if (!selectedMember) return;
+
+    const result = await updateMemberMutation.mutateAsync({
+      projectId: selectedMember.projectId,
+      userId: selectedMember.userId,
+      value,
+    });
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
+
+    setIsEditDialogOpen(false);
+    setSelectedMember(undefined);
+    toast.success('نقش عضو با موفقیت تغییر کرد');
+    router.refresh();
+  };
 
   const columns: ColumnDef<BasicTableFeatures, Member>[] = [
     {
@@ -67,16 +153,11 @@ export default function MembersTable({
       ),
     },
     {
-      accessorKey: 'roleName',
+      accessorKey: 'roleDisplayName',
       header: 'نقش',
       cell: ({ row }) => (
         <span className="inline-flex items-center gap-2">
-          {row.original.roleName}
-          {row.original.roleIsSystem && (
-            <span className="rounded-full bg-surface-raised px-2 py-1 text-xs text-text">
-              پیش‌فرض
-            </span>
-          )}
+          {row.original.roleDisplayName}
         </span>
       ),
     },
@@ -100,8 +181,17 @@ export default function MembersTable({
         <div className="flex items-center justify-start gap-2.5">
           <button
             type="button"
+            title="مدیریت نقش ها"
+            onClick={() => router.push('/access-management')}
+            className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
+            >
+            <UserShield size={17} />
+            <span>مدیریت نقش ها</span>
+          </button>
+          <button
+            type="button"
             title="ویرایش عضو"
-            onClick={() => onEditMember?.(row.original)}
+            onClick={() => handleEditMember(row.original)}
             className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-muted/60 p-3 text-sm font-normal transition duration-300 hover:bg-surface-muted-hover/70"
           >
             <Pencil size={17} />
@@ -110,20 +200,11 @@ export default function MembersTable({
           <button
             type="button"
             title="حذف عضو"
-            onClick={() => onDeleteMember?.(row.original)}
+            onClick={() => handleDeleteMember(row.original)}
             className="flex cursor-pointer items-center gap-3 rounded-xl bg-action-error/10 p-3 text-sm font-normal text-action-error transition duration-300 hover:bg-action-error/20 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover"
           >
             <Trash2 size={17} />
             <span>حذف</span>
-          </button>
-          <button
-            type="button"
-            title="مدیریت نقش ها"
-            onClick={() => router.push('/access-management')}
-            className="rounded-xl p-3 text-action-info bg-action-info/10 dark:bg-action-info/70 dark:text-current dark:hover:bg-action-info-hover hover:bg-action-info/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
-            >
-            <UserShield size={17} />
-            <span>مدیریت نقش ها</span>
           </button>
         </div>
       ),
@@ -140,6 +221,30 @@ export default function MembersTable({
     <div className="space-y-4">
       <Search onSearch={setSearch} />
       <Table table={table} />
+
+      <Dialog
+        open={isEditDialogOpen}
+        onOpenChange={handleCloseEditDialog}
+        title="ویرایش نقش عضو"
+        description={`نقش «${selectedMember?.username ?? ''}» را تغییر دهید.`}
+      >
+        <MemberUpdateForm
+          member={selectedMember}
+          isOpen={isEditDialogOpen}
+          isSubmitting={updateMemberMutation.isPending}
+          onUpdate={handleUpdateMember}
+        />
+      </Dialog>
+
+      <DialogPopup
+        open={isDeleteDialogOpen}
+        onOpenChange={handleCloseDeleteDialog}
+        title="حذف عضو"
+        description={`آیا از حذف «${selectedMember?.username ?? ''}» از این پروژه اطمینان دارید؟`}
+        confirmText="حذف عضو"
+        isLoading={deleteMemberMutation.isPending}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
