@@ -6,6 +6,7 @@ import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { useDeleteBlockMutation } from '@/app/features/blocks/mutation';
+import { useDeleteOwnerMutation } from '@/app/features/owners/mutation';
 import { useDeleteParcelMutation } from '@/app/features/parcels/mutation';
 import { useDeleteRegionMutation } from '@/app/features/regions/mutation';
 import DialogPopup from '@/app/_components/DeletePopup';
@@ -29,6 +30,11 @@ const FEATURE_DELETE_CONFIG = {
   parcel: {
     name: 'قطعه',
     route: '/parcels',
+    childrenErrorMessage: null,
+  },
+  owner: {
+    name: 'مالک',
+    route: '/owners',
     childrenErrorMessage: null,
   },
 } as const;
@@ -60,6 +66,15 @@ interface DeleteParcelBoxProps {
   hasParcels?: never;
 }
 
+interface DeleteOwnerBoxProps {
+  id: string;
+  name: string;
+  description: string;
+  level: 'owner';
+  hasBlocks?: never;
+  hasParcels?: never;
+}
+
 export default function DeleteFeatureBox({
   id,
   name,
@@ -67,10 +82,11 @@ export default function DeleteFeatureBox({
   level,
   hasParcels,
   hasBlocks,
-}: DeleteBlockBoxProps | DeleteRegionBoxProps | DeleteParcelBoxProps) {
+}: DeleteBlockBoxProps | DeleteRegionBoxProps | DeleteParcelBoxProps | DeleteOwnerBoxProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const deleteBlockMutation = useDeleteBlockMutation();
+  const deleteOwnerMutation = useDeleteOwnerMutation();
   const deleteParcelMutation = useDeleteParcelMutation();
   const deleteRegionMutation = useDeleteRegionMutation();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -105,7 +121,9 @@ export default function DeleteFeatureBox({
         ? await deleteRegionMutation.mutateAsync(id)
         : level === 'block'
           ? await deleteBlockMutation.mutateAsync(id)
-          : await deleteParcelMutation.mutateAsync(id);
+          : level === 'parcel'
+            ? await deleteParcelMutation.mutateAsync(id)
+            : await deleteOwnerMutation.mutateAsync(id);
     if (!result.success) {
       toast.error(result.message);
       throw new Error(result.message);
@@ -147,7 +165,9 @@ export default function DeleteFeatureBox({
             ? deleteRegionMutation.isPending
             : level === 'block'
               ? deleteBlockMutation.isPending
-              : deleteParcelMutation.isPending
+              : level === 'parcel'
+                ? deleteParcelMutation.isPending
+                : deleteOwnerMutation.isPending
         }
         onConfirm={handleConfirmDelete}
       />
