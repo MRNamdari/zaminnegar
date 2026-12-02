@@ -24,6 +24,7 @@ import {
 } from '@/app/features/regions/mutation';
 import RegionsUpdateForm from './RegionsUpdateForm';
 import { faNum } from '@/app/util';
+import Link from 'next/link';
 
 export default function RegionsTable() {
   const queryClient = useQueryClient();
@@ -33,11 +34,7 @@ export default function RegionsTable() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const regionsQuery = api.get('/regions').queryOptions;
-  const {
-    data: regions,
-    isPending,
-    isError,
-  } = useQuery(regionsQuery);
+  const { data: regions, isPending, isError } = useQuery(regionsQuery);
 
   const deleteRegionMutation = useDeleteRegionMutation();
   const updateRegionMutation = useUpdateRegionMutation();
@@ -105,8 +102,13 @@ export default function RegionsTable() {
     {
       accessorKey: 'name',
       header: 'نام منطقه',
-      cell: ({ getValue }) => (
-        <span className="font-medium text-primary">{getValue<string>()}</span>
+      cell: ({ row }) => (
+        <Link
+          href={`/regions/${row.original.id}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.name}
+        </Link>
       ),
     },
     {
@@ -126,9 +128,7 @@ export default function RegionsTable() {
     {
       accessorKey: 'areaM2',
       header: 'مساحت',
-      cell: ({ getValue }) => (
-        <span>{faNum(getValue<number>())} متر مربع</span>
-      ),
+      cell: ({ getValue }) => <span>{faNum(getValue<number>())} متر مربع</span>,
     },
     {
       accessorKey: 'status',
