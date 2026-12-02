@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useTable, type ColumnDef } from '@tanstack/react-table';
+import Link from 'next/link';
 
 import type {
   OwnerResponseDto as Owner,
@@ -224,7 +225,18 @@ export default function OwnersTable({
           {onRowClick && <span className={`${selectedOwnerId === row.original.id ? 'bg-action-primary' : 'bg-background-hover'} flex items-center justify-center rounded-full w-5 h-5`}>
             <Check size={15} className={`${selectedOwnerId === row.original.id ? 'block' : 'hidden'}`} color='var(--app-text-dark)' />
           </span>}
-          <span className="font-medium text-primary">{getValue<string>()}</span>
+          {onRowClick ? (
+            <span className="font-medium text-primary">
+              {getValue<string>()}
+            </span>
+          ) : (
+            <Link
+              href={`/owners/${row.original.id}`}
+              className="font-medium text-primary hover:underline"
+            >
+              {getValue<string>()}
+            </Link>
+          )}
         </div>
       ),
     },
