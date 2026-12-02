@@ -34,11 +34,7 @@ export default function BlocksTable() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const blocksQuery = api.get('/blocks').queryOptions;
-  const {
-    data: blocks,
-    isPending,
-    isError,
-  } = useQuery(blocksQuery);
+  const { data: blocks, isPending, isError } = useQuery(blocksQuery);
 
   const deleteBlockMutation = useDeleteBlockMutation();
   const updateBlockMutation = useUpdateBlockMutation();
@@ -119,6 +115,14 @@ export default function BlocksTable() {
       accessorFn: (block) => block.region?.name ?? '',
       id: 'region',
       header: 'منطقه',
+      cell: ({ row }) => (
+        <Link
+          href={`/regions/${row.original.regionId}`}
+          className="font-medium text-primary hover:underline"
+        >
+          {row.original.region?.name ?? 'مشاهده منطقه'}
+        </Link>
+      ),
     },
     {
       accessorKey: 'parcelsCount',
@@ -130,9 +134,7 @@ export default function BlocksTable() {
     {
       accessorKey: 'areaM2',
       header: 'مساحت',
-      cell: ({ getValue }) => (
-        <span>{faNum(getValue<number>())} متر مربع</span>
-      ),
+      cell: ({ getValue }) => <span>{faNum(getValue<number>())} متر مربع</span>,
     },
     {
       accessorKey: 'status',
