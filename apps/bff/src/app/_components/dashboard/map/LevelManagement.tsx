@@ -20,8 +20,8 @@ import {
   ChevronDown,
   ChevronUp,
   Layers2,
-  Lock,
-  LockOpen,
+  Pencil,
+  PencilOff,
 } from 'lucide-react';
 
 // --------------------------------------------------
@@ -462,9 +462,8 @@ const FeatureRow = memo(function FeatureRow({
             });
           }}
         />
-
-        <LockOpen size={20} className="peer-not-checked:hidden text-border-strong" />
-        <Lock size={20} className="peer-checked:hidden text-border-strong" />
+        <Pencil size={20} className="peer-not-checked:hidden text-border-strong" />
+        <PencilOff size={20} className="peer-checked:hidden text-border-strong" />
       </label>
     </div>
   );
