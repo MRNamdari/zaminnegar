@@ -1,4 +1,5 @@
 import { registerAs } from "@nestjs/config";
+import * as path from "node:path";
 
 const numberFromEnv = (key: string, fallback: number): number => {
   const value = process.env[key];
@@ -10,7 +11,9 @@ const numberFromEnv = (key: string, fallback: number): number => {
 };
 
 export default registerAs('tiles', () => ({
-  cacheDir: process.env.TILE_CACHE_DIR ?? '/var/cache/esri-tiles',
+  cacheDir: path.resolve(
+    process.env.TILE_CACHE_DIR ?? '../../.cache/esri-tiles',
+  ),
   maxCacheBytes: numberFromEnv('TILE_CACHE_MAX_BYTES', 10 * 1024 ** 3),
   maxTileBytes: numberFromEnv('TILE_MAX_BYTES', 2 * 1024 ** 2),
   ttlSeconds: numberFromEnv('TILE_TTL_SECONDS', 15768000), // 6 months
