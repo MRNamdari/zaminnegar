@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Zaminnegar REST API (NestJS, CQRS, TypeORM, PostGIS).",
+  "exports": {
+    "./permissions": "./src/modules/auth/permissions.ts"
+  },
   "scripts": {
     "build": "nest build api",
     "start": "nest start api",
