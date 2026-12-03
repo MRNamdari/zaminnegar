@@ -200,7 +200,17 @@ export default function RegionsTable() {
           خطا در دریافت اطلاعات مناطق
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: regions?.limit ?? 20 , page, total: regions?.total ?? 0}} />
+        <Table
+          table={table}
+          isLoading={isPending}
+          onPageChange={setPage}
+          pagination={{
+            limit: regions?.limit ?? 20,
+            page,
+            total: regions?.total ?? 0,
+            itemLabel: 'منطقه',
+          }}
+        />
       )}
 
       <Dialog

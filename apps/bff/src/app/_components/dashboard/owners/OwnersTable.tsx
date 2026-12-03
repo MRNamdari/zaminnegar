@@ -344,7 +344,12 @@ export default function OwnersTable({
           isLoading={isPending}
           onRowClick={onRowClick}
           onPageChange={setPage}
-          pagination={{limit: owners?.limit ?? 20, page, total: owners?.total ?? 0}}
+          pagination={{
+            limit: owners?.limit ?? 20,
+            page,
+            total: owners?.total ?? 0,
+            itemLabel: 'مالک',
+          }}
         />
       )}
 

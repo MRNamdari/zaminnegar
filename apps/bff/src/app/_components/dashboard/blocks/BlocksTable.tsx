@@ -204,7 +204,17 @@ export default function BlocksTable() {
           خطا در دریافت اطلاعات بلوک‌ها
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: blocks?.limit ?? 20, page, total: blocks?.total ?? 0}}/>
+        <Table
+          table={table}
+          isLoading={isPending}
+          onPageChange={setPage}
+          pagination={{
+            limit: blocks?.limit ?? 20,
+            page,
+            total: blocks?.total ?? 0,
+            itemLabel: 'بلوک',
+          }}
+        />
       )}
 
       <Dialog

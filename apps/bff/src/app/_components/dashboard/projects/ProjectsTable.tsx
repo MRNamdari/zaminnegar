@@ -277,7 +277,17 @@ export default function ProjectsTable() {
           خطا در دریافت اطلاعات پروژه‌ها
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: projects?.limit ?? 20 , page, total: projects?.total ?? 0}} />
+        <Table
+          table={table}
+          isLoading={isPending}
+          onPageChange={setPage}
+          pagination={{
+            limit: projects?.limit ?? 20,
+            page,
+            total: projects?.total ?? 0,
+            itemLabel: 'پروژه',
+          }}
+        />
       )}
 
       {/* Edit Project Dialog */}

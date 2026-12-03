@@ -5,6 +5,7 @@ type PaginatorProps = {
   total: number;
   page: number;
   limit: number;
+  itemLabel: string;
   onPageChange: (page: number) => void;
 };
 
@@ -12,6 +13,7 @@ export function Paginator({
   total,
   page,
   limit,
+  itemLabel,
   onPageChange,
 }: PaginatorProps) {
   const pageCount = Math.ceil(total / limit);
@@ -20,7 +22,7 @@ export function Paginator({
   const hasNextPage = page < pageCount;
 
   return (
-    <div className="flex items-center justify-between gap-4 pb-20 px-3">
+    <div className="flex items-center justify-between gap-4 mt-8 px-3">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -45,8 +47,8 @@ export function Paginator({
           <ChevronRight />
         </button>
       </div>
-      <span dir="rtl" className="text-base text-gray-500">
-        {faNum(total)} مالک
+      <span dir="rtl" className="text-base py-1.5 pt-2 px-4 rounded-lg bg-surface flex items-center justify-center text-text/80 font-normal">
+        {faNum(total)} {itemLabel}
       </span>
     </div>
   );

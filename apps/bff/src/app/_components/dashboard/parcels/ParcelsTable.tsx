@@ -261,7 +261,17 @@ export default function ParcelsTable() {
           خطا در دریافت اطلاعات قطعه‌ها
         </div>
       ) : (
-        <Table table={table} isLoading={isPending} onPageChange={setPage} pagination={{limit: parcels?.limit ?? 20 , page, total: parcels?.total ?? 0}} />
+        <Table
+          table={table}
+          isLoading={isPending}
+          onPageChange={setPage}
+          pagination={{
+            limit: parcels?.limit ?? 20,
+            page,
+            total: parcels?.total ?? 0,
+            itemLabel: 'قطعه',
+          }}
+        />
       )}
 
       <Dialog
