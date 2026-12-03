@@ -12,6 +12,7 @@ import {
 
 import { Paginator } from './Paginator';
 import { ArrowDown, ArrowUp } from 'lucide-react';
+import { easeInOut, motion } from 'motion/react';
 
 export const BASIC_TABLE_FEATURES = tableFeatures({
   rowSortingFeature,
@@ -32,6 +33,7 @@ export type TablePagination = {
   total: number;
   page: number;
   limit: number;
+  itemLabel: string;
 };
 
 type TableProps<TData extends RowData> = {
@@ -125,8 +127,24 @@ export function Table<TData extends RowData>({
                 </td>
               </tr>
             ) : (
-              rows.map((row) => (
-                <tr
+              rows.map((row, index) => (
+                <motion.tr
+                  initial={{
+                    opacity: 0,
+                    scale: 0.95,
+                  }}
+                  animate={{
+                    scale: 1,
+                    opacity: 1,
+                  }}
+                  transition={{
+                    duration: 0.4,
+                    ease: easeInOut,
+                    damping: 20,
+                    stiffness: 300,
+                    type: 'spring',
+                    delay: index * 0.12,
+                  }}
                   key={row.id}
                   onClick={
                     onRowClick ? () => onRowClick(row.original) : undefined
@@ -141,16 +159,15 @@ export function Table<TData extends RowData>({
                       <table.FlexRender cell={cell} />
                     </td>
                   ))}
-                </tr>
+                </motion.tr>
               ))
             )}
           </tbody>
         </table>
+        {pagination && onPageChange && (
+          <Paginator {...pagination} onPageChange={onPageChange} />
+        )}
       </div>
-
-      {pagination && onPageChange && (
-        <Paginator {...pagination} onPageChange={onPageChange} />
-      )}
     </div>
   );
 }
