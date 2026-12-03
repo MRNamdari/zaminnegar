@@ -7,40 +7,45 @@ import {
   LayoutPanelLeft,
   LayoutPanelTop,
   LucideIcon,
-  Map,
+  Map as MapIcon,
   ShieldCheck,
   UserRound,
   VectorPolygon,
 } from 'lucide-react';
 
 export type NavigationItem = {
+  index?: number;
+  resource: string;
   label: string;
   href: string;
-  icon: LucideIcon;
 };
 
-const navigationItems: NavigationItem[] = [
-  { label: 'پروژه ها', href: '/projects', icon: LayoutGrid },
-  { label: 'نقشه', href: '/map', icon: Map },
-  { label: 'مالکین', href: '/owners', icon: UserRound },
-  { label: 'مناطق', href: '/regions', icon: VectorPolygon },
-  { label: 'بلوک‌ها', href: '/blocks', icon: LayoutPanelLeft },
-  { label: 'قطعات', href: '/parcels', icon: LayoutPanelTop },
-  { label: 'آپلود مدارک', href: '/documents', icon: FileText },
-  { label: 'نقش ها', href: '/access-management', icon: ShieldCheck },
-];
 
-export default function DashboardNavigation() {
+
+const navigationItemsIcons = new Map([
+['projects',  LayoutGrid ],
+['map',  MapIcon ],
+['owners',  UserRound ],
+['regions',  VectorPolygon ],
+['blocks',  LayoutPanelLeft ],
+['parcels',  LayoutPanelTop ],
+['documents',  FileText ],
+['access-management',  ShieldCheck ]])
+
+export default function DashboardNavigation({items}: {items: NavigationItem[]}) {
   const pathName = usePathname();
   return (
     <aside className="bg-black-fixed row-span-2 h-full w-fit">
       <div className='flex flex-col items-center mt-3 gap-2 border-b border-border mx-3 pb-3'>
-        <Map className="flex size-11 items-center justify-center rounded-3xl bg-action-primary p-3 stroke-action-secondary" />
+        <MapIcon className="flex size-11 items-center justify-center rounded-3xl bg-action-primary p-3 stroke-action-secondary" />
         <h1 className="font-black text-white">زمین نگار</h1>
       </div>
       <ul className="flex flex-col gap-2 w-full p-2 ">
-        {navigationItems.map((item, key) => (
-          <Link
+        {items.map((item, key) =>
+          {
+            const Icon = navigationItemsIcons.get(item.resource)
+            if (!Icon) return null;
+            return <Link
             aria-selected={pathName.includes(item.href)}
             className={`
                 group
@@ -60,9 +65,9 @@ export default function DashboardNavigation() {
           >
             <span className="not-lg:hidden text-sm">{item.label}</span>
 
-            <item.icon className="text-current w-6 h-6 shrink-0 stroke-[1.5]" />
-          </Link>
-        ))}
+            <Icon className="text-current w-6 h-6 shrink-0 stroke-[1.5]" />
+          </Link>}
+        )}
       </ul>
     </aside>
   );
