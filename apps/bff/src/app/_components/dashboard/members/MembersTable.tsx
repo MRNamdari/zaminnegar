@@ -175,7 +175,7 @@ export default function MembersTable({
       header: 'نقش',
       cell: ({ row }) => (
         <span className="inline-flex items-center gap-2">
-          {row.original.roleDisplayName}
+          {row.original.roleDisplayName ?? row.original.roleName}
         </span>
       ),
     },
