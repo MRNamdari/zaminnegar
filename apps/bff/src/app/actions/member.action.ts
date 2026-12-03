@@ -1,10 +1,54 @@
 'use server';
 
 import {
+  type AddMemberDto,
   TypedStatusError,
   type UpdateMemberDto,
 } from '@zaminnegar/api-client';
 import { getServerApi } from '@/app/_lib/api.server';
+
+export async function addProjectMemberAction({
+  projectId,
+  value,
+}: {
+  projectId: string;
+  value: AddMemberDto;
+}) {
+  try {
+    const response = await getServerApi().client.post('/project/members', {
+      query: { projectId },
+      body: value,
+      withResponse: true,
+    });
+
+    if (!response.ok) {
+      console.error(
+        'Add project member API error:',
+        response.status,
+        response.data,
+      );
+      return {
+        success: false,
+        message:
+          response.status === 403
+            ? 'شما مجوز افزودن عضو به این پروژه را ندارید.'
+            : response.status === 404
+              ? 'کاربر، نقش یا پروژه موردنظر پیدا نشد.'
+              : response.status === 409
+                ? 'این کاربر از قبل عضو پروژه است.'
+                : 'خطا در افزودن عضو به پروژه.',
+      } as const;
+    }
+
+    return { success: true, data: response.data } as const;
+  } catch (error) {
+    console.error('Add project member error:', error);
+    return {
+      success: false,
+      message: 'خطا در برقراری ارتباط با سرور هنگام افزودن عضو.',
+    } as const;
+  }
+}
 
 export async function updateProjectMemberAction({
   projectId,
