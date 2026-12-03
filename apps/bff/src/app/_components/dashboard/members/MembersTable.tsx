@@ -3,10 +3,11 @@
 import { useMemo, useState } from 'react';
 import { useTable, type ColumnDef } from '@tanstack/react-table';
 import type {
+  AddMemberDto,
   MemberResponseDto as Member,
   UpdateMemberDto,
 } from '@zaminnegar/api-client';
-import { Pencil, Trash2, UserShield } from 'lucide-react';
+import { Pencil, Plus, Trash2, UserShield } from 'lucide-react';
 import { faNum } from '@/app/util';
 import Search from '@/app/_components/dashboard/Search';
 import {
@@ -18,14 +19,17 @@ import { useRouter } from 'next/navigation';
 import DialogPopup from '../../DeletePopup';
 import { Dialog } from '../../Dialog';
 import {
+  useAddProjectMemberMutation,
   useDeleteProjectMemberMutation,
   useUpdateProjectMemberMutation,
 } from '@/app/features/members/mutation';
 import { toast } from 'react-toastify';
 import MemberUpdateForm from './MemberUpdateForm';
+import MemberCreateForm from './MemberCreateForm';
 
 interface MembersTableProps {
   data: Member[];
+  projectId: string;
   onEditMember?: (member: Member) => void;
   onDeleteMember?: (member: Member) => void;
 }
@@ -36,13 +40,15 @@ const joinedAtFormatter = new Intl.DateTimeFormat('fa-IR', {
 
 export default function MembersTable({
   data,
+  projectId,
   onEditMember,
   onDeleteMember,
 }: MembersTableProps) {
-    console.log(data)
   const [search, setSearch] = useState('');
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const query = search.trim().toLocaleLowerCase();
   const router = useRouter();
+  const addMemberMutation = useAddProjectMemberMutation();
   const deleteMemberMutation = useDeleteProjectMemberMutation();
   const updateMemberMutation = useUpdateProjectMemberMutation();
 
@@ -90,6 +96,18 @@ export default function MembersTable({
     }
 
     toast.success('عضو با موفقیت از پروژه حذف شد');
+    router.refresh();
+  };
+
+  const handleCreateMember = async (value: AddMemberDto) => {
+    const result = await addMemberMutation.mutateAsync({ projectId, value });
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
+
+    setIsAddDialogOpen(false);
+    toast.success('عضو با موفقیت به پروژه اضافه شد');
     router.refresh();
   };
 
@@ -221,6 +239,30 @@ export default function MembersTable({
     <div className="space-y-4">
       <Search onSearch={setSearch} />
       <Table table={table} />
+
+      <button
+        type="button"
+        title="افزودن عضو"
+        onClick={() => setIsAddDialogOpen(true)}
+        className="fixed bottom-15 left-4 cursor-pointer rounded-full bg-action-primary p-4 shadow-lg shadow-action-primary-hover/20"
+      >
+        <Plus className="text-black-fixed" />
+      </button>
+
+      <Dialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+        title="افزودن عضو"
+        description="کاربر و نقش موردنظر را برای افزودن به این پروژه انتخاب کنید."
+      >
+        <MemberCreateForm
+          projectId={projectId}
+          members={data}
+          isOpen={isAddDialogOpen}
+          isSubmitting={addMemberMutation.isPending}
+          onCreate={handleCreateMember}
+        />
+      </Dialog>
 
       <Dialog
         open={isEditDialogOpen}
