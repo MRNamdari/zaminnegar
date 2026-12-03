@@ -2,6 +2,7 @@
 
 import { Search as SearchIcon } from 'lucide-react';
 import { useAppForm } from '../form/hooks/form';
+import { easeInOut, motion } from 'motion/react';
 
 interface SearchProps {
   onSearch: (value: string) => void;
@@ -19,7 +20,23 @@ export default function Search({ onSearch }: SearchProps) {
 
   return (
     <div dir="rtl" className="flex items-center bg-background p-4 rounded-2xl">
-      <form
+      <motion.form
+        initial={{
+          opacity: 0,
+          scale: 0.95,
+        }}
+        animate={{
+          scale: 1,
+          opacity: 1,
+        }}
+        transition={{
+          duration: 0.4,
+          ease: easeInOut,
+          damping: 20,
+          stiffness: 300,
+          type: 'spring',
+          delay: 0.2
+        }}
         className="flex items-center w-full gap-2"
         onSubmit={(event) => {
           event.preventDefault();
@@ -40,7 +57,7 @@ export default function Search({ onSearch }: SearchProps) {
             <form.SubmitButton label="جستجو" icon={SearchIcon} />
           </form.AppForm>
         </div>
-      </form>
+      </motion.form>
     </div>
   );
 }
