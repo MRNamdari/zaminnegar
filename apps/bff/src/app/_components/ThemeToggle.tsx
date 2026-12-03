@@ -10,7 +10,7 @@ interface ThemeToggleProps {
   showLabel?: boolean;
 }
 
-const THEME_KEY = 'theme';
+const THEME_PREFERENCE_KEY = 'theme-preference';
 const THEME_EVENT = 'app-theme-change';
 
 function getCurrentTheme(): Theme {
@@ -19,9 +19,12 @@ function getCurrentTheme(): Theme {
     : 'light';
 }
 
-function applyTheme(theme: Theme) {
+function applyTheme(theme: Theme, persist = true) {
   document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem(THEME_KEY, theme);
+
+  if (persist) {
+    localStorage.setItem(THEME_PREFERENCE_KEY, theme);
+  }
 
   window.dispatchEvent(new Event(THEME_EVENT));
 }
@@ -33,24 +36,39 @@ export default function ThemeToggle({
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem(THEME_KEY);
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const savedTheme = localStorage.getItem(THEME_PREFERENCE_KEY);
 
     const initialTheme: Theme =
       savedTheme === 'dark' || savedTheme === 'light'
         ? savedTheme
-        : getCurrentTheme();
+        : systemTheme.matches
+          ? 'dark'
+          : 'light';
 
-    applyTheme(initialTheme);
+    applyTheme(initialTheme, false);
     setTheme(initialTheme);
 
     const syncTheme = () => {
       setTheme(getCurrentTheme());
     };
+    const syncSystemTheme = (event: MediaQueryListEvent) => {
+      const currentSavedTheme = localStorage.getItem(THEME_PREFERENCE_KEY);
+      if (currentSavedTheme === 'dark' || currentSavedTheme === 'light') {
+        return;
+      }
+
+      const nextTheme = event.matches ? 'dark' : 'light';
+      applyTheme(nextTheme, false);
+      setTheme(nextTheme);
+    };
 
     window.addEventListener(THEME_EVENT, syncTheme);
+    systemTheme.addEventListener('change', syncSystemTheme);
 
     return () => {
       window.removeEventListener(THEME_EVENT, syncTheme);
+      systemTheme.removeEventListener('change', syncSystemTheme);
     };
   }, []);
 

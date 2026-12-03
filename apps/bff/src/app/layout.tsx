@@ -4,6 +4,7 @@ import { fa } from 'zod/locales';
 z.config(fa());
 
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/app/_components/providers/ToastProvider';
@@ -30,10 +31,14 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <QueryProviders>
       <html
         lang="fa"
+        suppressHydrationWarning
         // dir="rtl"
         className={`"h-svh ${geistSans.variable} ${geistMono.variable} h-full antialiased `}
       >
-        <body className="h-svh overflow-hidden bg-(--app-surface) text-foreground">
+        <head>
+          <Script src='./apply-prefered-color-scheme.js'></Script>
+        </head>
+        <body className="h-svh overflow-hidden bg-surface text-foreground">
           {children}
           <GlobalScrollbarController />
           <ToastProvider />
