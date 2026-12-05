@@ -303,12 +303,8 @@ export default function DashboardHeader() {
           projectsError instanceof Error ? projectsError.message : undefined
         }
         isSelecting={activeProjectMutation.isPending}
-        onRetry={() => void refetchProjects()}
+        onRetry={refetchProjects}
         onSelect={handleSelectProject}
-        onAddProject={() => {
-          setIsProjectDialogOpen(false);
-          router.push('/projects');
-        }}
       />
     </div>
   );
