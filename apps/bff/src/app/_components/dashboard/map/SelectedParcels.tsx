@@ -6,7 +6,7 @@ import {
 import { faNum } from '@/app/util';
 import { SvgPolygon } from '@/app/_components/dashboard/SvgPolygon';
 import { MousePointer2 } from 'lucide-react';
-
+import { easeInOut, motion } from 'motion/react';
 export default function SelectedParcels() {
   const actions = useWorkspaceActions();
   const { features, selectedFeatureId } = useWorkspaceState();
@@ -37,7 +37,10 @@ export default function SelectedParcels() {
   }, [features.features, selectedFeature]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 p-4 overflow-y-scroll" dir="rtl">
+    <div
+      className="flex h-full min-h-0 flex-col gap-3 p-4 overflow-y-scroll"
+      dir="rtl"
+    >
       <div className="flex shrink-0 items-center gap-3">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-action-primary text-black-fixed">
           <MousePointer2 aria-hidden="true" size={14} />
@@ -60,8 +63,24 @@ export default function SelectedParcels() {
 
       <div className="grid min-h-0 flex-1 auto-rows-22 grid-cols-2 content-start gap-3">
         {parcels.length > 0 ? (
-          parcels.map((parcel) => (
-            <button
+          parcels.map((parcel, index) => (
+            <motion.button
+              initial={{
+                opacity: 0,
+                scale: 0.95,
+              }}
+              animate={{
+                scale: 1,
+                opacity: 1,
+              }}
+              transition={{
+                duration: 0.4,
+                ease: easeInOut,
+                damping: 20,
+                stiffness: 300,
+                type: 'spring',
+                delay: index * 0.12,
+              }}
               key={parcel.id}
               type="button"
               onClick={() => {
@@ -88,14 +107,32 @@ export default function SelectedParcels() {
               <span className="text-sm text-text">
                 {faNum((parcel.properties.areaHa ?? 0).toFixed(2))} هکتار
               </span>
-            </button>
+            </motion.button>
           ))
         ) : (
-          <div className="col-span-2 flex items-center justify-center text-center text-xs text-text">
+          <motion.div
+            initial={{
+              opacity: 0,
+              scale: 0.95,
+            }}
+            animate={{
+              scale: 1,
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.4,
+              ease: easeInOut,
+              damping: 20,
+              stiffness: 300,
+              type: 'spring',
+              delay: 0.2,
+            }}
+            className="col-span-2 flex items-center justify-center text-center text-xs text-text"
+          >
             {selectedFeature
               ? 'قطعه‌ای برای این اراضی پیدا نشد'
               : 'برای مشاهده قطعات، ابتدا یک بلوک یا منطقه انتخاب کنید'}
-          </div>
+          </motion.div>
         )}
       </div>
     </div>

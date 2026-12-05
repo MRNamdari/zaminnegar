@@ -6,6 +6,8 @@ import { FolderOpen, ArrowLeft } from 'lucide-react';
 
 import { type ProjectResponseDto as Project } from '@zaminnegar/api-client';
 
+import { easeInOut, motion } from 'motion/react';
+
 interface SelectProjectProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -43,7 +45,7 @@ export default function SelectProject({
       title="پروژه‌های شما"
       description="برای ادامه، پروژه موردنظر خود را انتخاب کنید."
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" dir='rtl'>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2" dir="rtl">
         {/* Loading */}
         {isLoading && (
           <p className="col-span-full py-8 text-center text-sm font-medium text-text">
@@ -93,16 +95,34 @@ export default function SelectProject({
             const isActive = project.id === activeProjectId;
 
             return (
-              <div
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  scale: 0.95,
+                }}
+                animate={{
+                  scale: 1,
+                  opacity: 1,
+                }}
+                transition={{
+                  duration: 0.4,
+                  ease: easeInOut,
+                  damping: 20,
+                  stiffness: 300,
+                  type: 'spring',
+                  delay: 0.5,
+                }}
                 key={project.id}
                 className={` group relative w-full overflow-hidden rounded-2xl p-5 text-right transition-all duration-300 ${
-                  isActive ? 'border border-border bg-action-secondary' : 'bg-surface'
+                  isActive
+                    ? 'border border-border bg-action-secondary'
+                    : 'bg-surface'
                 }`}
               >
                 <button
                   type="button"
                   disabled={isSelecting}
-                  dir='ltr'
+                  dir="ltr"
                   onClick={() => void onSelect(project)}
                   className="relative w-full cursor-pointer text-right disabled:cursor-not-allowed disabled:opacity-60"
                 >
@@ -142,7 +162,7 @@ export default function SelectProject({
                     </div>
                   </div>
                 </button>
-              </div>
+              </motion.div>
             );
           })}
       </div>

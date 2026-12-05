@@ -10,6 +10,7 @@ import { SquareArrowUpLeftExit } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {} from '@zaminnegar/api-client';
 import { SvgPolygon } from '../../SvgPolygon';
+import { easeInOut, motion } from 'motion/react';
 type OutLookItems =
   | {
       data: OwnershipWithOwnerResponseDto[] | undefined;
@@ -31,7 +32,25 @@ export default function OutLookItems(props: OutLookItems) {
   switch (props.level) {
     case 'parcel':
       item = (
-        <div className="flex flex-col gap-3">
+        <motion.div
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.5,
+          }}
+          className="flex flex-col gap-3"
+        >
           {props.data?.map(({ owner }) => (
             <div
               key={owner.id}
@@ -43,9 +62,7 @@ export default function OutLookItems(props: OutLookItems) {
                 </div>
 
                 <div className="flex flex-col items-start gap-1">
-                  <span className="font-semibold text-lg">
-                    {owner.name}
-                  </span>
+                  <span className="font-semibold text-lg">{owner.name}</span>
 
                   <span>کد ملی: {faNum(owner.nationalId ?? 0)}</span>
                 </div>
@@ -62,7 +79,7 @@ export default function OutLookItems(props: OutLookItems) {
               </button>
             </div>
           ))}
-        </div>
+        </motion.div>
       );
       break;
     case 'block':

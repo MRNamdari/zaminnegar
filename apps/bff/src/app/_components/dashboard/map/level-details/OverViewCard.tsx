@@ -5,6 +5,7 @@ import {
   BlockDetailResponseDto,
 } from '@zaminnegar/api-client';
 import { SvgPolygon } from '../../SvgPolygon';
+import { easeInOut, motion } from 'motion/react';
 
 type FeatureDetails =
   ParcelDetailResponseDto | RegionDetailResponseDto | BlockDetailResponseDto;
@@ -16,7 +17,25 @@ interface CardOverViewProps {
 
 export default function OverViewCard({ data, level }: CardOverViewProps) {
   return (
-    <div className="bg-surface w-full h-40 rounded-xl p-4 grid lg:grid-cols-2 ">
+    <motion.div
+      initial={{
+        opacity: 0,
+        scale: 0.95,
+      }}
+      animate={{
+        scale: 1,
+        opacity: 1,
+      }}
+      transition={{
+        duration: 0.4,
+        ease: easeInOut,
+        damping: 20,
+        stiffness: 300,
+        type: 'spring',
+        delay: 0.2,
+      }}
+      className="bg-surface w-full h-40 rounded-xl p-4 grid lg:grid-cols-2 "
+    >
       <div className="h-full flex flex-col justify-between items-start shrink-0">
         <span className="text-text text-sm">
           {level === 'parcel' ? (
@@ -49,6 +68,6 @@ export default function OverViewCard({ data, level }: CardOverViewProps) {
           }
         />
       </div>
-    </div>
+    </motion.div>
   );
 }

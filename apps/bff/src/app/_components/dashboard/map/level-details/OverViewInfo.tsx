@@ -36,6 +36,7 @@ import {
   useWorkspaceState,
   type AreaCollection,
 } from '@/app/features/map-editor';
+import { easeInOut, motion } from 'motion/react';
 
 type OverViewInfoPrCardProps =
   | {
@@ -127,7 +128,6 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
   const deleteBlockMutation = useDeleteBlockMutation();
   const updateParcelMutation = useUpdateParcelMutation();
   const deleteParcelMutation = useDeleteParcelMutation();
-
 
   const levelFeatures = {
     parcel: 'قطعه',
@@ -327,11 +327,29 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
 
   const copyIdFeature = () => {
     toast.success('شناسه کپی شد.');
-    navigator.clipboard.writeText(props.data.id)
-  }
+    navigator.clipboard.writeText(props.data.id);
+  };
 
   return (
-    <div className="w-full flex flex-col gap-7 mt-4">
+    <motion.div
+      initial={{
+        opacity: 0,
+        scale: 0.95,
+      }}
+      animate={{
+        scale: 1,
+        opacity: 1,
+      }}
+      transition={{
+        duration: 0.4,
+        ease: easeInOut,
+        damping: 20,
+        stiffness: 300,
+        type: 'spring',
+        delay: 0.3,
+      }}
+      className="w-full flex flex-col gap-7 mt-4"
+    >
       <div className="w-full flex items-center justify-between gap-5">
         <button
           type="button"
@@ -355,18 +373,18 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
         </button>
       </div>
       <div className="flex items-center justify-between">
-        <span className='font-normal text-sm'>شناسه یکتا:</span>
+        <span className="font-normal text-sm">شناسه یکتا:</span>
         <div className="flex items-center gap-2">
           <span dir="ltr" className="max-w-50 truncate text-sm">
             {props.data.id}
           </span>
           <button
-            className='cursor-pointer hover:bg-background-hover p-2 rounded-full'
-            type='button'
+            className="cursor-pointer hover:bg-background-hover p-2 rounded-full"
+            type="button"
             onClick={copyIdFeature}
-            title='کپی شناسه'
+            title="کپی شناسه"
           >
-            <Copy size={20}/>
+            <Copy size={20} />
           </button>
         </div>
       </div>
@@ -428,6 +446,6 @@ export default function OverViewInfo(props: OverViewInfoPrCardProps) {
         }
         onConfirm={handleConfirmDelete}
       />
-    </div>
+    </motion.div>
   );
 }

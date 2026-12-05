@@ -10,6 +10,8 @@ import { fa } from 'zod/locales';
 import { Map } from 'lucide-react';
 import { toast } from 'react-toastify';
 
+import { easeInOut, motion } from 'motion/react';
+
 import {
   LoginDto,
   type ProjectResponseDto as Project,
@@ -132,7 +134,25 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="relative flex w-125 flex-col items-center rounded-4xl bg-background px-8 py-12 shadow-2xl shadow-action-secondary">
+    <motion.div
+      initial={{
+        opacity: 0,
+        scale: 0.95,
+      }}
+      animate={{
+        scale: 1,
+        opacity: 1,
+      }}
+      transition={{
+        duration: 0.4,
+        ease: easeInOut,
+        damping: 20,
+        stiffness: 300,
+        type: 'spring',
+        delay: 0,
+      }}
+      className="relative flex w-125 flex-col items-center rounded-4xl bg-background px-8 py-12 shadow-2xl shadow-action-secondary"
+    >
       <Map className="flex size-14 items-center justify-center rounded-3xl bg-action-primary p-3 stroke-action-secondary" />
 
       <h1 className="mb-3 mt-5 text-4xl font-black text-text">زمین نگار</h1>
@@ -185,6 +205,6 @@ export default function LoginForm() {
         onRetry={() => void refetch()}
         onSelect={handleSelectProject}
       />
-    </div>
+    </motion.div>
   );
 }
