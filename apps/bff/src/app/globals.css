@@ -55,13 +55,16 @@ html[data-theme='dark'] .global-scroll-indicator {
 
 .ui-dialog {
   opacity: 0;
-  transform: translateY(1rem) scale(0.98);
+  transform: perspective(900px) translate3d(0, 1rem, 0) rotateX(12deg) scale(0.9);
+  transform-origin: center bottom;
+  filter: blur(10px);
 
   transition:
-    opacity 200ms ease,
-    transform 200ms ease,
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
+    opacity 220ms ease-in,
+    transform 280ms cubic-bezier(0.4, 0, 1, 1),
+    filter 220ms ease-in,
+    display 280ms allow-discrete,
+    overlay 280ms allow-discrete;
 
   transition-behavior: allow-discrete;
 }
@@ -76,14 +79,23 @@ dialog.ui-dialog:not([open]) {
 
 .ui-dialog[open] {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transition:
+    opacity 360ms ease-out,
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 400ms ease-out,
+    display 560ms allow-discrete,
+    overlay 560ms allow-discrete;
+  transform: perspective(900px) translate3d(0, 0, 0) rotateX(0) scale(1);
+  filter: blur(0);
 }
 
 /* Entry animation */
 @starting-style {
   .ui-dialog[open] {
     opacity: 0;
-    transform: translateY(1rem) scale(0.98);
+    transform: perspective(900px) translate3d(0, 1rem, 0) rotateX(12deg)
+      scale(0.9);
+    filter: blur(10px);
   }
 }
 
@@ -93,34 +105,26 @@ dialog.ui-dialog:not([open]) {
   backdrop-filter: blur(0);
 
   transition:
-    background-color 200ms ease,
-    backdrop-filter 200ms ease,
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
+    background-color 260ms ease-in,
+    backdrop-filter 260ms ease-in,
+    display 280ms allow-discrete,
+    overlay 280ms allow-discrete;
 }
 
 .ui-dialog[open]::backdrop {
   background-color: light-dark(rgb(0 0 0 / 50%), rgb(255 255 255 / 10%));
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(10px) saturate(0.8);
+  transition:
+    background-color 420ms ease-out,
+    backdrop-filter 420ms ease-out,
+    display 560ms allow-discrete,
+    overlay 560ms allow-discrete;
 }
 
 @starting-style {
   .ui-dialog[open]::backdrop {
     background-color: rgb(0 0 0 / 0%);
     backdrop-filter: blur(0);
-  }
-}
-
-/* Desktop dialog */
-@media (min-width: 640px) {
-  .ui-dialog {
-    transform: translateY(0.5rem) scale(0.96);
-  }
-
-  @starting-style {
-    .ui-dialog[open] {
-      transform: translateY(0.5rem) scale(0.96);
-    }
   }
 }
 
@@ -185,22 +189,23 @@ dialog.ui-dialog:not([open]) {
   }
 
   .ui-dialog {
-    transform: none;
+    transform: none !important;
+    filter: none !important;
   }
 }
 
 @media (max-width: 639px) {
   .ui-dialog {
-    transform: translateY(100%);
+    transform: translate3d(0, 1rem, 0) scale(0.96);
   }
 
   .ui-dialog[open] {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   @starting-style {
     .ui-dialog[open] {
-      transform: translateY(100%);
+      transform: translate3d(0, 1rem, 0) scale(0.96);
     }
   }
 }
