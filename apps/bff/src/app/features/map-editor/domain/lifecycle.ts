@@ -40,6 +40,8 @@ export interface Failure {
 
 export type LifecycleState =
   | { status: "idle" }
+  | { status: "loading" }
+  | { status: "loaded" }
   | { status: "drawing"; tool: DrawTool }
   /**
    * The drawn geometry awaits its forms. `dialogOpen` is false after the user closed the dialog without submitting:
@@ -55,6 +57,9 @@ export type LifecycleState =
   | { status: "cancelled" };
 
 export type LifecycleEvent =
+  | { type: "map-loading-started" }
+  | { type: "map-loaded" }
+  | { type: "map-loading-reset" }
   | { type: "drawing-started"; tool: DrawTool }
   | { type: "drawing-cancelled" }
   | { type: "draw-completed"; draft: Draft }
@@ -75,6 +80,7 @@ export const initialLifecycle: LifecycleState = { status: "idle" };
 
 const RESTING = new Set<LifecycleState["status"]>([
   "idle",
+  "loaded",
   "persisted",
   "cancelled",
 ]);
@@ -92,6 +98,17 @@ export function lifecycleReducer(
   event: LifecycleEvent,
 ): LifecycleState {
   switch (event.type) {
+    case "map-loading-started":
+      return isResting(state) ? { status: "loading" } : state;
+
+    case "map-loaded":
+      return state.status === "loading" ? { status: "loaded" } : state;
+
+    case "map-loading-reset":
+      return state.status === "loading" || state.status === "loaded"
+        ? { status: "idle" }
+        : state;
+
     case "drawing-started":
       return isResting(state) || state.status === "drawing"
         ? { status: "drawing", tool: event.tool }
