@@ -15,6 +15,7 @@ import {
   ParcelOwnersForm,
   type ParcelOwnersFormProps,
 } from '@/app/_components/dashboard/map/ParcelOwnersForm';
+import { DialogContentTransition } from '@/app/_components/Dialog';
 import type { FeatureCreateValues } from '@/app/_components/dashboard/map/feature-create-form.types';
 import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
 
@@ -118,11 +119,13 @@ export default function ParcelsUpdateForm({
 
   if (activeStep === 0) {
     return (
-      <ParcelCreateForm
-        {...formProps}
-        values={values}
-        onSubmit={handleParcelInformationSubmit}
-      />
+      <DialogContentTransition transitionKey="parcel-information">
+        <ParcelCreateForm
+          {...formProps}
+          values={values}
+          onSubmit={handleParcelInformationSubmit}
+        />
+      </DialogContentTransition>
     );
   }
 
@@ -145,17 +148,19 @@ export default function ParcelsUpdateForm({
   };
 
   return (
-    <ParcelOwnersForm
-      {...ownerFormProps}
-      key={`${parcel.id}-${parcelOwnerships ? 'loaded' : 'loading'}`}
-      values={{
-        ...values,
-        ownerships:
-          'ownerships' in values
-            ? values.ownerships ?? initialOwnerships
-            : initialOwnerships,
-      }}
-      onSubmit={handleOwnersSubmit}
-    />
+    <DialogContentTransition transitionKey="parcel-owners">
+      <ParcelOwnersForm
+        {...ownerFormProps}
+        key={`${parcel.id}-${parcelOwnerships ? 'loaded' : 'loading'}`}
+        values={{
+          ...values,
+          ownerships:
+            'ownerships' in values
+              ? values.ownerships ?? initialOwnerships
+              : initialOwnerships,
+        }}
+        onSubmit={handleOwnersSubmit}
+      />
+    </DialogContentTransition>
   );
 }
