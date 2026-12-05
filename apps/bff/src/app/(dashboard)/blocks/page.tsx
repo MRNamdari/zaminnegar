@@ -1,31 +1,32 @@
-
 import { Plus } from 'lucide-react';
 import BlocksTable from '@/app/_components/dashboard/blocks/BlocksTable';
-import Link from 'next/link'
+import Link from 'next/link';
 import { requireAuth } from '@/app/_lib/auth/auth';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
+import AuthTransitionScreen from '@/app/_components/auth/AuthTransitionScreen';
 
 export default async function Page() {
-
   const currentUser = await requireAuth();
   const permissions = {
     create: await requirePermission(currentUser, Resource.block, Action.create),
     update: await requirePermission(currentUser, Resource.block, Action.update),
     delete: await requirePermission(currentUser, Resource.block, Action.delete),
-  }
+  };
 
   return (
     <div className="p-4 space-y-4 pb-20">
       <BlocksTable permission={permissions} />
 
-      {permissions.create && <Link
-        title="افزودن بلوک"
-        href={'/map?create=block'}
-        className="cursor-pointer p-4 rounded-full bg-action-primary fixed left-4 bottom-15 shadow-lg shadow-action-primary-hover/20"
-      >
-        <Plus className="text-black-fixed" />
-      </Link>}
+      {permissions.create && (
+        <Link
+          title="افزودن بلوک"
+          href={'/map?create=block'}
+          className="cursor-pointer p-4 rounded-full bg-action-primary fixed left-4 bottom-15 shadow-lg shadow-action-primary-hover/20"
+        >
+          <Plus className="text-black-fixed" />
+        </Link>
+      )}
     </div>
   );
 }

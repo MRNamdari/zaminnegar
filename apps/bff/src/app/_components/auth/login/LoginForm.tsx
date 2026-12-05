@@ -121,7 +121,7 @@ export default function LoginForm() {
   if (isSelectingProject || isNavigationPending) {
     return (
       <AuthTransitionScreen
-        title="در حال ورود به نقشه"
+        title="زمین نگار"
         description="فضای کاری شما در حال بارگذاری است. لطفاً چند لحظه صبر کنید."
         screenReaderText="در حال ورود به نقشه، لطفاً منتظر بمانید"
       />
