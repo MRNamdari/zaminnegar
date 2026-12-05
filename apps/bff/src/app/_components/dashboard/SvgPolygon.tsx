@@ -1,7 +1,5 @@
 type Position = [longitude: number, latitude: number];
 
-type Position = [longitude: number, latitude: number];
-
 type PolygonGeometry = {
   type: 'Polygon';
   coordinates: Position[][];
@@ -29,6 +27,68 @@ interface SvgPolygonProps {
   width?: string;
   height?: string;
   className?: string;
+}
+
+type SvgPolygonData = SvgPolygonProps['polygon'];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+export function toSvgPolygon(geometry: unknown): SvgPolygonData | undefined {
+  if (
+    !isRecord(geometry) ||
+    !Array.isArray(geometry.coordinates) ||
+    (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')
+  ) {
+    return undefined;
+  }
+
+  const toRing = (ring: unknown): Position[] | undefined => {
+    if (!Array.isArray(ring)) return undefined;
+
+    const positions: Position[] = [];
+    for (const position of ring) {
+      if (
+        !Array.isArray(position) ||
+        typeof position[0] !== 'number' ||
+        typeof position[1] !== 'number'
+      ) {
+        return undefined;
+      }
+      positions.push([position[0], position[1]]);
+    }
+
+    return positions.length > 0 ? positions : undefined;
+  };
+
+  if (geometry.type === 'Polygon') {
+    const rings: Position[][] = [];
+    for (const ring of geometry.coordinates) {
+      const positions = toRing(ring);
+      if (!positions) return undefined;
+      rings.push(positions);
+    }
+    return rings.length > 0 ? { type: 'Polygon', coordinates: rings } : undefined;
+  }
+
+  const polygons: Position[][][] = [];
+  for (const polygon of geometry.coordinates) {
+    if (!Array.isArray(polygon)) return undefined;
+
+    const rings: Position[][] = [];
+    for (const ring of polygon) {
+      const positions = toRing(ring);
+      if (!positions) return undefined;
+      rings.push(positions);
+    }
+    if (rings.length === 0) return undefined;
+    polygons.push(rings);
+  }
+
+  return polygons.length > 0
+    ? { type: 'MultiPolygon', coordinates: polygons }
+    : undefined;
 }
 
 export function SvgPolygon({
