@@ -777,6 +777,7 @@ export function FeatureWorkspaceProvider({
       switch (event.type) {
         case 'ready':
           setView((v) => ({ ...v, isMapReady: true }));
+          dispatch({ type: 'map-loaded' });
           if (cfg.drawing.defaultTool !== 'select')
             setActiveTool(cfg.drawing.defaultTool);
           return;
@@ -854,7 +855,12 @@ export function FeatureWorkspaceProvider({
 
   const registerEngine = useCallback((engine: MapEngine | null) => {
     engineRef.current = engine;
-    if (engine === null) setView((v) => ({ ...v, isMapReady: false }));
+    if (engine === null) {
+      setView((v) => ({ ...v, isMapReady: false }));
+      dispatch({ type: 'map-loading-reset' });
+    } else {
+      dispatch({ type: 'map-loading-started' });
+    }
   }, []);
 
   /* ---------------------------------- contexts -------------------------------- */
