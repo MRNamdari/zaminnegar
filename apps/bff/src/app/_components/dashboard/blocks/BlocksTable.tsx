@@ -26,16 +26,22 @@ import {
 import BlocksUpdateForm from './BlocksUpdateForm';
 import { faNum } from '@/app/util';
 
-export default function BlocksTable() {
+export default function BlocksTable({
+  permission,
+}: {
+  permission: { update: boolean; delete: boolean };
+}) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [selectedBlock, setSelectedBlock] = useState<Block>();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [page, setPage] = useState(1)
-  const blocksQuery = api.get('/blocks', {query: {search, page}}).queryOptions;
+  const [page, setPage] = useState(1);
+  const blocksQuery = api.get('/blocks', {
+    query: { search, page },
+  }).queryOptions;
   const { data: blocks, isPending, isError } = useQuery(blocksQuery);
-  
+
   const deleteBlockMutation = useDeleteBlockMutation();
   const updateBlockMutation = useUpdateBlockMutation();
 
@@ -155,7 +161,10 @@ export default function BlocksTable() {
         );
       },
     },
-    {
+  ];
+
+  (permission.update || permission.delete) &&
+    columns.push({
       id: 'actions',
       header: 'عملیات',
       enableSorting: false,
@@ -164,31 +173,33 @@ export default function BlocksTable() {
 
         return (
           <div className="flex items-center justify-start gap-2.5">
-            <button
-              type="button"
-              title="ویرایش بلوک"
-              onClick={() => handleEditBlock(block)}
-              className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
-            >
-              <Pencil size={17} />
-              <span>ویرایش</span>
-            </button>
+            {permission.update && (
+              <button
+                type="button"
+                title="ویرایش بلوک"
+                onClick={() => handleEditBlock(block)}
+                className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
+              >
+                <Pencil size={17} />
+                <span>ویرایش</span>
+              </button>
+            )}
 
-            <button
-              type="button"
-              title="حذف بلوک"
-              onClick={() => handleDeleteBlock(block)}
-              className="rounded-xl p-3 text-action-error bg-action-error/10 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover hover:bg-action-error/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
-            >
-              <Trash2 size={17} />
-              <span>حذف</span>
-            </button>
+            {permission.delete && (
+              <button
+                type="button"
+                title="حذف بلوک"
+                onClick={() => handleDeleteBlock(block)}
+                className="rounded-xl p-3 text-action-error bg-action-error/10 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover hover:bg-action-error/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
+              >
+                <Trash2 size={17} />
+                <span>حذف</span>
+              </button>
+            )}
           </div>
         );
       },
-    },
-  ];
-
+    });
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
