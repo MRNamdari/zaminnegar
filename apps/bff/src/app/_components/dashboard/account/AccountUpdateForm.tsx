@@ -62,11 +62,19 @@ export default function AccountUpdateForm({
       secondaryPhone: user.secondaryPhone ?? '',
       currentPassword: '',
       newPassword: '',
+      confirmNewPassword: '',
     },
     onSubmit: async ({ value }) => {
       try {
         const patch: UpdateUserProfileDto = {};
 
+        if (
+          value.newPassword !== value.confirmNewPassword &&
+          (value.newPassword || value.confirmNewPassword)
+        ) {
+          toast.error('گذرواژه جدید و تأیید آن با یکدیگر مطابقت ندارند.');
+          return;
+        }
         if (
           value.newPassword &&
           (value.newPassword.length < 10 || value.newPassword.length > 128)
@@ -201,6 +209,7 @@ export default function AccountUpdateForm({
       secondaryPhone: isOpen ? (user.secondaryPhone ?? '') : '',
       currentPassword: '',
       newPassword: '',
+      confirmNewPassword: '',
     });
   }, [profileForm, isOpen, user]);
 
@@ -265,23 +274,34 @@ export default function AccountUpdateForm({
             )}
           </profileForm.AppField>
 
+          <profileForm.AppField name="currentPassword">
+            {(field) => (
+              <field.TextField
+                label="گذرواژه فعلی"
+                placeholder="گذرواژه فعلی"
+                type="password"
+                disabled={isSubmitting}
+              />
+            )}
+          </profileForm.AppField>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <profileForm.AppField name="currentPassword">
+            <profileForm.AppField name="newPassword">
               {(field) => (
                 <field.TextField
-                  label="رمز عبور فعلی"
-                  placeholder="رمز فعلی"
+                  label="گذرواژه جدید"
+                  placeholder="حداقل ۱۰ کاراکتر"
                   type="password"
                   disabled={isSubmitting}
                 />
               )}
             </profileForm.AppField>
 
-            <profileForm.AppField name="newPassword">
+            <profileForm.AppField name="confirmNewPassword">
               {(field) => (
                 <field.TextField
-                  label="رمز عبور جدید"
-                  placeholder="حداقل ۱۰ کاراکتر"
+                  label="تأیید گذرواژه جدید"
+                  placeholder="گذرواژه جدید را دوباره وارد کنید"
                   type="password"
                   disabled={isSubmitting}
                 />
