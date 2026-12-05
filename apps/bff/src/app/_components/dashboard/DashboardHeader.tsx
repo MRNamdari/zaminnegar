@@ -27,6 +27,7 @@ import {
 } from '@/app/features/auth/mutation';
 import ThemeToggle from '../ThemeToggle';
 import { Dialog } from '@/app/_components/Dialog';
+import AuthTransitionScreen from '@/app/_components/auth/AuthTransitionScreen';
 import AccountUpdateForm from './account/AccountUpdateForm';
 
 const pageTitles: Record<string, string> = {
@@ -61,6 +62,7 @@ export default function DashboardHeader() {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const { data, isPending, isError } = useQuery(
     api.get('/auth/me').queryOptions,
@@ -172,9 +174,13 @@ export default function DashboardHeader() {
   };
 
   const handleLogout = async () => {
+    const startedAt = Date.now();
+    setIsLoggingOut(true);
+
     try {
       const result = await logoutMutation.mutateAsync();
       if (!result.success) {
+        setIsLoggingOut(false);
         toast.error(result.message || 'خروج از حساب کاربری انجام نشد');
         return;
       }
@@ -182,9 +188,21 @@ export default function DashboardHeader() {
       queryClient.clear();
       setIsProfileMenuOpen(false);
       toast.success('با موفقیت از حساب کاربری خارج شدید');
+      const remainingTransitionTime = Math.max(
+        0,
+        650 - (Date.now() - startedAt),
+      );
+      if (remainingTransitionTime > 0) {
+        await new Promise((resolve) =>
+          window.setTimeout(resolve, remainingTransitionTime),
+        );
+      }
+
+      setIsLoggingOut(false);
       router.replace('/login');
       router.refresh();
     } catch (error) {
+      setIsLoggingOut(false);
       toast.error(
         error instanceof Error ? error.message : 'خطا در خروج از حساب',
       );
@@ -424,6 +442,14 @@ export default function DashboardHeader() {
             onConfirmComplete={handleConfirmComplete}
           />
         </Dialog>
+      )}
+
+      {isLoggingOut && (
+        <AuthTransitionScreen
+          title="در حال خروج از حساب"
+          description="در حال بازگشت به صفحه ورود هستید. لطفاً چند لحظه صبر کنید."
+          screenReaderText="در حال خروج از حساب و بازگشت به صفحه ورود"
+        />
       )}
     </div>
   );

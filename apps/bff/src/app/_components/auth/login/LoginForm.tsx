@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
@@ -27,6 +27,7 @@ import {
 import { api } from '@/app/_lib/api.client';
 
 import SelectProject from '../SelectProject';
+import AuthTransitionScreen from '../AuthTransitionScreen';
 
 z.config(fa());
 
@@ -34,6 +35,8 @@ export default function LoginForm() {
   const router = useRouter();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSelectingProject, setIsSelectingProject] = useState(false);
+  const [isNavigationPending, startNavigation] = useTransition();
 
   const loginMutation = useLoginMutation();
   const activeProjectMutation = useActiveProjectMutation();
@@ -92,17 +95,22 @@ export default function LoginForm() {
 
   // انتخاب و فعال‌سازی پروژه
   const handleSelectProject = async (project: Project) => {
+    setIsSelectingProject(true);
     try {
       await activeProjectMutation.mutateAsync({
         projectId: project.id,
       });
 
       setIsDialogOpen(false);
+      setIsSelectingProject(false);
 
       // انتقال به صفحه نقشه
-      router.replace('/map');
-      router.refresh();
+      startNavigation(() => {
+        router.replace('/map');
+        router.refresh();
+      });
     } catch (error) {
+      setIsSelectingProject(false);
       toast.error(
         error instanceof Error ? error.message : 'خطا در انتخاب پروژه',
       );
@@ -110,26 +118,13 @@ export default function LoginForm() {
   };
 
   // وضعیت انتظار هنگام فعال‌سازی پروژه
-  if (activeProjectMutation.isPending || activeProjectMutation.isSuccess) {
+  if (isSelectingProject || isNavigationPending) {
     return (
-      <div className="fixed inset-0 z-9999 flex flex-col items-center justify-center bg-background">
-        <Map className="mb-6 size-16 animate-pulse text-primary" />
-
-        <div className="flex flex-col items-center">
-          <div
-            role="status"
-            className="size-8 animate-spin rounded-full border-4 border-border border-t-primary"
-          />
-
-          <p className="mt-5 font-semibold text-foreground">
-            در حال ورود به نقشه...
-          </p>
-
-          <span className="mt-2 text-sm text-muted-foreground">
-            لطفاً منتظر بمانید
-          </span>
-        </div>
-      </div>
+      <AuthTransitionScreen
+        title="در حال ورود به نقشه"
+        description="فضای کاری شما در حال بارگذاری است. لطفاً چند لحظه صبر کنید."
+        screenReaderText="در حال ورود به نقشه، لطفاً منتظر بمانید"
+      />
     );
   }
 
