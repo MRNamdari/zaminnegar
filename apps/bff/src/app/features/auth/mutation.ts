@@ -4,7 +4,15 @@ import { useMutation } from '@tanstack/react-query';
 import { logoutAction } from '@/app/actions/logout.action';
 import { loginAction } from '@/app/actions/login.action';
 import { setProject } from '@/app/actions/set-project.action';
-import type { LoginDto } from '@zaminnegar/api-client';
+import {
+  registerMemberAction,
+  verifyMemberRegistrationAction,
+} from '@/app/actions/member-registration.action';
+import type {
+  LoginDto,
+  RegisterUserDto,
+  VerifyRegistrationDto,
+} from '@zaminnegar/api-client';
 
 export function useLoginMutation() {
   return useMutation({
@@ -24,5 +32,20 @@ export function useActiveProjectMutation() {
   return useMutation({
     mutationKey: ['auth', 'projectId'],
     mutationFn: setProject,
+  });
+}
+
+export function useRegisterMemberMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'register-member'],
+    mutationFn: (value: RegisterUserDto) => registerMemberAction(value),
+  });
+}
+
+export function useVerifyMemberRegistrationMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'verify-member-registration'],
+    mutationFn: (value: VerifyRegistrationDto) =>
+      verifyMemberRegistrationAction(value),
   });
 }
