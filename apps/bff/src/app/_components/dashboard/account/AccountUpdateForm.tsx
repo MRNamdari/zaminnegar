@@ -6,6 +6,7 @@ import type {
   UpdateUserProfileDto,
 } from '@zaminnegar/api-client';
 import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 import {
   DialogContentTransition,
   DialogFooter,
@@ -63,71 +64,89 @@ export default function AccountUpdateForm({
       newPassword: '',
     },
     onSubmit: async ({ value }) => {
-      const patch: UpdateUserProfileDto = {};
+      try {
+        const patch: UpdateUserProfileDto = {};
 
-      if (value.username !== user.username) patch.username = value.username;
-      if ((value.email || null) !== user.email) {
-        patch.email = value.email ? value.email : null;
-      }
-      if (value.newPassword) {
-        patch.newPassword = value.newPassword;
-        if (value.currentPassword) {
+        if (
+          value.newPassword &&
+          (value.newPassword.length < 10 || value.newPassword.length > 128)
+        ) {
+          throw new Error('رمز عبور جدید باید بین ۱۰ تا ۱۲۸ نویسه باشد.');
+        }
+        if (value.newPassword && !value.currentPassword) {
+          throw new Error('برای تغییر رمز عبور، رمز عبور فعلی الزامی است.');
+        }
+
+        if (value.username !== user.username) patch.username = value.username;
+        if ((value.email || null) !== user.email) {
+          patch.email = value.email ? value.email : null;
+        }
+        if (value.newPassword) {
+          patch.newPassword = value.newPassword;
           patch.currentPassword = value.currentPassword;
         }
-      }
-      if (
-        value.secondaryPhone === '' &&
-        user.secondaryPhone !== null &&
-        value.currentPassword
-      ) {
-        patch.currentPassword = value.currentPassword;
-      }
-
-      const phonePatch: UpdateUserProfileDto = {};
-      if (value.phone !== user.phone) phonePatch.phone = value.phone;
-      if ((value.secondaryPhone || null) !== user.secondaryPhone) {
-        phonePatch.secondaryPhone = value.secondaryPhone
-          ? value.secondaryPhone
-          : null;
-      }
-
-      if (Object.keys(phonePatch).length > 0) {
-        const phoneRequestPatch: UpdateUserProfileDto = { ...phonePatch };
-        if (phoneRequestPatch.secondaryPhone === null) {
-          if (!value.currentPassword) {
-            throw new Error(
-              'برای حذف شماره تلفن دوم، رمز عبور فعلی الزامی است.',
-            );
-          }
-          phoneRequestPatch.currentPassword = value.currentPassword;
+        if (
+          value.secondaryPhone === '' &&
+          user.secondaryPhone !== null &&
+          value.currentPassword
+        ) {
+          patch.currentPassword = value.currentPassword;
         }
 
-        setProfilePatch(patch);
-        const result = await onRequestPhoneUpdate(phoneRequestPatch);
-        if (!result.success) throw new Error(result.message);
-
-        const primaryPending =
-          phonePatch.phone && result.data.phoneChallenge ? value.phone : null;
-        const secondaryPending =
-          phonePatch.secondaryPhone !== undefined &&
-          phonePatch.secondaryPhone !== null &&
-          result.data.secondaryPhoneChallenge
+        const phonePatch: UpdateUserProfileDto = {};
+        if (value.phone !== user.phone) phonePatch.phone = value.phone;
+        if ((value.secondaryPhone || null) !== user.secondaryPhone) {
+          phonePatch.secondaryPhone = value.secondaryPhone
             ? value.secondaryPhone
             : null;
+        }
 
-        setPendingPrimaryPhone(primaryPending);
-        setPendingSecondaryPhone(secondaryPending);
+        if (Object.keys(phonePatch).length > 0) {
+          const phoneRequestPatch: UpdateUserProfileDto = { ...phonePatch };
+          if (phoneRequestPatch.secondaryPhone === null) {
+            if (!value.currentPassword) {
+              throw new Error(
+                'برای حذف شماره تلفن دوم، رمز عبور فعلی الزامی است.',
+              );
+            }
+            phoneRequestPatch.currentPassword = value.currentPassword;
+          }
 
-        if (primaryPending || secondaryPending) {
-          setStep('verify');
+          setProfilePatch(patch);
+          const result = await onRequestPhoneUpdate(phoneRequestPatch);
+          if (!result.success) throw new Error(result.message);
+
+          const primaryPending =
+            phonePatch.phone && result.data.phoneChallenge
+              ? value.phone
+              : null;
+          const secondaryPending =
+            phonePatch.secondaryPhone !== undefined &&
+            phonePatch.secondaryPhone !== null &&
+            result.data.secondaryPhoneChallenge
+              ? value.secondaryPhone
+              : null;
+
+          setPendingPrimaryPhone(primaryPending);
+          setPendingSecondaryPhone(secondaryPending);
+
+          if (primaryPending || secondaryPending) {
+            setStep('verify');
+            return;
+          }
+
+          await onUpdate(patch);
           return;
         }
 
         await onUpdate(patch);
-        return;
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'ویرایش اطلاعات حساب کاربری با خطا مواجه شد.',
+        );
       }
-
-      await onUpdate(patch);
     },
   });
 
@@ -136,28 +155,40 @@ export default function AccountUpdateForm({
       code: '',
     },
     onSubmit: async ({ value }) => {
-      if (!/^\d{6}$/.test(value.code)) {
-        throw new Error('کد تأیید باید ۶ رقم باشد.');
-      }
+      try {
+        if (!/^\d{6}$/.test(value.code)) {
+          throw new Error('کد تأیید باید ۶ رقم باشد.');
+        }
 
-      if (pendingPrimaryPhone) {
-        await onConfirmPhoneUpdate('primary', pendingPrimaryPhone, value.code);
-        setPendingPrimaryPhone(null);
-        verificationForm.reset({ code: '' });
+        if (pendingPrimaryPhone) {
+          await onConfirmPhoneUpdate(
+            'primary',
+            pendingPrimaryPhone,
+            value.code,
+          );
+          setPendingPrimaryPhone(null);
+          verificationForm.reset({ code: '' });
 
-        if (pendingSecondaryPhone) return;
-        await onConfirmComplete(profilePatch);
-        return;
-      }
+          if (pendingSecondaryPhone) return;
+          await onConfirmComplete(profilePatch);
+          return;
+        }
 
-      if (pendingSecondaryPhone) {
-        await onConfirmPhoneUpdate(
-          'secondary',
-          pendingSecondaryPhone,
-          value.code,
+        if (pendingSecondaryPhone) {
+          await onConfirmPhoneUpdate(
+            'secondary',
+            pendingSecondaryPhone,
+            value.code,
+          );
+          setPendingSecondaryPhone(null);
+          await onConfirmComplete(profilePatch);
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'تأیید شماره تلفن با خطا مواجه شد.',
         );
-        setPendingSecondaryPhone(null);
-        await onConfirmComplete(profilePatch);
       }
     },
   });

@@ -200,7 +200,6 @@ export default function DashboardHeader() {
     });
 
     if (!result.success) {
-      toast.error(result.message);
       throw new Error(result.message);
     }
 
@@ -254,7 +253,6 @@ export default function DashboardHeader() {
       code,
     });
     if (!result.success) {
-      toast.error(result.message);
       throw new Error(result.message);
     }
   };
