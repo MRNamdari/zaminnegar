@@ -202,7 +202,7 @@ export default function LoginForm() {
         isLoading={isLoading}
         isError={isError}
         error={error instanceof Error ? error.message : undefined}
-        onRetry={() => void refetch()}
+        onRetry={refetch}
         onSelect={handleSelectProject}
       />
     </motion.div>
