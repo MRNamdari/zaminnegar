@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import z from 'zod';
+import {fa} from 'zod/locales';
+z.config(fa())
 import {
   RegisterUserDto,
   VerifyRegistrationDto,
@@ -9,6 +12,7 @@ import {
 } from '@zaminnegar/api-client';
 import { toast } from 'react-toastify';
 import { useAppForm } from '@/app/_components/form/hooks/form';
+import { useDialogFormId } from '@/app/_components/Dialog';
 
 type ActionResult = { success: true } | { success: false; message: string };
 type RegistrationStep = 'details' | 'verify';
@@ -32,6 +36,7 @@ export default function MemberRegisterForm({
 }: MemberRegisterFormProps) {
   const [step, setStep] = useState<RegistrationStep>('details');
   const [phoneToVerify, setPhoneToVerify] = useState('');
+  const formId = useDialogFormId();
 
   const registrationForm = useAppForm({
     defaultValues: {
@@ -40,6 +45,7 @@ export default function MemberRegisterForm({
       phone: '',
     },
     validators: {
+      onChange: RegisterUserDto,
       onSubmit: RegisterUserDto,
     },
     onSubmit: async ({ value }) => {
@@ -61,6 +67,7 @@ export default function MemberRegisterForm({
       code: '',
     },
     validators: {
+      onChange: VerifyRegistrationDto.pick({ code: true }),
       onSubmit: VerifyRegistrationDto.pick({ code: true }),
     },
     onSubmit: async ({ value }) => {
@@ -92,6 +99,7 @@ export default function MemberRegisterForm({
     <div dir="rtl">
       {step === 'details' ? (
         <form
+          id={formId}
           onSubmit={(event) => {
             event.preventDefault();
             event.stopPropagation();
