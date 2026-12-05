@@ -6,7 +6,11 @@ import type {
   UpdateOwnerDto as UpdateOwnerValues,
 } from '@zaminnegar/api-client';
 import { useAppForm } from '@/app/_components/form/hooks/form';
-import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
+import {
+  DialogContentTransition,
+  DialogFooter,
+  useDialogFormId,
+} from '@/app/_components/Dialog';
 import OwnerParcelsStep, { type OwnerParcelShare } from './OwnerParcelsStep';
 
 interface OwnersUpdateFormProps {
@@ -89,111 +93,113 @@ export default function OwnersUpdateForm({
 
   return (
     <form.AppForm>
-      {activeStep === 0 ? (
-        <form
-          id={formId}
-          dir="rtl"
-          onSubmit={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            void form.handleSubmit();
-          }}
-          className="space-y-4"
-        >
-          <form.AppField name="name">
-            {(field) => (
-              <field.TextField
-                label="نام مالک"
-                placeholder="نام مالک را وارد کنید"
-                required
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="nationalId">
-            {(field) => (
-              <field.TextField
-                label="شناسه ملی"
-                placeholder="شناسه ملی را وارد کنید"
-                required
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="phone">
-            {(field) => (
-              <field.TextField
-                label="شماره تلفن"
-                placeholder="شماره تلفن مالک را وارد کنید"
-                type="tel"
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="email">
-            {(field) => (
-              <field.TextField
-                label="ایمیل"
-                placeholder="ایمیل مالک را وارد کنید"
-                type="email"
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="notes">
-            {(field) => (
-              <field.TextareaField
-                label="یادداشت"
-                placeholder="یادداشت اختیاری"
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="status">
-            {(field) => (
-              <field.SelectField
-                label="وضعیت مالک"
-                required
-                options={[
-                  { label: 'در انتظار تأیید', value: 'pending' },
-                  { label: 'فعال', value: 'active' },
-                  { label: 'غیرفعال', value: 'inactive' },
-                ]}
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="type">
-            {(field) => (
-              <field.SelectField
-                label="نوع مالک"
-                required
-                options={[
-                  { label: 'مالک', value: 'owner' },
-                  { label: 'نماینده', value: 'representative' },
-                  { label: 'وارث', value: 'heir' },
-                ]}
-              />
-            )}
-          </form.AppField>
+      <DialogContentTransition transitionKey={activeStep}>
+        {activeStep === 0 ? (
+          <form
+            id={formId}
+            dir="rtl"
+            onSubmit={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              void form.handleSubmit();
+            }}
+            className="space-y-4"
+          >
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label="نام مالک"
+                  placeholder="نام مالک را وارد کنید"
+                  required
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="nationalId">
+              {(field) => (
+                <field.TextField
+                  label="شناسه ملی"
+                  placeholder="شناسه ملی را وارد کنید"
+                  required
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="phone">
+              {(field) => (
+                <field.TextField
+                  label="شماره تلفن"
+                  placeholder="شماره تلفن مالک را وارد کنید"
+                  type="tel"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="email">
+              {(field) => (
+                <field.TextField
+                  label="ایمیل"
+                  placeholder="ایمیل مالک را وارد کنید"
+                  type="email"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="notes">
+              {(field) => (
+                <field.TextareaField
+                  label="یادداشت"
+                  placeholder="یادداشت اختیاری"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="status">
+              {(field) => (
+                <field.SelectField
+                  label="وضعیت مالک"
+                  required
+                  options={[
+                    { label: 'در انتظار تأیید', value: 'pending' },
+                    { label: 'فعال', value: 'active' },
+                    { label: 'غیرفعال', value: 'inactive' },
+                  ]}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="type">
+              {(field) => (
+                <field.SelectField
+                  label="نوع مالک"
+                  required
+                  options={[
+                    { label: 'مالک', value: 'owner' },
+                    { label: 'نماینده', value: 'representative' },
+                    { label: 'وارث', value: 'heir' },
+                  ]}
+                />
+              )}
+            </form.AppField>
 
-          <DialogFooter>
-            <form.SubmitButton
-              label="مرحله بعد"
-              disabled={isSubmitting}
-            />
-          </DialogFooter>
-        </form>
-      ) : (
-        <OwnerParcelsStep
-          key={owner.id}
-          ownerId={owner.id}
-          isSubmitting={isSubmitting}
-          onBack={() => {
-            setActiveStep(0);
-            onStepChange(0);
-          }}
-          onSubmit={async (shares, initialShares) => {
-            if (!ownerValues) return;
-            await onUpdate(ownerValues, shares, initialShares);
-          }}
-          submitLabel="ذخیره تغییرات"
-        />
-      )}
+            <DialogFooter>
+              <form.SubmitButton
+                label="مرحله بعد"
+                disabled={isSubmitting}
+              />
+            </DialogFooter>
+          </form>
+        ) : (
+          <OwnerParcelsStep
+            key={owner.id}
+            ownerId={owner.id}
+            isSubmitting={isSubmitting}
+            onBack={() => {
+              setActiveStep(0);
+              onStepChange(0);
+            }}
+            onSubmit={async (shares, initialShares) => {
+              if (!ownerValues) return;
+              await onUpdate(ownerValues, shares, initialShares);
+            }}
+            submitLabel="ذخیره تغییرات"
+          />
+        )}
+      </DialogContentTransition>
     </form.AppForm>
   );
 }
