@@ -25,6 +25,7 @@ import { useUpdateOwnerMutation } from '@/app/features/owners/mutation';
 import { useUpdateParcelMutation } from '@/app/features/parcels/mutation';
 import { useUpdateRegionMutation } from '@/app/features/regions/mutation';
 import { api } from '@/app/_lib/api.client';
+import { easeInOut, motion } from 'motion/react';
 import {
   FeatureInfoPanel,
   FeatureRelatedPanels,
@@ -62,8 +63,7 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
       : props.level === 'block'
         ? props.data.parcels
         : [];
-  const ownerships =
-    props.level === 'parcel' ? props.data.ownerships : [];
+  const ownerships = props.level === 'parcel' ? props.data.ownerships : [];
   const ownerParcels = props.level === 'owner' ? props.parcels : [];
   const tabs: { id: FeatureTab; label: string; count?: number }[] = [
     { id: 'info', label: `اطلاعات ${featureName}` },
@@ -71,23 +71,41 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
       ? [{ id: 'blocks' as const, label: 'لیست بلوک‌ها', count: blocks.length }]
       : []),
     ...(isParcel
-      ? [{ id: 'owners' as const, label: 'مالکان قطعه', count: ownerships.length }]
+      ? [
+          {
+            id: 'owners' as const,
+            label: 'مالکان قطعه',
+            count: ownerships.length,
+          },
+        ]
       : isOwner
-        ? [{ id: 'parcels' as const, label: 'قطعه‌های مالک', count: ownerParcels.length }]
-        : [{ id: 'parcels' as const, label: 'لیست قطعه‌ها', count: parcels.length }]),
+        ? [
+            {
+              id: 'parcels' as const,
+              label: 'قطعه‌های مالک',
+              count: ownerParcels.length,
+            },
+          ]
+        : [
+            {
+              id: 'parcels' as const,
+              label: 'لیست قطعه‌ها',
+              count: parcels.length,
+            },
+          ]),
   ];
 
   const invalidateFeatureQueries = async () => {
     const detailQueryKey =
       level === 'region'
-        ? api.get('/regions/{id}/detail', { path: { id: data.id } }).queryOptions
-            .queryKey
+        ? api.get('/regions/{id}/detail', { path: { id: data.id } })
+            .queryOptions.queryKey
         : level === 'block'
-          ? api.get('/blocks/{id}/detail', { path: { id: data.id } }).queryOptions
-              .queryKey
+          ? api.get('/blocks/{id}/detail', { path: { id: data.id } })
+              .queryOptions.queryKey
           : level === 'parcel'
-            ? api.get('/parcels/{id}/detail', { path: { id: data.id } }).queryOptions
-                .queryKey
+            ? api.get('/parcels/{id}/detail', { path: { id: data.id } })
+                .queryOptions.queryKey
             : api.get('/owners/{id}', { path: { id: data.id } }).queryOptions
                 .queryKey;
     const listQueryKey =
@@ -192,11 +210,7 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
       }
 
       try {
-        await saveParcelOwnerships(
-          parcelId,
-          initialOwnerships,
-          nextOwnerships,
-        );
+        await saveParcelOwnerships(parcelId, initialOwnerships, nextOwnerships);
       } catch (error) {
         console.error('خطا در ذخیره مالکین قطعه:', error);
         await invalidateFeatureQueries();
@@ -263,7 +277,25 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
   return (
     <div dir="rtl" className="bg-background p-4 rounded-xl">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-4">
+        <motion.div
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.2,
+          }}
+          className="flex items-center gap-4"
+        >
           <FeatureTabList
             level={level}
             activeTab={activeTab}
@@ -282,8 +314,24 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
               <span className="font-normal">رفتن به نقشه</span>
             </button>
           )}
-        </div>
-        <button
+        </motion.div>
+        <motion.button
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.2,
+          }}
           type="button"
           onClick={() => {
             setEditStep(0);
@@ -293,7 +341,7 @@ export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
         >
           <Pen size={18} />
           <span className="font-normal">ویرایش {featureName}</span>
-        </button>
+        </motion.button>
       </div>
       <Dialog
         open={isEditDialogOpen}

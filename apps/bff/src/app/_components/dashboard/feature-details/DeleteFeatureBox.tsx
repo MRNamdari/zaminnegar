@@ -10,9 +10,9 @@ import { useDeleteOwnerMutation } from '@/app/features/owners/mutation';
 import { useDeleteParcelMutation } from '@/app/features/parcels/mutation';
 import { useDeleteRegionMutation } from '@/app/features/regions/mutation';
 import DialogPopup from '@/app/_components/DeletePopup';
+import { easeInOut, motion } from 'motion/react';
 
-const BLOCK_HAS_PARCELS_MESSAGE =
-  'این بلوک هنوز شامل قطعه است و حذف نمی‌شود.';
+const BLOCK_HAS_PARCELS_MESSAGE = 'این بلوک هنوز شامل قطعه است و حذف نمی‌شود.';
 const REGION_HAS_CHILDREN_MESSAGE =
   'این منطقه هنوز شامل بلوک یا قطعه است و حذف نمی‌شود.';
 
@@ -82,7 +82,11 @@ export default function DeleteFeatureBox({
   level,
   hasParcels,
   hasBlocks,
-}: DeleteBlockBoxProps | DeleteRegionBoxProps | DeleteParcelBoxProps | DeleteOwnerBoxProps) {
+}:
+  | DeleteBlockBoxProps
+  | DeleteRegionBoxProps
+  | DeleteParcelBoxProps
+  | DeleteOwnerBoxProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const deleteBlockMutation = useDeleteBlockMutation();
@@ -141,18 +145,52 @@ export default function DeleteFeatureBox({
         dir="rtl"
         className="bg-background p-5 rounded-xl flex justify-between items-center"
       >
-        <div className="flex flex-col h-full justify-between gap-4 text-md font-normal">
+        <motion.div
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.2,
+          }}
+          className="flex flex-col h-full justify-between gap-4 text-md font-normal"
+        >
           <h3>حذف {featureConfig.name}</h3>
           <p>{description}</p>
-        </div>
-        <button
+        </motion.div>
+        <motion.button
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.2,
+          }}
           type="button"
           onClick={handleDeleteClick}
           className="rounded-xl p-4 px-5 text-action-error bg-action-error/10 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover hover:bg-action-error/20 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer"
         >
           <Trash2 size={18} />
           <span className="font-normal">حذف {featureConfig.name}</span>
-        </button>
+        </motion.button>
       </div>
       <DialogPopup
         open={isDeleteDialogOpen}

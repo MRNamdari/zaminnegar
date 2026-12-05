@@ -9,6 +9,7 @@ import {
   type ParcelOwnershipShare,
 } from '@/app/_components/dashboard/parcels/ParcelOwnershipEditor';
 import { useAppForm } from '@/app/_components/form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
 
 export type ParcelOwnersFormProps = Omit<
@@ -28,6 +29,7 @@ export function ParcelOwnersForm({
   submitLabel = 'ثبت قطعه',
   submitDisabled = false,
 }: ParcelOwnersFormProps) {
+  const formId = useDialogFormId();
   const [selectedOwners, setSelectedOwners] = useState<ParcelOwnershipShare[]>(
     'ownerships' in values ? values.ownerships ?? [] : [],
   );
@@ -66,6 +68,7 @@ export function ParcelOwnersForm({
   return (
     <form.AppForm>
     <form
+      id={formId}
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -96,29 +99,31 @@ export function ParcelOwnersForm({
         </p>
       )}
 
-      <div className="flex items-stretch gap-3">
-        <div className="flex w-full gap-4">
-          <form.SubmitButton
-            label={submitLabel}
-            loadingText="در حال ثبت..."
-            isLoading={isSubmitting}
-            disabled={
-              submitDisabled ||
-              !canContinue ||
-              (selectedOwners.length > 0 &&
-                (areOwnersError || !projectId || areOwnersLoading))
-            }
-          />
+      <DialogFooter>
+        <div className="flex items-stretch gap-3">
+          <div className="flex w-full gap-4">
+            <form.SubmitButton
+              label={submitLabel}
+              loadingText="در حال ثبت..."
+              isLoading={isSubmitting}
+              disabled={
+                submitDisabled ||
+                !canContinue ||
+                (selectedOwners.length > 0 &&
+                  (areOwnersError || !projectId || areOwnersLoading))
+              }
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => onBack({ ownerships: selectedOwners })}
+            disabled={isSubmitting}
+            className="w-full cursor-pointer rounded-lg bg-surface p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
+          >
+            مرحله قبل
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => onBack({ ownerships: selectedOwners })}
-          disabled={isSubmitting}
-          className="w-full cursor-pointer rounded-lg bg-surface p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
-        >
-          مرحله قبل
-        </button>
-      </div>
+      </DialogFooter>
     </form>
     </form.AppForm>
   );

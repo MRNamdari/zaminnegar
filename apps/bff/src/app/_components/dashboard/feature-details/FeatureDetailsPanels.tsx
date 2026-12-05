@@ -23,6 +23,7 @@ import type {
 } from '@zaminnegar/api-client';
 import { faNum, toPersianNumber } from '@/app/util';
 import { SvgPolygon } from '@/app/_components/dashboard/SvgPolygon';
+import { easeInOut, motion } from 'motion/react';
 
 export type FeatureLevel = 'region' | 'block' | 'parcel' | 'owner';
 export type FeatureTab = 'info' | 'blocks' | 'parcels' | 'owners';
@@ -89,7 +90,9 @@ function toSvgPolygon(geometry: unknown): SvgPolygonData | undefined {
       if (!positions) return undefined;
       rings.push(positions);
     }
-    return rings.length > 0 ? { type: 'Polygon', coordinates: rings } : undefined;
+    return rings.length > 0
+      ? { type: 'Polygon', coordinates: rings }
+      : undefined;
   }
 
   const polygons: [number, number][][][] = [];
@@ -147,12 +150,11 @@ function FeatureGeometryList({
     );
   }
 
-  const ItemIcon =
-    featureType === 'block' ? LayoutPanelLeft : LayoutPanelTop;
+  const ItemIcon = featureType === 'block' ? LayoutPanelLeft : LayoutPanelTop;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {items.map((item) => {
+      {items.map((item, index) => {
         const polygon = toSvgPolygon(item.boundary?.geometry);
         const cardContent = (
           <>
@@ -194,13 +196,32 @@ function FeatureGeometryList({
           </>
         );
         return (
-          <Link
+          <motion.div
             key={item.id}
-            href={`/${featureType === 'block' ? 'blocks' : 'parcels'}/${item.id}`}
-            className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4 text-inherit no-underline transition-colors duration-300 hover:bg-surface-hover/60"
+            initial={{
+              opacity: 0,
+              scale: 0.95,
+            }}
+            animate={{
+              scale: 1,
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.4,
+              ease: easeInOut,
+              damping: 20,
+              stiffness: 300,
+              type: 'spring',
+              delay: index * 0.12,
+            }}
           >
-            {cardContent}
-          </Link>
+            <Link
+              href={`/${featureType === 'block' ? 'blocks' : 'parcels'}/${item.id}`}
+              className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4 text-inherit no-underline transition-colors duration-300 hover:bg-surface-hover/60"
+            >
+              {cardContent}
+            </Link>
+          </motion.div>
         );
       })}
     </div>
@@ -222,21 +243,34 @@ function ParcelOwnersList({
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {ownerships.map(({ ownerId, owner, sharePct }) => (
-        <Link
+      {ownerships.map(({ ownerId, owner, sharePct }, index) => (
+        <motion.div
           key={ownerId}
-          href={`/owners/${ownerId}`}
-          className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4 text-inherit no-underline transition-colors duration-300 hover:bg-surface-hover/60"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: index * 0.12,
+          }}
         >
-          <div className="flex min-w-0 items-center gap-3">
-            <UserRound className="shrink-0" size={20} />
-            <h3 className="truncate font-semibold">{owner.name}</h3>
-          </div>
-          <div className="shrink-0 rounded-xl bg-black-fixed px-4 py-2 text-center text-action-primary">
-            <span className="block text-xs text-white">درصد سهم</span>
-            <strong className="text-lg">{toPersianNumber(sharePct)}٪</strong>
-          </div>
-        </Link>
+          <Link
+            href={`/owners/${ownerId}`}
+            className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4 text-inherit no-underline transition-colors duration-300 hover:bg-surface-hover/60"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <UserRound className="shrink-0" size={20} />
+              <h3 className="truncate font-semibold">{owner.name}</h3>
+            </div>
+            <div className="shrink-0 rounded-xl bg-black-fixed px-4 py-2 text-center text-action-primary">
+              <span className="block text-xs text-white">درصد سهم</span>
+              <strong className="text-lg">{toPersianNumber(sharePct)}٪</strong>
+            </div>
+          </Link>
+        </motion.div>
       ))}
     </div>
   );
@@ -387,12 +421,29 @@ function OwnerInfoPanel({
       aria-labelledby="owner-info-tab"
       hidden={activeTab !== 'info'}
       className={
-        activeTab === 'info'
-          ? 'mt-10 w-full grid grid-cols-12 gap-4'
-          : 'hidden'
+        activeTab === 'info' ? 'mt-10 w-full grid grid-cols-12 gap-4' : 'hidden'
       }
     >
-      <div className="right-box col-span-8">
+      <motion.div
+        key={activeTab}
+        initial={{
+          opacity: 0,
+          scale: 0.95,
+        }}
+        animate={{
+          scale: 1,
+          opacity: 1,
+        }}
+        transition={{
+          duration: 0.4,
+          ease: easeInOut,
+          damping: 20,
+          stiffness: 300,
+          type: 'spring',
+          delay: 0.2,
+        }}
+        className="right-box col-span-8"
+      >
         <div className="flex flex-col gap-2 mb-3">
           <h2 className="font-bold text-2xl">
             مشخصات {getOwnerTypeLabel(data.type)}
@@ -414,7 +465,9 @@ function OwnerInfoPanel({
                 <span className="text-sm">{label}</span>
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <strong className="break-all font-bold text-base">{value}</strong>
+                <strong className="break-all font-bold text-base">
+                  {value}
+                </strong>
                 {label === 'نام مالک' && (
                   <span
                     className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${getOwnerStatusClassName(data.status)}`}
@@ -426,9 +479,28 @@ function OwnerInfoPanel({
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
       <div className="left-box col-span-4 h-full">
-        <div className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl">
+        <motion.div
+          key={activeTab}
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.2,
+          }}
+          className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl"
+        >
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-lg bg-coal-fixed text-action-primary">
               <UserRound />
@@ -453,10 +525,8 @@ function OwnerInfoPanel({
                       {parcel.name}
                     </span>
                     <strong className="block text-action-primary mt-1">
-                      {toPersianNumber(
-                        (parcel.areaM2 * sharePct) / 100,
-                      )}{' '}
-                      متر مربع
+                      {toPersianNumber((parcel.areaM2 * sharePct) / 100)} متر
+                      مربع
                     </strong>
                     <span className="mt-1 block text-xs text-white/70">
                       درصد مالکیت: {toPersianNumber(sharePct)}٪
@@ -482,7 +552,7 @@ function OwnerInfoPanel({
             </h3>
             <span className="text-white font-normal text-lg">متر مربع</span>
           </div>
-        </div>
+      </motion.div>
       </div>
     </div>
   );
@@ -490,12 +560,13 @@ function OwnerInfoPanel({
 
 export function FeatureInfoPanel(
   props: FeatureDetailsBoxProps & {
-  activeTab: FeatureTab;
-  onTabChange: (tab: FeatureTab) => void;
-  blockCount: number;
-  parcelCount: number;
-  ownerCount: number;
-}) {
+    activeTab: FeatureTab;
+    onTabChange: (tab: FeatureTab) => void;
+    blockCount: number;
+    parcelCount: number;
+    ownerCount: number;
+  },
+) {
   if (props.level === 'owner') {
     const totalOwnedArea = props.parcels.reduce(
       (total, ownership) =>
@@ -527,12 +598,29 @@ export function FeatureInfoPanel(
       aria-labelledby={`${level}-info-tab`}
       hidden={activeTab !== 'info'}
       className={
-        activeTab === 'info'
-          ? 'mt-10 w-full grid grid-cols-12 gap-4'
-          : 'hidden'
+        activeTab === 'info' ? 'mt-10 w-full grid grid-cols-12 gap-4' : 'hidden'
       }
     >
-      <div className="right-box flex flex-col justify-between col-span-8">
+      <motion.div
+        key={activeTab}
+        initial={{
+          opacity: 0,
+          scale: 0.95,
+        }}
+        animate={{
+          scale: 1,
+          opacity: 1,
+        }}
+        transition={{
+          duration: 0.4,
+          ease: easeInOut,
+          damping: 20,
+          stiffness: 300,
+          type: 'spring',
+          delay: 0.2,
+        }}
+        className="right-box flex flex-col justify-between col-span-8"
+      >
         <div className="flex flex-col gap-2 mb-3">
           <h2 className="font-bold text-2xl">مشخصات {featureName}</h2>
           <p>اطلاعات شناسایی و محدوده این {featureName}</p>
@@ -601,7 +689,9 @@ export function FeatureInfoPanel(
                 <span className="text-sm">نام بلوک</span>
               </div>
               <strong className="mt-5 block font-bold text-xl">
-                {'block' in data ? data.block?.name ?? 'بدون بلوک' : 'بدون بلوک'}
+                {'block' in data
+                  ? (data.block?.name ?? 'بدون بلوک')
+                  : 'بدون بلوک'}
               </strong>
             </div>
           )}
@@ -626,9 +716,28 @@ export function FeatureInfoPanel(
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
       <div className="left-box col-span-4 h-full">
-        <div className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl">
+        <motion.div
+          key={activeTab}
+          initial={{
+            opacity: 0,
+            scale: 0.95,
+          }}
+          animate={{
+            scale: 1,
+            opacity: 1,
+          }}
+          transition={{
+            duration: 0.4,
+            ease: easeInOut,
+            damping: 20,
+            stiffness: 300,
+            type: 'spring',
+            delay: 0.2,
+          }}
+          className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl"
+        >
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-lg bg-coal-fixed text-action-primary">
               {isRegion ? (
@@ -668,9 +777,9 @@ export function FeatureInfoPanel(
             </h3>
             <span className="text-white font-normal text-lg">متر مربع</span>
           </div>
+        </motion.div>
         </div>
       </div>
-    </div>
   );
 }
 
@@ -705,13 +814,17 @@ export function FeatureRelatedPanels({
             activeTab === 'blocks' ? 'mt-10 flex flex-col gap-2.5' : 'hidden'
           }
         >
-          <h2 className="font-bold text-2xl">لیست بلوک‌های منطقه</h2>
-          <p>بلوک‌های وابسته به این منطقه</p>
-          <FeatureGeometryList
-            items={blocks}
-            featureType="block"
-            emptyMessage="هنوز بلوکی برای این منطقه ثبت نشده است."
-          />
+          {activeTab === 'blocks' && (
+            <>
+              <h2 className="font-bold text-2xl">لیست بلوک‌های منطقه</h2>
+              <p>بلوک‌های وابسته به این منطقه</p>
+              <FeatureGeometryList
+                items={blocks}
+                featureType="block"
+                emptyMessage="هنوز بلوکی برای این منطقه ثبت نشده است."
+              />
+            </>
+          )}
         </div>
       )}
       {(isRegion || level === 'block') && (
@@ -724,23 +837,27 @@ export function FeatureRelatedPanels({
             activeTab === 'parcels' ? 'mt-10 flex flex-col gap-2.5' : 'hidden'
           }
         >
-          <h2 className="font-bold text-2xl">
-            {isRegion ? 'لیست قطعه‌های منطقه' : 'لیست قطعه‌های بلوک'}
-          </h2>
-          <p>
-            {isRegion
-              ? 'قطعه‌های وابسته به این منطقه'
-              : 'قطعه‌های وابسته به این بلوک'}
-          </p>
-          <FeatureGeometryList
-            items={parcels}
-            featureType="parcel"
-            emptyMessage={
-              isRegion
-                ? 'هنوز قطعه‌ای برای این منطقه ثبت نشده است.'
-                : 'هنوز قطعه‌ای برای این بلوک ثبت نشده است.'
-            }
-          />
+          {activeTab === 'parcels' && (
+            <>
+              <h2 className="font-bold text-2xl">
+                {isRegion ? 'لیست قطعه‌های منطقه' : 'لیست قطعه‌های بلوک'}
+              </h2>
+              <p>
+                {isRegion
+                  ? 'قطعه‌های وابسته به این منطقه'
+                  : 'قطعه‌های وابسته به این بلوک'}
+              </p>
+              <FeatureGeometryList
+                items={parcels}
+                featureType="parcel"
+                emptyMessage={
+                  isRegion
+                    ? 'هنوز قطعه‌ای برای این منطقه ثبت نشده است.'
+                    : 'هنوز قطعه‌ای برای این بلوک ثبت نشده است.'
+                }
+              />
+            </>
+          )}
         </div>
       )}
       {isParcel && (
@@ -753,9 +870,13 @@ export function FeatureRelatedPanels({
             activeTab === 'owners' ? 'mt-10 flex flex-col gap-2.5' : 'hidden'
           }
         >
-          <h2 className="font-bold text-2xl">مالکان قطعه</h2>
-          <p>نام مالکان و درصد سهم هرکدام از این قطعه</p>
-          <ParcelOwnersList ownerships={ownerships} />
+          {activeTab === 'owners' && (
+            <>
+              <h2 className="font-bold text-2xl">مالکان قطعه</h2>
+              <p>نام مالکان و درصد سهم هرکدام از این قطعه</p>
+              <ParcelOwnersList ownerships={ownerships} />
+            </>
+          )}
         </div>
       )}
       {isOwner && (
@@ -768,20 +889,24 @@ export function FeatureRelatedPanels({
             activeTab === 'parcels' ? 'mt-10 flex flex-col gap-2.5' : 'hidden'
           }
         >
-          <h2 className="font-bold text-2xl">قطعه‌های تحت مالکیت</h2>
-          <p>درصد سهم مالک در هر قطعه</p>
-          <FeatureGeometryList
-            items={ownerParcels.map(({ parcel, sharePct }) => ({
-              id: parcel.id,
-              name: parcel.name,
-              areaM2: parcel.areaM2,
-              status: parcel.status,
-              boundary: parcel.boundary,
-              sharePct,
-            }))}
-            featureType="parcel"
-            emptyMessage="برای این مالک هنوز قطعه‌ای ثبت نشده است."
-          />
+          {activeTab === 'parcels' && (
+            <>
+              <h2 className="font-bold text-2xl">قطعه‌های تحت مالکیت</h2>
+              <p>درصد سهم مالک در هر قطعه</p>
+              <FeatureGeometryList
+                items={ownerParcels.map(({ parcel, sharePct }) => ({
+                  id: parcel.id,
+                  name: parcel.name,
+                  areaM2: parcel.areaM2,
+                  status: parcel.status,
+                  boundary: parcel.boundary,
+                  sharePct,
+                }))}
+                featureType="parcel"
+                emptyMessage="برای این مالک هنوز قطعه‌ای ثبت نشده است."
+              />
+            </>
+          )}
         </div>
       )}
     </>

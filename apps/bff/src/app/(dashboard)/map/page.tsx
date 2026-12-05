@@ -27,6 +27,7 @@ import type { FeatureCreateValues } from '@/app/_components/dashboard/map/featur
 import { api } from '@/app/_lib/api.client';
 import OwnersTable from '@/app/_components/dashboard/owners/OwnersTable';
 import type { OwnerResponseDto as Owner } from '@zaminnegar/api-client';
+import { motion } from 'motion/react';
 
 export default function MapPage() {
   return (
@@ -219,18 +220,13 @@ function MapPageContent() {
   return (
     <div className="flex h-full overflow-hidden">
       {/* Level Details */}
-      <div
-        className={`
-          h-full shrink-0 overflow-hidden
-          transition-[width,flex-basis,opacity]
-          duration-500
-          ease-[cubic-bezier(0.22,1,0.36,1)]
-          ${
-            hasSelection
-              ? 'w-1/4 basis-1/4 opacity-100'
-              : 'w-0 basis-0 opacity-0'
-          }
-        `}
+      <motion.div
+        className="h-full min-w-0 shrink-0 overflow-hidden"
+        animate={{
+          flexBasis: hasSelection ? '25%' : '0%',
+          opacity: hasSelection ? 1 : 0,
+        }}
+        transition={{ duration: 0.5, ease: 'easeInOut' }}
         style={{
           pointerEvents: hasSelection ? 'auto' : 'none',
         }}
@@ -238,17 +234,14 @@ function MapPageContent() {
       >
         <div
           className={`
-            h-full w-[calc(25vw)]
+            h-full w-full min-w-0
             overflow-y-auto scrollbar-gutter-stable
-            px-4 -mt-3 pt-3
-            transition-transform duration-500
-            ease-[cubic-bezier(0.22,1,0.36,1)]
-            ${hasSelection ? 'translate-x-0' : '-translate-x-4'}
+            px-4 pr-0 py-3 pt-0
           `}
         >
           <LevelDetails />
         </div>
-      </div>
+      </motion.div>
 
       {/* Map & Table */}
       <div

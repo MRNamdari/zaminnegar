@@ -6,6 +6,7 @@ import type {
 import { useEffect } from 'react';
 import { api } from '@/app/_lib/api.client';
 import { useAppForm } from '../../form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 
 interface MemberUpdateFormProps {
   member?: MemberResponseDto;
@@ -20,6 +21,7 @@ export default function MemberUpdateForm({
   isSubmitting,
   onUpdate,
 }: MemberUpdateFormProps) {
+  const formId = useDialogFormId();
   const rolesQuery = api.get('/project/roles', {
     query: { projectId: member?.projectId },
   }).queryOptions;
@@ -56,6 +58,7 @@ export default function MemberUpdateForm({
 
   return (
     <form
+      id={formId}
       dir="rtl"
       onSubmit={(event) => {
         event.preventDefault();
@@ -91,13 +94,15 @@ export default function MemberUpdateForm({
         </p>
       )}
 
-      <form.AppForm>
-        <form.SubmitButton
-          label="ذخیره تغییرات"
-          isLoading={isSubmitting}
-          disabled={areRolesPending || areRolesError || !member?.projectId}
-        />
-      </form.AppForm>
+      <DialogFooter>
+        <form.AppForm>
+          <form.SubmitButton
+            label="ذخیره تغییرات"
+            isLoading={isSubmitting}
+            disabled={areRolesPending || areRolesError || !member?.projectId}
+          />
+        </form.AppForm>
+      </DialogFooter>
     </form>
   );
 }

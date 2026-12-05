@@ -3,6 +3,7 @@
 import { CreateRegionDto } from '@zaminnegar/api-client';
 import type { z } from 'zod';
 import { useAppForm } from '../../form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
 
 export function RegionCreateForm({
@@ -12,6 +13,7 @@ export function RegionCreateForm({
   isSubmitting,
   errorMessage,
 }: FeatureCreateFormProps) {
+  const formId = useDialogFormId();
   const description = 'description' in values ? (values.description ?? '') : '';
 
   const defaultValues: z.input<typeof CreateRegionDto> = {
@@ -36,6 +38,7 @@ export function RegionCreateForm({
   return (
     <form.AppForm>
       <form
+        id={formId}
         dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
@@ -98,14 +101,16 @@ export function RegionCreateForm({
           })}
         >
           {(state) => (
-            <div>
-              <form.SubmitButton
-                label="ثبت منطقه"
-                disabled={
-                  !state.canSubmit || state.isSubmitting || isSubmitting
-                }
-              />
-            </div>
+            <DialogFooter>
+              <div>
+                <form.SubmitButton
+                  label="ثبت منطقه"
+                  disabled={
+                    !state.canSubmit || state.isSubmitting || isSubmitting
+                  }
+                />
+              </div>
+            </DialogFooter>
           )}
         </form.Subscribe>
       </form>

@@ -14,7 +14,7 @@ export default async function Page({
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <FeatureDetailsBox data={data} level="parcel" />
+      <FeatureDetailsBox key={data.id} data={data} level="parcel" />
       <DeleteFeatureBox
         id={data.id}
         name={data.name}

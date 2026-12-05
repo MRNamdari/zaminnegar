@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useAppForm } from './form/hooks/form';
 import { Dialog } from './Dialog';
@@ -41,6 +41,7 @@ export default function DialogPopup({
   onConfirm,
 }: DialogPopupProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formId = useId();
 
   const loading = isLoading || isSubmitting;
 
@@ -73,9 +74,21 @@ export default function DialogPopup({
       }}
       title={title}
       description={description}
+      formId={formId}
+      footer={(dialogFormId) => (
+        <button
+          type="submit"
+          form={dialogFormId}
+          disabled={loading}
+          className="w-full rounded-lg bg-action-error p-4 font-medium text-white hover:bg-action-error/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {loading ? 'در حال حذف...' : confirmText}
+        </button>
+      )}
     >
       <form.AppForm>
         <form
+          id={formId}
           dir="rtl"
           onSubmit={(event) => {
             event.preventDefault();
@@ -83,13 +96,7 @@ export default function DialogPopup({
             void form.handleSubmit();
           }}
           className="flex items-center justify-start gap-3"
-        >
-          <form.SubmitButton
-            label={confirmText}
-            loadingText="در حال حذف..."
-            isLoading={loading}
-          />
-        </form>
+        />
       </form.AppForm>
     </Dialog>
   );

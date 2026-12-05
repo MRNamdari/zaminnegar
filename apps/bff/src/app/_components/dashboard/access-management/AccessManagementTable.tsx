@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTable, type ColumnDef } from '@tanstack/react-table';
 import type {
@@ -88,6 +88,7 @@ function RoleEditorDialog({
   onOpenChange,
   onSave,
 }: RoleEditorDialogProps) {
+  const formId = useId();
   const [selectedPermissions, setSelectedPermissions] = useState<PermissionDto[]>(
     () =>
       role?.permissions.map(({ resource, action }) => ({ resource, action })) ??
@@ -173,8 +174,28 @@ function RoleEditorDialog({
           : 'نام نقش و دسترسی‌های آن را برای این پروژه تنظیم کنید.'
       }
       className={className}
+      formId={formId}
+      footer={
+        isReadOnly ? undefined : (
+          <button
+            type="submit"
+            form={formId}
+            disabled={isSaving || permissionsLoading || permissionsError}
+            className="w-full rounded-lg bg-action-primary p-4 font-medium text-dark hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSaving
+              ? role
+                ? 'در حال ذخیره...'
+                : 'در حال ثبت...'
+              : role
+                ? 'ذخیره تغییرات'
+                : 'ایجاد نقش'}
+          </button>
+        )
+      }
     >
       <form
+        id={formId}
         className="space-y-5"
         dir="rtl"
         onSubmit={(event) => {
@@ -338,17 +359,6 @@ function RoleEditorDialog({
           </div>
         </section>
 
-        {!isReadOnly && (
-          <div className="flex justify-end border-t border-border pt-4">
-            <form.AppForm>
-              <form.SubmitButton
-                label={role ? 'ذخیره تغییرات' : 'ایجاد نقش'}
-                loadingText={isSaving ? 'در حال ذخیره...' : 'در حال ثبت...'}
-                disabled={isSaving || permissionsLoading || permissionsError}
-              />
-            </form.AppForm>
-          </div>
-        )}
       </form>
     </Dialog>
   );

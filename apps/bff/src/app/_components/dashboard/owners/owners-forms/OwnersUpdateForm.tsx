@@ -6,6 +6,7 @@ import type {
   UpdateOwnerDto as UpdateOwnerValues,
 } from '@zaminnegar/api-client';
 import { useAppForm } from '@/app/_components/form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import OwnerParcelsStep, { type OwnerParcelShare } from './OwnerParcelsStep';
 
 interface OwnersUpdateFormProps {
@@ -27,6 +28,7 @@ export default function OwnersUpdateForm({
   isOpen,
   isSubmitting = false,
 }: OwnersUpdateFormProps) {
+  const formId = useDialogFormId();
   const [activeStep, setActiveStep] = useState<0 | 1>(0);
   const [ownerValues, setOwnerValues] = useState<UpdateOwnerValues>();
 
@@ -89,6 +91,7 @@ export default function OwnersUpdateForm({
     <form.AppForm>
       {activeStep === 0 ? (
         <form
+          id={formId}
           dir="rtl"
           onSubmit={(event) => {
             event.preventDefault();
@@ -168,10 +171,12 @@ export default function OwnersUpdateForm({
             )}
           </form.AppField>
 
-          <form.SubmitButton
-            label="مرحله بعد"
-            disabled={isSubmitting}
-          />
+          <DialogFooter>
+            <form.SubmitButton
+              label="مرحله بعد"
+              disabled={isSubmitting}
+            />
+          </DialogFooter>
         </form>
       ) : (
         <OwnerParcelsStep

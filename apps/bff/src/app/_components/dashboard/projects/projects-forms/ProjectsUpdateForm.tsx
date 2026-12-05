@@ -1,5 +1,6 @@
 import { useAppForm } from '@/app/_components/form/hooks/form';
 import { useEffect } from 'react';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 
 interface UpdateProjectValues {
   name: string;
@@ -19,6 +20,7 @@ export default function ProjectsUpdateForm({
   project,
   onUpdate,
 }: ProjectsUpdateFormProps) {
+  const formId = useDialogFormId();
   let defaultValues: UpdateProjectValues = {
     name: project?.name ?? '',
     description: project?.description ?? '',
@@ -38,6 +40,7 @@ export default function ProjectsUpdateForm({
   }, [project]);
   return (
     <form
+      id={formId}
       dir="rtl"
       onSubmit={(event) => {
         event.preventDefault();
@@ -64,9 +67,11 @@ export default function ProjectsUpdateForm({
         )}
       </form.AppField>
 
-      <form.AppForm>
-        <form.SubmitButton label="ذخیره تغییرات" />
-      </form.AppForm>
+      <DialogFooter>
+        <form.AppForm>
+          <form.SubmitButton label="ذخیره تغییرات" />
+        </form.AppForm>
+      </DialogFooter>
     </form>
   );
 }

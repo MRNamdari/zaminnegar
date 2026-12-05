@@ -3,6 +3,7 @@
 import { CreateBlockDto } from '@zaminnegar/api-client';
 import type { z } from 'zod';
 import { useAppForm } from '../../form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
 
 export function BlockCreateForm({
@@ -12,6 +13,7 @@ export function BlockCreateForm({
   isSubmitting,
   errorMessage,
 }: FeatureCreateFormProps) {
+  const formId = useDialogFormId();
   console.log(values);
   const description = 'description' in values ? (values.description ?? '') : '';
 
@@ -38,6 +40,7 @@ export function BlockCreateForm({
   return (
     <form.AppForm>
       <form
+        id={formId}
         dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
@@ -100,14 +103,16 @@ export function BlockCreateForm({
           })}
         >
           {(state) => (
-            <div>
-              <form.SubmitButton
-                label="ثبت بلوک"
-                disabled={
-                  !state.canSubmit || state.isSubmitting || isSubmitting
-                }
-              />
-            </div>
+            <DialogFooter>
+              <div>
+                <form.SubmitButton
+                  label="ثبت بلوک"
+                  disabled={
+                    !state.canSubmit || state.isSubmitting || isSubmitting
+                  }
+                />
+              </div>
+            </DialogFooter>
           )}
         </form.Subscribe>
       </form>

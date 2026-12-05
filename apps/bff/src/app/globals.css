@@ -66,14 +66,6 @@ html[data-theme='dark'] .global-scroll-indicator {
   transition-behavior: allow-discrete;
 }
 
-.ui-dialog-content form > button:last-child,
-.ui-dialog-content form > :last-child:has(button) {
-  position: sticky;
-  bottom: -7px;
-  margin-block: 0.5rem;
-  z-index: 1;
-}
-
 dialog.ui-dialog:not([open]) {
   display: none;
 }

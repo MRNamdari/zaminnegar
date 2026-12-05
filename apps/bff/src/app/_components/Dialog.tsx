@@ -2,14 +2,30 @@
 
 import { X } from 'lucide-react';
 import {
+  createContext,
   useEffect,
   useId,
   useRef,
+  useContext,
+  useState,
   type ReactNode,
   type RefObject,
   type SyntheticEvent,
   type MouseEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
+
+const DialogFormIdContext = createContext<string | undefined>(undefined);
+const DialogFooterContext = createContext<HTMLElement | null>(null);
+
+export function useDialogFormId() {
+  return useContext(DialogFormIdContext);
+}
+
+export function DialogFooter({ children }: { children: ReactNode }) {
+  const footerTarget = useContext(DialogFooterContext);
+  return footerTarget ? createPortal(children, footerTarget) : null;
+}
 
 /**
  * Props for the Dialog component.
@@ -29,6 +45,17 @@ export interface DialogProps {
    * Content rendered inside the dialog.
    */
   children: ReactNode;
+
+  /**
+   * Optional content fixed to the bottom of the dialog, outside the scroll area.
+   * A render function receives the dialog's form id for external submit buttons.
+   */
+  footer?: ReactNode | ((formId: string) => ReactNode);
+
+  /**
+   * Optional id for the form associated with the footer.
+   */
+  formId?: string;
 
   /**
    * Accessible dialog title.
@@ -105,6 +132,8 @@ export function Dialog({
   open,
   onOpenChange,
   children,
+  footer,
+  formId: providedFormId,
   title,
   description,
   ariaLabel,
@@ -115,9 +144,12 @@ export function Dialog({
   initialFocusRef,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [footerTarget, setFooterTarget] = useState<HTMLElement | null>(null);
 
   const titleId = useId();
   const descriptionId = useId();
+  const generatedFormId = useId();
+  const formId = providedFormId ?? generatedFormId;
 
   /**
    * Synchronizes React state with the native Dialog API.
@@ -169,6 +201,7 @@ export function Dialog({
   };
 
   const accessibleName = title ? undefined : ariaLabel || 'Dialog';
+  const footerContent = typeof footer === 'function' ? footer(formId) : footer;
 
   return (
     <dialog
@@ -258,9 +291,21 @@ export function Dialog({
         </header>
       )}
 
-      <div className="ui-dialog-content min-h-0 flex-1 overflow-y-auto overscroll-contain pt-10 pr-2">
-        {children}
-      </div>
+      <DialogFormIdContext.Provider value={formId}>
+        <DialogFooterContext.Provider value={footerTarget}>
+          <div className="ui-dialog-content min-h-0 flex-1 overflow-y-auto overscroll-contain pt-10 pb-10 pr-2">
+            {children}
+          </div>
+        </DialogFooterContext.Provider>
+      </DialogFormIdContext.Provider>
+
+      <footer
+        ref={setFooterTarget}
+        dir="rtl"
+        className="sticky bottom-0 z-10 shrink-0 px-4 py-1 empty:hidden after:absolute after:bottom-full after:h-5 after:w-full after:pointer-events-none after:bg-linear-to-t after:from-background after:from-50% after:to-transparent sm:px-0 sm:pb-0"
+      >
+        {footerContent}
+      </footer>
     </dialog>
   );
 }

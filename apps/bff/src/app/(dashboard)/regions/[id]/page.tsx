@@ -20,6 +20,7 @@ export default async function Page({
   return (
     <div className="flex flex-col gap-4 p-4">
       <FeatureDetailsBox
+        key={data.id}
         data={data}
         level="region"
         blocks={blocks}

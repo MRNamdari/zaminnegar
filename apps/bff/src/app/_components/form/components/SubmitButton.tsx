@@ -1,6 +1,7 @@
 import { useFormContext } from '../hooks/formContext';
 import type { LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes } from 'react';
+import { useDialogFormId } from '@/app/_components/Dialog';
 
 interface SubmitButtonProps {
   label?: string;
@@ -22,6 +23,7 @@ export default function SubmitButton({
   isLoading = false,
 }: SubmitButtonProps) {
   const form = useFormContext();
+  const dialogFormId = useDialogFormId();
 
   return (
     <form.Subscribe
@@ -33,6 +35,7 @@ export default function SubmitButton({
       {({ isSubmitting, canSubmit }) => (
         <button
           type={type}
+          form={type === 'submit' ? dialogFormId : undefined}
           onClick={onClick}
           disabled={
             disabled ||

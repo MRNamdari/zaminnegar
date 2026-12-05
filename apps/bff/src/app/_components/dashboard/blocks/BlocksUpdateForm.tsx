@@ -6,6 +6,7 @@ import type {
 } from '@zaminnegar/api-client';
 import { useEffect } from 'react';
 import { useAppForm } from '@/app/_components/form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 
 interface BlocksUpdateFormProps {
   block?: BlockResponseDto;
@@ -18,6 +19,7 @@ export default function BlocksUpdateForm({
   isOpen,
   onUpdate,
 }: BlocksUpdateFormProps) {
+  const formId = useDialogFormId();
   const form = useAppForm({
     defaultValues: {
       name: block?.name ?? '',
@@ -48,6 +50,7 @@ export default function BlocksUpdateForm({
 
   return (
     <form
+      id={formId}
       dir="rtl"
       onSubmit={(event) => {
         event.preventDefault();
@@ -87,9 +90,11 @@ export default function BlocksUpdateForm({
         )}
       </form.AppField>
 
-      <form.AppForm>
-        <form.SubmitButton label="ذخیره تغییرات" />
-      </form.AppForm>
+      <DialogFooter>
+        <form.AppForm>
+          <form.SubmitButton label="ذخیره تغییرات" />
+        </form.AppForm>
+      </DialogFooter>
     </form>
   );
 }

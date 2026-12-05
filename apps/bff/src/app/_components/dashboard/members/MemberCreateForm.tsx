@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import type { z } from 'zod';
 import { api } from '@/app/_lib/api.client';
 import { useAppForm } from '../../form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 
 interface MemberCreateFormProps {
   projectId: string;
@@ -41,6 +42,7 @@ export default function MemberCreateForm({
   isSubmitting,
   onCreate,
 }: MemberCreateFormProps) {
+  const formId = useDialogFormId();
   const usersQuery = useQuery({
     queryKey: ['users', 'project-member-picker'],
     queryFn: fetchAllUsers,
@@ -87,6 +89,7 @@ export default function MemberCreateForm({
 
   return (
     <form
+      id={formId}
       dir="rtl"
       onSubmit={(event) => {
         event.preventDefault();
@@ -164,20 +167,22 @@ export default function MemberCreateForm({
         </p>
       )}
 
-      <form.AppForm>
-        <form.SubmitButton
-          label="افزودن عضو"
-          isLoading={isSubmitting}
-          disabled={
-            usersQuery.isPending ||
-            usersQuery.isError ||
-            areRolesPending ||
-            areRolesError ||
-            availableUsers.length === 0 ||
-            !roles?.length
-          }
-        />
-      </form.AppForm>
+      <DialogFooter>
+        <form.AppForm>
+          <form.SubmitButton
+            label="افزودن عضو"
+            isLoading={isSubmitting}
+            disabled={
+              usersQuery.isPending ||
+              usersQuery.isError ||
+              areRolesPending ||
+              areRolesError ||
+              availableUsers.length === 0 ||
+              !roles?.length
+            }
+          />
+        </form.AppForm>
+      </DialogFooter>
     </form>
   );
 }

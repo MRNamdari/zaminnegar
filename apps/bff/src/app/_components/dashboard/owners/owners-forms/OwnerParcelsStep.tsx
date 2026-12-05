@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Trash2, UserPlus } from 'lucide-react';
 import { useAppForm } from '@/app/_components/form/hooks/form';
 import { api } from '@/app/_lib/api.client';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 
 export type OwnerParcelShare = {
   parcelId: string;
@@ -29,6 +30,7 @@ export default function OwnerParcelsStep({
   onSubmit,
   submitLabel,
 }: OwnerParcelsStepProps) {
+  const formId = useDialogFormId();
   const [selectedParcels, setSelectedParcels] = useState<OwnerParcelShare[]>(
     [],
   );
@@ -163,6 +165,7 @@ export default function OwnerParcelsStep({
   return (
     <form.AppForm>
       <form
+        id={formId}
         dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
@@ -323,28 +326,28 @@ export default function OwnerParcelsStep({
             </ul>
           )}
 
-          <div className="flex items-stretch gap-3">
-            <div className="flex w-full gap-4">
-              <button
-                type="button"
-                onClick={() => onBack(selectedParcels)}
-                disabled={isSubmitting}
-                className="w-full cursor-pointer rounded-lg bg-surface p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
-              >
-                مرحله قبل
-              </button>
-              <form.SubmitButton
-                type="button"
-                onClick={() => void onSubmit(selectedParcels, initialShares)}
-                label={submitLabel}
-                loadingText="در حال ثبت..."
-                isLoading={isSubmitting}
-                disabled={
-                  !canSubmit
-                }
-              />
+          <DialogFooter>
+            <div className="flex items-stretch gap-3">
+              <div className="flex w-full gap-4">
+                <button
+                  type="button"
+                  onClick={() => onBack(selectedParcels)}
+                  disabled={isSubmitting}
+                  className="w-full cursor-pointer rounded-lg bg-surface p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
+                >
+                  مرحله قبل
+                </button>
+                <form.SubmitButton
+                  type="button"
+                  onClick={() => void onSubmit(selectedParcels, initialShares)}
+                  label={submitLabel}
+                  loadingText="در حال ثبت..."
+                  isLoading={isSubmitting}
+                  disabled={!canSubmit}
+                />
+              </div>
             </div>
-          </div>
+          </DialogFooter>
         </div>
       </form>
     </form.AppForm>

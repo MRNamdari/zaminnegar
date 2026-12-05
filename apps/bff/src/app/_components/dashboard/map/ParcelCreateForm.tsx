@@ -3,6 +3,7 @@
 import { CreateParcelDto } from '@zaminnegar/api-client';
 import type { z } from 'zod';
 import { useAppForm } from '../../form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
 
 export type ParcelCreateFormProps = Omit<
@@ -24,6 +25,7 @@ export function ParcelCreateForm({
   isSubmitting,
   errorMessage,
 }: ParcelCreateFormProps) {
+  const formId = useDialogFormId();
   const defaultValues: z.input<typeof CreateParcelDto> = {
     name: values.name ?? '',
     status: values.status ?? 'active',
@@ -44,6 +46,7 @@ export function ParcelCreateForm({
   return (
     <form.AppForm>
       <form
+        id={formId}
         dir="rtl"
         onSubmit={(event) => {
           event.preventDefault();
@@ -94,36 +97,38 @@ export function ParcelCreateForm({
           })}
         >
           {(state) => (
-            <div className="flex items-stretch gap-3">
-              {showCancel && onCancel && (
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  disabled={isSubmitting || state.isSubmitting}
-                  className="flex-1 rounded-lg border border-border p-4 font-medium hover:bg-surface-hover disabled:opacity-50"
-                >
-                  انصراف
-                </button>
-              )}
-              <div className="flex w-full gap-4">
-                <form.SubmitButton
-                  label={isLast ? 'ثبت قطعه' : 'مرحله بعد'}
-                  disabled={
-                    !state.canSubmit || state.isSubmitting || isSubmitting
-                  }
-                />
+            <DialogFooter>
+              <div className="flex items-stretch gap-3">
+                {showCancel && onCancel && (
+                  <button
+                    type="button"
+                    onClick={onCancel}
+                    disabled={isSubmitting || state.isSubmitting}
+                    className="flex-1 rounded-lg border border-border p-4 font-medium hover:bg-surface-hover disabled:opacity-50"
+                  >
+                    انصراف
+                  </button>
+                )}
+                <div className="flex w-full gap-4">
+                  <form.SubmitButton
+                    label={isLast ? 'ثبت قطعه' : 'مرحله بعد'}
+                    disabled={
+                      !state.canSubmit || state.isSubmitting || isSubmitting
+                    }
+                  />
+                </div>
+                {!isFirst && (
+                  <button
+                    type="button"
+                    onClick={() => onBack()}
+                    disabled={isSubmitting}
+                    className="w-full cursor-pointer rounded-lg p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
+                  >
+                    مرحله قبل
+                  </button>
+                )}
               </div>
-              {!isFirst && (
-                <button
-                  type="button"
-                  onClick={() => onBack()}
-                  disabled={isSubmitting}
-                  className="w-full cursor-pointer rounded-lg p-4 font-medium text-text hover:bg-surface-hover disabled:opacity-50"
-                >
-                  مرحله قبل
-                </button>
-              )}
-            </div>
+            </DialogFooter>
           )}
         </form.Subscribe>
       </form>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CreateOwnerDto } from '@zaminnegar/api-client';
 import type { z } from 'zod';
 import { useAppForm } from '@/app/_components/form/hooks/form';
+import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import OwnerParcelsStep, { type OwnerParcelShare } from './OwnerParcelsStep';
 
 interface OwnersCreateFormProps {
@@ -20,6 +21,7 @@ export default function OwnersCreateForm({
   onCreate,
   onStepChange,
 }: OwnersCreateFormProps) {
+  const formId = useDialogFormId();
   const [activeStep, setActiveStep] = useState<0 | 1>(0);
   const [ownerValues, setOwnerValues] = useState<z.output<
     typeof CreateOwnerDto
@@ -57,6 +59,7 @@ export default function OwnersCreateForm({
     <form.AppForm>
       {activeStep === 0 ? (
         <form
+          id={formId}
           dir="rtl"
           onSubmit={(event) => {
             event.preventDefault();
@@ -142,10 +145,12 @@ export default function OwnersCreateForm({
             )}
           </form.AppField>
 
-          <form.SubmitButton
-            label="مرحله بعد"
-            disabled={isSubmitting}
-          />
+          <DialogFooter>
+            <form.SubmitButton
+              label="مرحله بعد"
+              disabled={isSubmitting}
+            />
+          </DialogFooter>
         </form>
       ) : (
         <OwnerParcelsStep
