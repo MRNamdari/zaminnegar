@@ -8,6 +8,10 @@ import {
   registerMemberAction,
   verifyMemberRegistrationAction,
 } from '@/app/actions/member-registration.action';
+import {
+  confirmProfilePhoneAction,
+  updateProfileAction,
+} from '@/app/actions/profile.action';
 import type {
   LoginDto,
   RegisterUserDto,
@@ -47,5 +51,19 @@ export function useVerifyMemberRegistrationMutation() {
     mutationKey: ['auth', 'verify-member-registration'],
     mutationFn: (value: VerifyRegistrationDto) =>
       verifyMemberRegistrationAction(value),
+  });
+}
+
+export function useUpdateProfileMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'update-profile'],
+    mutationFn: updateProfileAction,
+  });
+}
+
+export function useConfirmProfilePhoneMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'confirm-profile-phone'],
+    mutationFn: confirmProfilePhoneAction,
   });
 }
