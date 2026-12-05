@@ -52,6 +52,13 @@ export default function OwnerParcelsStep({
     isError: areParcelsError,
   } = useQuery({ ...parcelsQuery, enabled: Boolean(projectId) });
   const availableParcels = parcelsResponse?.items ?? [];
+  const getAllocatedShare = (parcel: (typeof availableParcels)[number]) =>
+    (parcel.ownerships ?? [])
+      .filter((ownership) => ownership.ownerId !== ownerId)
+      .reduce(
+        (total, ownership) => total + Math.round(ownership.sharePct * 10_000),
+        0,
+      );
 
   const initialShares = useMemo<OwnerParcelShare[]>(
     () =>
@@ -104,10 +111,7 @@ export default function OwnerParcelsStep({
       }
 
       const parcel = availableParcels.find(({ id }) => id === selectedParcelId);
-      const allocatedShare = (parcel?.ownerships ?? []).reduce(
-        (total, ownership) => total + Math.round(ownership.sharePct * 10_000),
-        0,
-      );
+      const allocatedShare = parcel ? getAllocatedShare(parcel) : 0;
       const requestedShare = Math.round(value.sharePct * 10_000);
       if (allocatedShare + requestedShare > 1_000_000) {
         setFormError('مجموع سهم مالکان این قطعه نمی‌تواند بیشتر از ۱۰۰٪ شود.');
@@ -134,10 +138,7 @@ export default function OwnerParcelsStep({
   );
   const searchQuery = parcelSearch.trim().toLocaleLowerCase();
   const matchingParcels = availableParcels.filter((parcel) => {
-    const allocatedShare = (parcel.ownerships ?? []).reduce(
-      (total, ownership) => total + Math.round(ownership.sharePct * 10_000),
-      0,
-    );
+    const allocatedShare = getAllocatedShare(parcel);
     return (
       allocatedShare < 1_000_000 &&
       !selectedParcels.some((selected) => selected.parcelId === parcel.id) &&
@@ -225,14 +226,26 @@ export default function OwnerParcelsStep({
                     type="button"
                     aria-pressed={selectedParcelId === parcel.id}
                     onClick={() => setSelectedParcelId(parcel.id)}
-                    className={`block min-h-10 w-full px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
+                    className={`flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
                       selectedParcelId === parcel.id
                         ? 'bg-surface-hover font-semibold text-foreground'
                         : 'text-text'
                     }`}
                   >
-                    {parcel.name}
-                    {selectedParcelId === parcel.id && ' — انتخاب‌شده'}
+                      <span className="min-w-0 truncate">{parcel.name}</span>
+                      <span className="shrink-0 rounded-full bg-surface px-2 py-1 text-xs text-text/70">
+                        سهم قابل واگذاری:{' '}
+                        {(
+                          (1_000_000 - getAllocatedShare(parcel)) /
+                          10_000
+                        ).toLocaleString('fa-IR', { maximumFractionDigits: 4 })}
+                        ٪
+                      </span>
+                      {selectedParcelId === parcel.id && (
+                        <span className="shrink-0 text-xs text-white bg-black-fixed p-2 rounded-lg">
+                          انتخاب‌شده
+                        </span>
+                      )}
                   </button>
                 ))}
                 {!isLoading && !isError && selectableParcels.length === 0 && (
