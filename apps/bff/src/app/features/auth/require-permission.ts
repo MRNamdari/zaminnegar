@@ -2,10 +2,11 @@ import type { Resource, Action } from '@zaminnegar/api/permissions';
 import { CurrentUserResponseDto } from '@zaminnegar/api-client';
 
 export function requirePermission(
-  user: CurrentUserResponseDto,
+  user: CurrentUserResponseDto | null,
   resource: Resource,
   action: Action,
 ): boolean {
+  if (!user) return false
   const currentMembership = user.memberships.find(
     (m) => m.projectId === user.activeProjectId,
   );
