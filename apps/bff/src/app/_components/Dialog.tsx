@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   createContext,
   useEffect,
@@ -25,6 +26,46 @@ export function useDialogFormId() {
 export function DialogFooter({ children }: { children: ReactNode }) {
   const footerTarget = useContext(DialogFooterContext);
   return footerTarget ? createPortal(children, footerTarget) : null;
+}
+
+export function DialogContentTransition({
+  transitionKey,
+  children,
+}: {
+  transitionKey: string | number;
+  children: ReactNode;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={transitionKey}
+        initial={
+          prefersReducedMotion
+            ? { opacity: 0 }
+            : { opacity: 0, y: 14, scale: 0.985, filter: 'blur(4px)' }
+        }
+        animate={
+          prefersReducedMotion
+            ? { opacity: 1 }
+            : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+        }
+        exit={
+          prefersReducedMotion
+            ? { opacity: 0 }
+            : { opacity: 0, y: -10, scale: 0.99, filter: 'blur(3px)' }
+        }
+        transition={{
+          duration: prefersReducedMotion ? 0.1 : 0.22,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="w-full"
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
 }
 
 /**
@@ -145,6 +186,9 @@ export function Dialog({
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [footerTarget, setFooterTarget] = useState<HTMLElement | null>(null);
+  const previousDialogHeight = useRef<number | null>(null);
+  const dialogHeightAnimation = useRef<Animation | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const titleId = useId();
   const descriptionId = useId();
@@ -167,6 +211,61 @@ export function Dialog({
       dialog.close();
     }
   }, [open, initialFocusRef]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const observer = new ResizeObserver(() => {
+      if (!dialog.open) {
+        previousDialogHeight.current = null;
+        dialogHeightAnimation.current?.cancel();
+        dialogHeightAnimation.current = null;
+        return;
+      }
+
+      if (dialogHeightAnimation.current) return;
+
+      const nextHeight = dialog.getBoundingClientRect().height;
+      const currentHeight = previousDialogHeight.current;
+      previousDialogHeight.current = nextHeight;
+
+      if (
+        prefersReducedMotion ||
+        currentHeight === null ||
+        Math.abs(nextHeight - currentHeight) < 1
+      ) {
+        return;
+      }
+
+      const animation = dialog.animate(
+        [{ height: `${currentHeight}px` }, { height: `${nextHeight}px` }],
+        {
+          duration: 320,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        },
+      );
+      dialogHeightAnimation.current = animation;
+      animation.onfinish = () => {
+        if (dialogHeightAnimation.current !== animation) return;
+        dialogHeightAnimation.current = null;
+        previousDialogHeight.current = dialog.getBoundingClientRect().height;
+      };
+      animation.oncancel = () => {
+        if (dialogHeightAnimation.current === animation) {
+          dialogHeightAnimation.current = null;
+        }
+      };
+    });
+
+    observer.observe(dialog);
+
+    return () => {
+      observer.disconnect();
+      dialogHeightAnimation.current?.cancel();
+      dialogHeightAnimation.current = null;
+    };
+  }, [prefersReducedMotion]);
 
   /**
    * Handles the native cancel event, normally triggered by Escape.
