@@ -17,22 +17,10 @@ interface MemberCreateFormProps {
   onCreate: (value: z.output<typeof AddMemberDto>) => void | Promise<void>;
 }
 
-async function fetchAllUsers() {
-  const limit = 100;
-  const firstPage = await api.client.get('/users', {
-    query: { page: 1, limit },
+async function fetchProjectInviteCandidates(projectId: string) {
+  return api.client.get('/project/members/available', {
+    query: { projectId },
   });
-  const users = [...firstPage.items];
-  const pageCount = Math.ceil(firstPage.total / limit);
-
-  for (let page = 2; page <= pageCount; page += 1) {
-    const response = await api.client.get('/users', {
-      query: { page, limit },
-    });
-    users.push(...response.items);
-  }
-
-  return users;
 }
 
 export default function MemberCreateForm({
@@ -44,8 +32,8 @@ export default function MemberCreateForm({
 }: MemberCreateFormProps) {
   const formId = useDialogFormId();
   const usersQuery = useQuery({
-    queryKey: ['users', 'project-member-picker'],
-    queryFn: fetchAllUsers,
+    queryKey: ['project-member-invite-candidates', projectId],
+    queryFn: () => fetchProjectInviteCandidates(projectId),
     enabled: isOpen,
   });
   const rolesQuery = api.get('/project/roles', {
@@ -59,10 +47,7 @@ export default function MemberCreateForm({
 
   const existingUsernames = new Set(members.map((member) => member.username));
   const availableUsers = (usersQuery.data ?? []).filter(
-    (user) =>
-      user.isActive &&
-      user.phoneVerifiedAt !== null &&
-      !existingUsernames.has(user.username),
+    (user) => !existingUsernames.has(user.username),
   );
   const form = useAppForm({
     defaultValues: {
@@ -113,9 +98,7 @@ export default function MemberCreateForm({
               isSubmitting
             }
             options={availableUsers.map((user) => ({
-              label: user.email
-                ? `${user.username} (${user.email})`
-                : user.username,
+              label: user.username,
               value: user.username,
             }))}
           />
@@ -123,8 +106,8 @@ export default function MemberCreateForm({
       </form.AppField>
       {usersQuery.isError && (
         <p className="text-sm text-action-error" role="alert">
-          دریافت فهرست کاربران با خطا مواجه شد. برای مشاهده کاربران، دسترسی
-          مشاهده کاربران سامانه لازم است.
+          دریافت فهرست کاربران قابل‌افزودن ناموفق بود. دسترسی افزودن عضو به
+          این پروژه را بررسی کنید.
         </p>
       )}
       {!usersQuery.isPending &&
@@ -164,6 +147,11 @@ export default function MemberCreateForm({
       {areRolesError && (
         <p className="text-sm text-action-error" role="alert">
           دریافت فهرست نقش‌های پروژه با خطا مواجه شد.
+        </p>
+      )}
+      {!areRolesPending && !areRolesError && roles?.length === 0 && (
+        <p className="text-sm text-text" role="status">
+          نقشی که اجازه واگذاری آن را داشته باشید برای این پروژه وجود ندارد.
         </p>
       )}
 
