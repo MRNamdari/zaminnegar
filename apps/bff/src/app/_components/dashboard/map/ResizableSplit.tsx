@@ -94,6 +94,10 @@ function resolveSize(
   return direction === "horizontal" ? rect.width : rect.height;
 }
 
+function toCssSize(value: CSSSize): string {
+  return typeof value === "number" ? `${value}px` : value;
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
@@ -459,6 +463,12 @@ export function ResizableSplit({
   const resolvedFirstSize =
     firstSize ?? (metrics ? metrics.available / 2 : 0);
 
+  const initialSize = size?.initial ?? DEFAULT_PANEL_SIZE;
+  const initialFirstBasis =
+    panel === "first"
+      ? toCssSize(initialSize)
+      : `calc(100% - ${toCssSize(initialSize)} - ${toCssSize(handleSize)})`;
+
   const resolvedHandleSize = metrics?.handle ?? DEFAULT_HANDLE_SIZE;
 
   const panelTransition = isDragging
@@ -466,7 +476,10 @@ export function ResizableSplit({
     : "flex-basis 180ms ease";
 
   const firstStyle: CSSProperties = {
-    flex: `0 0 ${resolvedFirstSize}px`,
+    flex:
+      firstSize === null
+        ? `0 0 ${initialFirstBasis}`
+        : `0 0 ${resolvedFirstSize}px`,
     transition: panelTransition,
   };
 
