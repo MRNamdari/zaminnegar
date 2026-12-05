@@ -4,7 +4,10 @@ import { useRef, useState, type ComponentType } from 'react';
 import type { AreaFeature } from '../core/schemas';
 import type { Draft } from '../domain/lifecycle';
 import { useWorkspaceActions, useWorkspaceState } from './hooks';
-import { Dialog } from '@/app/_components/Dialog';
+import {
+  Dialog,
+  DialogContentTransition,
+} from '@/app/_components/Dialog';
 
 export type DraftConfigurationValues<V extends Record<string, unknown>> =
   Readonly<Partial<V>>;
@@ -176,31 +179,35 @@ function DraftConfigurationSession<V extends Record<string, unknown>>({
       closeOnBackdropClick={false}
       closeOnEscape={false}
     >
-      {draft && steps[stepIndex] && (() => {
-        const step = steps[stepIndex];
-        return (
-          <step.component
-            key={step.id}
-            draft={draft}
-            values={values}
-            onSubmit={handleSubmit}
-            onBack={(backValues) => {
-              if (stepIndex > 0) {
-                setErrorMessage(undefined);
-                if (backValues) {
-                  setValues((current) => ({ ...current, ...backValues }));
-                }
-                setStepIndex((current) => current - 1);
-              }
-            }}
-            onCancel={handleCancel}
-            isFirst={stepIndex === 0}
-            isLast={stepIndex === steps.length - 1}
-            isSubmitting={submitting}
-            errorMessage={errorMessage}
-          />
-        );
-      })()}
+      {draft && steps[stepIndex] && (
+        <DialogContentTransition transitionKey={steps[stepIndex].id}>
+          {(() => {
+            const step = steps[stepIndex];
+            return (
+              <step.component
+                key={step.id}
+                draft={draft}
+                values={values}
+                onSubmit={handleSubmit}
+                onBack={(backValues) => {
+                  if (stepIndex > 0) {
+                    setErrorMessage(undefined);
+                    if (backValues) {
+                      setValues((current) => ({ ...current, ...backValues }));
+                    }
+                    setStepIndex((current) => current - 1);
+                  }
+                }}
+                onCancel={handleCancel}
+                isFirst={stepIndex === 0}
+                isLast={stepIndex === steps.length - 1}
+                isSubmitting={submitting}
+                errorMessage={errorMessage}
+              />
+            );
+          })()}
+        </DialogContentTransition>
+      )}
     </Dialog>
   );
 }
