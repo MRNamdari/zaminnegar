@@ -1,11 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTable, type ColumnDef } from '@tanstack/react-table';
 import type {
   AddMemberDto,
   MemberResponseDto as Member,
+  RegisterUserDto,
   UpdateMemberDto,
+  VerifyRegistrationDto,
 } from '@zaminnegar/api-client';
 import { Pencil, Plus, Trash2, UserShield } from 'lucide-react';
 import { faNum } from '@/app/util';
@@ -23,9 +26,14 @@ import {
   useDeleteProjectMemberMutation,
   useUpdateProjectMemberMutation,
 } from '@/app/features/members/mutation';
+import {
+  useRegisterMemberMutation,
+  useVerifyMemberRegistrationMutation,
+} from '@/app/features/auth/mutation';
 import { toast } from 'react-toastify';
 import MemberUpdateForm from './MemberUpdateForm';
-import MemberCreateForm from './MemberCreateForm';
+import MemberCreateDialog from './MemberCreateDialog';
+import MemberRegisterDialog from './MemberRegisterDialog';
 
 interface MembersTableProps {
   data: Member[];
@@ -45,10 +53,16 @@ export default function MembersTable({
   onDeleteMember,
 }: MembersTableProps) {
   const [search, setSearch] = useState('');
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const [isSelectDialogOpen, setIsSelectDialogOpen] = useState(false);
+  const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
   const query = search.trim().toLocaleLowerCase();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const addMemberMutation = useAddProjectMemberMutation();
+  const registerMemberMutation = useRegisterMemberMutation();
+  const verifyMemberRegistrationMutation =
+    useVerifyMemberRegistrationMutation();
   const deleteMemberMutation = useDeleteProjectMemberMutation();
   const updateMemberMutation = useUpdateProjectMemberMutation();
 
@@ -100,15 +114,63 @@ export default function MembersTable({
   };
 
   const handleCreateMember = async (value: AddMemberDto) => {
-    const result = await addMemberMutation.mutateAsync({ projectId, value });
-    if (!result.success) {
-      toast.error(result.message);
-      return;
-    }
+    try {
+      const result = await addMemberMutation.mutateAsync({ projectId, value });
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
 
-    setIsAddDialogOpen(false);
-    toast.success('عضو با موفقیت به پروژه اضافه شد');
-    router.refresh();
+      setIsSelectDialogOpen(false);
+      toast.success('عضو با موفقیت به پروژه اضافه شد');
+      router.refresh();
+    } catch (error) {
+      console.error('Add project member failed:', error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'خطا در افزودن عضو به پروژه.',
+      );
+    }
+  };
+
+  const handleRegisterMember = async (value: RegisterUserDto) => {
+    try {
+      return await registerMemberMutation.mutateAsync(value);
+    } catch (error) {
+      console.error('Register member failed:', error);
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'خطا در ثبت‌نام عضو. دوباره تلاش کنید.',
+      } as const;
+    }
+  };
+
+  const handleVerifyMemberRegistration = async (
+    value: VerifyRegistrationDto,
+  ) => {
+    try {
+      return await verifyMemberRegistrationMutation.mutateAsync(value);
+    } catch (error) {
+      console.error('Verify member registration failed:', error);
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'خطا در تأیید شماره تلفن. دوباره تلاش کنید.',
+      } as const;
+    }
+  };
+
+  const handleMemberRegistrationComplete = () => {
+    void queryClient.invalidateQueries({
+      queryKey: ['project-member-invite-candidates', projectId],
+    });
+    setIsRegisterDialogOpen(false);
   };
 
   const handleEditMember = (member: Member) => {
@@ -240,29 +302,68 @@ export default function MembersTable({
       <Search onSearch={setSearch} />
       <Table table={table} />
 
-      <button
-        type="button"
-        title="افزودن عضو"
-        onClick={() => setIsAddDialogOpen(true)}
-        className="fixed bottom-15 left-4 cursor-pointer rounded-full bg-action-primary p-4 shadow-lg shadow-action-primary-hover/20"
-      >
-        <Plus className="text-black-fixed" />
-      </button>
+      <div className="fixed bottom-15 left-4 z-40">
+        {isAddMenuOpen && (
+          <div
+            role="menu"
+            aria-label="گزینه‌های افزودن عضو"
+            className="absolute bottom-0 left-full ml-3 flex min-w-44 flex-col gap-1 rounded-xl border border-border bg-background p-2 shadow-xl"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsAddMenuOpen(false);
+                setIsSelectDialogOpen(true);
+              }}
+              className="cursor-pointer rounded-lg px-4 py-3 text-right text-sm hover:bg-surface-muted"
+            >
+              انتخاب عضو
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsAddMenuOpen(false);
+                setIsRegisterDialogOpen(true);
+              }}
+              className="cursor-pointer rounded-lg px-4 py-3 text-right text-sm hover:bg-surface-muted"
+            >
+              ثبت‌نام عضو
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          title="افزودن عضو"
+          aria-label="افزودن عضو"
+          aria-haspopup="menu"
+          aria-expanded={isAddMenuOpen}
+          onClick={() => setIsAddMenuOpen((isOpen) => !isOpen)}
+          className="cursor-pointer rounded-full bg-action-primary p-4 shadow-lg shadow-action-primary-hover/20"
+        >
+          <Plus className="text-black-fixed" />
+        </button>
+      </div>
 
-      <Dialog
-        open={isAddDialogOpen}
-        onOpenChange={setIsAddDialogOpen}
-        title="افزودن عضو"
-        description="کاربر و نقش موردنظر را برای افزودن به این پروژه انتخاب کنید."
-      >
-        <MemberCreateForm
-          projectId={projectId}
-          members={data}
-          isOpen={isAddDialogOpen}
-          isSubmitting={addMemberMutation.isPending}
-          onCreate={handleCreateMember}
-        />
-      </Dialog>
+      <MemberCreateDialog
+        open={isSelectDialogOpen}
+        onOpenChange={setIsSelectDialogOpen}
+        projectId={projectId}
+        members={data}
+        isSubmitting={addMemberMutation.isPending}
+        onCreate={handleCreateMember}
+      />
+
+      <MemberRegisterDialog
+        open={isRegisterDialogOpen}
+        onOpenChange={setIsRegisterDialogOpen}
+        isRegistering={registerMemberMutation.isPending}
+        isVerifying={verifyMemberRegistrationMutation.isPending}
+        onRegister={handleRegisterMember}
+        onVerify={handleVerifyMemberRegistration}
+        onComplete={handleMemberRegistrationComplete}
+      />
 
       <Dialog
         open={isEditDialogOpen}
