@@ -22,7 +22,10 @@ import type {
   RegionDetailResponseDto,
 } from '@zaminnegar/api-client';
 import { faNum, toPersianNumber } from '@/app/util';
-import { SvgPolygon } from '@/app/_components/dashboard/SvgPolygon';
+import {
+  SvgPolygon,
+  toSvgPolygon,
+} from '@/app/_components/dashboard/SvgPolygon';
 import { easeInOut, motion } from 'motion/react';
 
 export type FeatureLevel = 'region' | 'block' | 'parcel' | 'owner';
@@ -49,70 +52,6 @@ export type FeatureDetailsBoxProps =
       projectName: string;
       parcels: OwnershipWithParcelResponseDto[];
     };
-
-type SvgPolygonData = Parameters<typeof SvgPolygon>[0]['polygon'];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function toSvgPolygon(geometry: unknown): SvgPolygonData | undefined {
-  if (
-    !isRecord(geometry) ||
-    !Array.isArray(geometry.coordinates) ||
-    (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')
-  ) {
-    return undefined;
-  }
-
-  const toRing = (ring: unknown): [number, number][] | undefined => {
-    if (!Array.isArray(ring)) return undefined;
-
-    const positions: [number, number][] = [];
-    for (const position of ring) {
-      if (
-        !Array.isArray(position) ||
-        typeof position[0] !== 'number' ||
-        typeof position[1] !== 'number'
-      ) {
-        return undefined;
-      }
-      positions.push([position[0], position[1]]);
-    }
-
-    return positions.length > 0 ? positions : undefined;
-  };
-
-  if (geometry.type === 'Polygon') {
-    const rings: [number, number][][] = [];
-    for (const ring of geometry.coordinates) {
-      const positions = toRing(ring);
-      if (!positions) return undefined;
-      rings.push(positions);
-    }
-    return rings.length > 0
-      ? { type: 'Polygon', coordinates: rings }
-      : undefined;
-  }
-
-  const polygons: [number, number][][][] = [];
-  for (const polygon of geometry.coordinates) {
-    if (!Array.isArray(polygon)) return undefined;
-
-    const rings: [number, number][][] = [];
-    for (const ring of polygon) {
-      const positions = toRing(ring);
-      if (!positions) return undefined;
-      rings.push(positions);
-    }
-    if (rings.length === 0) return undefined;
-    polygons.push(rings);
-  }
-
-  return polygons.length > 0
-    ? { type: 'MultiPolygon', coordinates: polygons }
-    : undefined;
-}
 
 function getStatusLabel(status: 'active' | 'inactive') {
   return status === 'active' ? 'فعال' : 'غیرفعال';
