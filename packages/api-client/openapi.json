@@ -1307,6 +1307,7 @@
     },
     "/project/roles": {
       "get": {
+        "description": "Requires `role:read` in the project, or `member:invite` in the active project. In the latter case, only roles the caller may assign are returned.",
         "operationId": "ProjectRolesController_list",
         "parameters": [
           {
@@ -2034,6 +2035,105 @@
           }
         ],
         "summary": "Add a user to a project with a role",
+        "tags": [
+          "project-members"
+        ]
+      }
+    },
+    "/project/members/available": {
+      "get": {
+        "description": "Returns usernames of active, phone-verified accounts that are not already project members. Requires `member:invite` in the project.",
+        "operationId": "ProjectMembersController_listAvailable",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active project.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectInviteCandidateDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session (`NOT_AUTHENTICATED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission (`PERMISSION_DENIED`, `PRIVILEGE_ESCALATION`, `FIELD_NOT_WRITABLE`) or rejected origin (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such project, or not one of yours (`RESOURCE_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No active project (`NO_ACTIVE_PROJECT`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List accounts that can be added to a project",
         "tags": [
           "project-members"
         ]
@@ -5347,6 +5447,17 @@
           "roleIsSystem",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "ProjectInviteCandidateDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
         ]
       },
       "AddMemberDto": {

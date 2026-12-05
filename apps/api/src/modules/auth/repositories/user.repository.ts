@@ -11,7 +11,7 @@ import type { E164Phone } from '../auth.types';
 import { UserQueryDto } from '../dto/user-query.dto';
 import { User } from '../entities/user.entity';
 import type { AccountIdentifier } from '../utils/account-identifier';
-import { execute, firstRow } from '../utils/sql';
+import { execute, firstRow, rows } from '../utils/sql';
 
 export interface LoginCandidate {
   id: string;
@@ -28,6 +28,10 @@ export interface UsableAccount {
   id: string;
   username: string;
   phone: E164Phone;
+}
+
+export interface ProjectInviteCandidate {
+  username: string;
 }
 
 @Injectable()
@@ -67,6 +71,25 @@ export class UserRepository extends BaseRepository<User> {
       `SELECT id, username, phone FROM users
        WHERE ${match} AND is_active AND phone_verified_at IS NOT NULL`,
       [value],
+    );
+  }
+
+  findProjectInviteCandidates(
+    projectId: string,
+  ): Promise<ProjectInviteCandidate[]> {
+    return rows<ProjectInviteCandidate>(
+      this.repository.manager,
+      `SELECT u.username
+       FROM users u
+       WHERE u.is_active
+         AND u.phone_verified_at IS NOT NULL
+         AND NOT EXISTS (
+           SELECT 1
+           FROM project_members pm
+           WHERE pm.project_id = $1 AND pm.user_id = u.id
+         )
+       ORDER BY u.username`,
+      [projectId],
     );
   }
 

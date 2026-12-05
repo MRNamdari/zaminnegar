@@ -37,10 +37,12 @@ import {
 } from '../decorators/access.decorators';
 import { AddMemberDto } from '../dto/add-member.dto';
 import { MemberResponseDto } from '../dto/member-response.dto';
+import { ProjectInviteCandidateDto } from '../dto/project-invite-candidate.dto';
 import { UpdateMemberDto } from '../dto/update-member.dto';
 import { NoActiveProjectError } from '../errors/no-active-project.error';
 import { Action, Resource } from '../permissions';
 import { ListProjectMembersQuery } from '../queries/list-project-members.query';
+import { ListProjectInviteCandidatesQuery } from '../queries/list-project-invite-candidates.query';
 
 /**
  * Membership is the only way a user gets a project role, and every membership names exactly one role. The same user
@@ -86,6 +88,40 @@ export class ProjectMembersController {
     return this.queryBus.execute<ListProjectMembersQuery, MemberResponseDto[]>(
       new ListProjectMembersQuery(principal, projectId),
     );
+  }
+
+  @Get('available')
+  @RequirePermission(Resource.member, Action.invite, { scope: 'query' })
+  @ApiQuery({
+    name: 'projectId',
+    required: false,
+    type: String,
+    format: 'uuid',
+    description: 'Defaults to the active project.',
+  })
+  @ApiOperation({
+    summary: 'List accounts that can be added to a project',
+    description:
+      'Returns usernames of active, phone-verified accounts that are not already project members. Requires `member:invite` in the project.',
+  })
+  @ApiOkResponse({ type: ProjectInviteCandidateDto, isArray: true })
+  @ApiBadRequestErrors()
+  @ApiProtectedErrors()
+  @ApiErrorResponse(
+    404,
+    'No such project, or not one of yours (`RESOURCE_NOT_FOUND`)',
+  )
+  @ApiErrorResponse(409, 'No active project (`NO_ACTIVE_PROJECT`)')
+  async listAvailable(
+    @Query('projectId', new ParseUUIDPipe({ optional: true }))
+    requestedProjectId: string | undefined,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ProjectInviteCandidateDto[]> {
+    const projectId = this.resolveProjectId(requestedProjectId, principal);
+    return this.queryBus.execute<
+      ListProjectInviteCandidatesQuery,
+      ProjectInviteCandidateDto[]
+    >(new ListProjectInviteCandidatesQuery(principal, projectId));
   }
 
   @Post()

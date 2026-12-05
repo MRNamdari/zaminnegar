@@ -3,6 +3,7 @@ import { AccessPolicyService, projectAttributes } from '../abilities/access-poli
 import { Role } from '../entities/role.entity';
 import { Action, Resource } from '../permissions';
 import { RoleRepository } from '../repositories/role.repository';
+import { ProjectMembershipService } from '../services/project-membership.service';
 import { ListProjectRolesQuery } from './list-project-roles.query';
 
 @QueryHandler(ListProjectRolesQuery)
@@ -10,10 +11,46 @@ export class ListProjectRolesHandler implements IQueryHandler<ListProjectRolesQu
   constructor(
     private readonly policy: AccessPolicyService,
     private readonly roles: RoleRepository,
+    private readonly membership: ProjectMembershipService,
   ) {}
 
-  execute({ actor, projectId }: ListProjectRolesQuery): Promise<Role[]> {
-    this.policy.assertCan(actor, Action.read, Resource.role, projectAttributes(Resource.role, projectId));
-    return this.roles.listForProject(projectId); // the project's own roles and the shared predefined ones, never another project's
+  async execute({ actor, projectId }: ListProjectRolesQuery): Promise<Role[]> {
+    const canReadRoles = this.policy.can(
+      actor,
+      Action.read,
+      Resource.role,
+      projectAttributes(Resource.role, projectId),
+    );
+    const canInviteInActiveProject =
+      actor.activeProjectId === projectId &&
+      this.policy.can(
+        actor,
+        Action.invite,
+        Resource.member,
+        projectAttributes(Resource.member, projectId),
+      );
+
+    if (!canReadRoles && !canInviteInActiveProject) {
+      this.policy.assertCan(
+        actor,
+        Action.read,
+        Resource.role,
+        projectAttributes(Resource.role, projectId),
+      );
+    }
+
+    const roles = await this.roles.listForProject(projectId);
+    if (canReadRoles) return roles;
+
+    return roles.filter((role) =>
+      this.membership.permissionsOf(role).every(({ resource, action }) =>
+        this.policy.can(
+          actor,
+          action,
+          resource,
+          projectAttributes(resource, projectId),
+        ),
+      ),
+    );
   }
 }

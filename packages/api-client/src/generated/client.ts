@@ -382,6 +382,9 @@ export const MemberResponseDto = z.strictObject({
   }),
 });
 
+export type ProjectInviteCandidateDto = __TypedOpenapi.Schemas.ProjectInviteCandidateDto;
+export const ProjectInviteCandidateDto = z.strictObject({ username: z.string() });
+
 export type AddMemberDto = __TypedOpenapi.Schemas.AddMemberDto;
 export const AddMemberDto = z.strictObject({
   username: z
@@ -1604,6 +1607,31 @@ export const post_ProjectMembersController_add = {
   },
 };
 
+export type get_ProjectMembersController_listAvailable =
+  __TypedOpenapi.Endpoints.get_ProjectMembersController_listAvailable;
+export const get_ProjectMembersController_listAvailable = {
+  method: z.literal("GET"),
+  path: z.literal("/project/members/available"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional() },
+  responses: {
+    200: z.array(ProjectInviteCandidateDto),
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+  },
+};
+
 export type patch_ProjectMembersController_changeRole =
   __TypedOpenapi.Endpoints.patch_ProjectMembersController_changeRole;
 export const patch_ProjectMembersController_changeRole = {
@@ -2236,6 +2264,7 @@ export const EndpointByMethod = {
     "/project/roles": get_ProjectRolesController_list,
     "/project/roles/{roleId}": get_ProjectRolesController_get,
     "/project/members": get_ProjectMembersController_list,
+    "/project/members/available": get_ProjectMembersController_listAvailable,
     "/projects": get_ProjectController_list,
     "/projects/{id}": get_ProjectController_get,
     "/boundaries": get_BoundaryController_list,
@@ -2347,6 +2376,7 @@ export const endpointParameterStyles = {
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
     "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/project/members/available": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
     "/projects": {
       query: {
         page: { style: "form", explode: true, allowReserved: false },

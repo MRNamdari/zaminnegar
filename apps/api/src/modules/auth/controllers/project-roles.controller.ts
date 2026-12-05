@@ -31,6 +31,7 @@ import {
 } from '../decorators/api-error-responses.decorator';
 import {
   ApiSessionAuth,
+  AuthenticatedOnly,
   CurrentPrincipal,
   RequirePermission,
 } from '../decorators/access.decorators';
@@ -54,7 +55,7 @@ export class ProjectRolesController {
   ) {}
 
   @Get()
-  @RequirePermission(Resource.role, Action.read, { scope: 'query' })
+  @AuthenticatedOnly()
   @ApiQuery({
     name: 'projectId',
     required: false,
@@ -62,7 +63,11 @@ export class ProjectRolesController {
     format: 'uuid',
     description: 'Defaults to the active project.',
   })
-  @ApiOperation({ summary: 'List the roles assignable in a project' })
+  @ApiOperation({
+    summary: 'List the roles assignable in a project',
+    description:
+      'Requires `role:read` in the project, or `member:invite` in the active project. In the latter case, only roles the caller may assign are returned.',
+  })
   @ApiOkResponse({ type: RoleResponseDto, isArray: true })
   @ApiBadRequestErrors()
   @ApiProtectedErrors()

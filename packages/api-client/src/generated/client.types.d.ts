@@ -278,6 +278,7 @@ export namespace Schemas {
     createdAt: Date;
     updatedAt: Date;
   };
+  export type ProjectInviteCandidateDto = { username: string };
   export type AddMemberDto = {
     /**
      * Username of an active, phone-verified account
@@ -1049,6 +1050,9 @@ export namespace Endpoints {
     parameters: never;
     responses: { 200: Array<Schemas.RoleResponseDto>; 401: Schemas.ErrorResponseDto; 403: Schemas.ErrorResponseDto };
   };
+  /**
+   * Requires `role:read` in the project, or `member:invite` in the active project. In the latter case, only roles the caller may assign are returned.
+   */
   export type get_ProjectRolesController_list = {
     method: "GET";
     path: "/project/roles";
@@ -1184,6 +1188,26 @@ export namespace Endpoints {
     };
     responses: {
       201: Schemas.MemberResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Returns usernames of active, phone-verified accounts that are not already project members. Requires `member:invite` in the project.
+   */
+  export type get_ProjectMembersController_listAvailable = {
+    method: "GET";
+    path: "/project/members/available";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ projectId: string }>;
+    };
+    responses: {
+      200: Array<Schemas.ProjectInviteCandidateDto>;
       400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
       401: Schemas.ErrorResponseDto;
       403: Schemas.ErrorResponseDto;
@@ -1799,6 +1823,7 @@ export type EndpointByMethod = {
     "/project/roles": Endpoints.get_ProjectRolesController_list;
     "/project/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
     "/project/members": Endpoints.get_ProjectMembersController_list;
+    "/project/members/available": Endpoints.get_ProjectMembersController_listAvailable;
     "/projects": Endpoints.get_ProjectController_list;
     "/projects/{id}": Endpoints.get_ProjectController_get;
     "/boundaries": Endpoints.get_BoundaryController_list;
