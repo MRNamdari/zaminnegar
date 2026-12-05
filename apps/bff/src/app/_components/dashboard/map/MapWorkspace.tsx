@@ -11,6 +11,7 @@ import {
   type AreaCollection,
   areaCollectionSchema,
   type GatewayDiagnostic,
+  EditorConfigInput,
 } from '@/app/features/map-editor';
 import { api as browserApi } from '@/app/_lib/api.client';
 
@@ -36,7 +37,7 @@ async function fetchProjectFeatures(
 }
 
 /** Client entry point: API data in, controlled workspace out. */
-export function MapWorkspace({ children }: { children: React.ReactNode }) {
+export function MapWorkspace({ children, config = {} }: { children: React.ReactNode, config?: EditorConfigInput }) {
   const project = useQuery({
     queryKey: ['auth', 'me'],
     queryFn: () => api.get('/auth/me'),
@@ -91,6 +92,7 @@ export function MapWorkspace({ children }: { children: React.ReactNode }) {
       onVisibleFeatureIdsChange={setVisible}
       onEditableFeatureIdsChange={setEditable}
       operations={operations}
+      config={config}
       
     >
       {children}
