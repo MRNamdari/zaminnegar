@@ -227,7 +227,7 @@ export default function BlocksTable({
           }}
         />
       )}
-
+      {permission.update && (
       <Dialog
         open={isEditDialogOpen}
         onOpenChange={(open) => {
@@ -243,7 +243,8 @@ export default function BlocksTable({
           isOpen={isEditDialogOpen}
         />
       </Dialog>
-
+      )}
+      {permission.delete && (
       <DialogPopup
         open={isDeleteDialogOpen}
         onOpenChange={handleCloseDeleteDialog}
@@ -253,6 +254,7 @@ export default function BlocksTable({
         isLoading={deleteBlockMutation.isPending}
         onConfirm={handleConfirmDelete}
       />
+      )}
     </div>
   );
 }
