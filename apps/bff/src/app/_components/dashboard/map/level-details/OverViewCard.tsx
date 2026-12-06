@@ -34,7 +34,7 @@ export default function OverViewCard({ data, level }: CardOverViewProps) {
         type: 'spring',
         delay: 0.2,
       }}
-      className="bg-surface w-full h-40 rounded-xl p-4 grid lg:grid-cols-2 "
+      className="bg-surface w-full rounded-xl p-4 grid lg:grid-cols-2 "
     >
       <div className="h-full flex flex-col justify-between items-start shrink-0">
         <span className="text-text text-sm">

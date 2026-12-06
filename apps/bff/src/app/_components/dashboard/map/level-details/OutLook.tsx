@@ -9,7 +9,7 @@ export function ParcelOutlook({ id }: { id: string }) {
     api.get('/parcels/{id}/owners', { path: { id } }).queryOptions,
   );
   return (
-    <div className="flex flex-col gap-5 border-bs border-surface-raised mt-5 pt-5">
+    <div className="mt-5 flex min-h-0 flex-1 flex-col gap-5 border-bs border-surface-raised pt-5">
       <div className="flex items-center justify-between">
         <span className="text-lg font-semibold">{'مالکین این قطعه'}</span>
         <span className="font-semibold">{toPersianNumber(data?.length ?? 0)}</span>
@@ -25,7 +25,7 @@ export function BlockOutlook({ id }: { id: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-5 border-bs border-surface-raised mt-5 pt-5">
+    <div className="mt-5 flex min-h-0 flex-1 flex-col gap-5 border-bs border-surface-raised pt-5">
       <div className="flex items-center justify-between">
         <span className="text-lg font-semibold">{'قطعات این بلوک'}</span>
         <span className="font-semibold">{toPersianNumber(data?.length ?? 0)}</span>
@@ -41,7 +41,7 @@ export function RegionOutlook({ id }: { id: string }) {
   );
 
   return (
-    <div className="flex flex-col gap-5 border-bs border-surface-raised mt-5 pt-5">
+    <div className="mt-5 flex min-h-0 flex-1 flex-col gap-5 border-bs border-surface-raised pt-5">
       <div className="flex items-center justify-between">
         <span className="text-lg font-semibold">{'بلوک های این منطقه'}</span>
         <span className="font-semibold">{toPersianNumber(data?.length ?? 0)}</span>

@@ -187,5 +187,5 @@ export default function OutLookItems(props: OutLookItems) {
       );
       break;
   }
-  return <div className="h-65 overflow-y-scroll pl-2">{item}</div>;
+  return <div className="min-h-0 flex-1 overflow-y-auto pl-2">{item}</div>;
 }
