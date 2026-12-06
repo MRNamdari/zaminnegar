@@ -39,10 +39,12 @@ import { faNum } from '@/app/util';
 // ========================================
 
 export default function OwnersTable({
+  permission,
   showSearch = true,
   onRowClick,
   selectedOwnerId,
 }: {
+  permission: {update: boolean, delete: boolean};
   showSearch?: boolean;
   onRowClick?: (owner: Owner) => void;
   selectedOwnerId?: string | null;
@@ -279,8 +281,11 @@ export default function OwnersTable({
         );
       },
     },
-    {
-      id: 'actions',
+  ];
+
+  (permission.update || permission.delete) &&
+  columns.push({
+    id: 'actions',
       header: 'عملیات',
       enableSorting: false,
       cell: ({ row }) => {
@@ -291,6 +296,7 @@ export default function OwnersTable({
             className="flex items-center justify-start gap-2.5"
             onClick={(event) => event.stopPropagation()}
           >
+            {permission.update && (
             <button
               type="button"
               title="ویرایش پروژه"
@@ -300,7 +306,8 @@ export default function OwnersTable({
               <Pencil size={17} />
               <span>ویرایش</span>
             </button>
-
+            )}
+            {permission.delete && (
             <button
               type="button"
               title="حذف پروژه"
@@ -310,11 +317,11 @@ export default function OwnersTable({
               <Trash2 size={17} />
               <span>حذف</span>
             </button>
+            )}
           </div>
         );
       },
-    },
-  ];
+  })
 
   // ========================================
   // Table
@@ -354,7 +361,7 @@ export default function OwnersTable({
       )}
 
       {/* Edit Project Dialog */}
-
+      {permission.update && (
       <Dialog
         open={isEditDialogOpen}
         onOpenChange={(open) => {
@@ -380,8 +387,9 @@ export default function OwnersTable({
           onStepChange={setEditStep}
         />
       </Dialog>
-
+      )}
       {/* Delete Project Dialog */}
+      {permission.delete && (
       <DialogPopup
         open={isDeleteDialogOpen}
         onOpenChange={handleCloseDeleteDialog}
@@ -391,6 +399,7 @@ export default function OwnersTable({
         isLoading={deleteOwnerMutation.isPending}
         onConfirm={handleConfirmDelete}
       />
+      )}
     </div>
   );
 }
