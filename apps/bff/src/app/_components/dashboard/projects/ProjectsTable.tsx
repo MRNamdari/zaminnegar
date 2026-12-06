@@ -35,7 +35,7 @@ import { faNum } from '@/app/util';
 // Component
 // ========================================
 
-export default function ProjectsTable() {
+export default function ProjectsTable({permission}: {permission: {update: boolean, delete: boolean, memberRead: boolean}}) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -208,6 +208,10 @@ export default function ProjectsTable() {
         <span>{faNum(getValue<number | undefined>() ?? 0)}</span>
       ),
     },
+  ];
+
+  (permission.update || permission.delete || permission.memberRead) &&
+  columns.push(
     {
       id: 'actions',
       header: 'عملیات',
@@ -217,6 +221,7 @@ export default function ProjectsTable() {
 
         return (
           <div className="flex items-center justify-start gap-2.5">
+            {permission.memberRead && (
             <button
               type="button"
               title="مدیریت اعضا"
@@ -227,7 +232,8 @@ export default function ProjectsTable() {
               <Users size={17} />
               <span>مدیریت اعضا</span>
             </button>
-
+            )}
+            {permission.update && (
             <button
               type="button"
               title="ویرایش پروژه"
@@ -237,7 +243,8 @@ export default function ProjectsTable() {
               <Pencil size={17} />
               <span>ویرایش</span>
             </button>
-
+            )}
+            {permission.delete && (
             <button
               type="button"
               title="حذف پروژه"
@@ -247,12 +254,12 @@ export default function ProjectsTable() {
               <Trash2 size={17} />
               <span>حذف</span>
             </button>
-
+            )}
           </div>
         );
       },
     },
-  ];
+  )
 
   // ========================================
   // Table
@@ -292,6 +299,7 @@ export default function ProjectsTable() {
 
       {/* Edit Project Dialog */}
 
+      {permission.update && (
       <Dialog
         open={isEditDialogOpen}
         onOpenChange={(open) => {
@@ -309,9 +317,11 @@ export default function ProjectsTable() {
           onUpdate={handleUpdateProject}
         />
       </Dialog>
+      )}
 
       {/* Delete Project Dialog */}
 
+      {permission.delete && (
       <DialogPopup
         open={isDeleteDialogOpen}
         onOpenChange={handleCloseDeleteDialog}
@@ -321,6 +331,7 @@ export default function ProjectsTable() {
         isLoading={deleteProjectMutation.isPending}
         onConfirm={handleConfirmDelete}
       />
+      )}
     </div>
   );
 }
