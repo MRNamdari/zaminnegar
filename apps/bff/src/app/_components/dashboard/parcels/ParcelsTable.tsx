@@ -27,7 +27,7 @@ import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
 import { faNum } from '@/app/util';
 import Link from 'next/link';
 
-export default function ParcelsTable() {
+export default function ParcelsTable({permission}: {permission: {update: boolean, delete: boolean}}) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [selectedParcel, setSelectedParcel] = useState<Parcel>();
@@ -212,8 +212,11 @@ export default function ParcelsTable() {
         );
       },
     },
-    {
-      id: 'actions',
+  ];
+
+  (permission.update || permission.delete) &&
+  columns.push({
+    id: 'actions',
       header: 'عملیات',
       enableSorting: false,
       cell: ({ row }) => {
@@ -221,6 +224,7 @@ export default function ParcelsTable() {
 
         return (
           <div className="flex items-center justify-start gap-2.5">
+            {permission.update && (
             <button
               type="button"
               title="ویرایش قطعه"
@@ -230,7 +234,8 @@ export default function ParcelsTable() {
               <Pencil size={17} />
               <span>ویرایش</span>
             </button>
-
+            )}
+            {permission.delete && (
             <button
               type="button"
               title="حذف قطعه"
@@ -240,11 +245,11 @@ export default function ParcelsTable() {
               <Trash2 size={17} />
               <span>حذف</span>
             </button>
+            )}
           </div>
         );
       },
-    },
-  ];
+  })
 
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
@@ -274,6 +279,7 @@ export default function ParcelsTable() {
         />
       )}
 
+      {permission.update && (
       <Dialog
         open={isEditDialogOpen}
         onOpenChange={(open) => {
@@ -299,7 +305,8 @@ export default function ParcelsTable() {
           isSubmitting={updateParcelMutation.isPending}
         />
       </Dialog>
-
+      )}
+      {permission.delete && (
       <DialogPopup
         open={isDeleteDialogOpen}
         onOpenChange={handleCloseDeleteDialog}
@@ -309,6 +316,7 @@ export default function ParcelsTable() {
         isLoading={deleteParcelMutation.isPending}
         onConfirm={handleConfirmDelete}
       />
+      )}
     </div>
   );
 }
