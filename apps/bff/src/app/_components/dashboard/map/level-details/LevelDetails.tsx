@@ -23,7 +23,7 @@ export default function LevelDetails() {
         x: hasSelection ? 0 : -16,
       }}
       transition={{ duration: 0.1, ease: 'easeInOut' }}
-      className="min-h-full w-full min-w-0 flex flex-col bg-background rounded-2xl p-5"
+      className="h-full max-h-dvh w-full min-w-0 flex flex-col overflow-hidden bg-background rounded-2xl p-5"
       dir="rtl"
     >
       {hasSelection && (

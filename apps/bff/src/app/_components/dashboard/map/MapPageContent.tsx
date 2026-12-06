@@ -27,6 +27,8 @@ import { api } from '@/app/_lib/api.client';
 import OwnersTable from '@/app/_components/dashboard/owners/OwnersTable';
 import type { OwnerResponseDto as Owner } from '@zaminnegar/api-client';
 import { motion } from 'motion/react';
+import { usePermissions } from '@/app/features/auth/hooks';
+import { Action, Resource } from '@zaminnegar/api/permissions';
 
 export function MapPageContent() {
   const router = useRouter();
@@ -39,6 +41,18 @@ export function MapPageContent() {
   const handledCreateLevel = useRef<string | null>(null);
   const handledSelectFeatureId = useRef<string | null>(null);
   const ownerFilterIdRef = useRef<string | null>(null);
+
+  const can = usePermissions();
+
+  const ownerPermissions = {
+    update: can(Resource.owner, Action.update),
+    delete: can(Resource.owner, Action.delete),
+    read: can(Resource.owner, Action.read),
+  }
+
+  const permissionsParcel = {
+    read: can(Resource.parcel, Action.read),
+  }
 
   useEffect(() => {
     const requestedLevel = searchParams.get('create');
@@ -280,16 +294,21 @@ export function MapPageContent() {
             <div className="flex gap-3 w-full pb-3">
               <div className="w-3/4 h-full bg-background overflow-hidden py-3 rounded-xl">
                 <div className="h-full overflow-y-scroll">
+                  {ownerPermissions.read && (
                   <OwnersTable
+                    permission={ownerPermissions}
                     showSearch={false}
                     onRowClick={handleOwnerRowClick}
                     selectedOwnerId={ownerFilterId}
                   />
+                  )}
                 </div>
               </div>
 
               <div className="w-1/4 rounded-xl bg-background overflow-hidden py-3">
+                {permissionsParcel.read && (
                 <SelectedParcels />
+                )}
               </div>
             </div>
           }
