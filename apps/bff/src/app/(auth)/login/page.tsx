@@ -1,6 +1,11 @@
-'use client';
 import LoginForm from '@/app/_components/auth/login/LoginForm';
 import LoginBg from '../../../../public/login-back.png';
+import type { Metadata } from 'next';
+
+export const metadata:Metadata  = {
+  title: 'ورود'
+}
+
 export default function LoginPage() {
   return (
       <div

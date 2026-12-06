@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { requireAuth } from '@/app/_lib/auth/auth';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
-import AuthTransitionScreen from '@/app/_components/auth/AuthTransitionScreen';
+import { Metadata } from 'next';
+
+export const metadata:Metadata  = {
+  title: 'بلوک‌ها'
+}
 
 export default async function Page() {
   const currentUser = await requireAuth();

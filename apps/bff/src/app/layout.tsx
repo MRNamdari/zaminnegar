@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    template: '%s - زمین‌نگار',
+    template: '%s | زمین‌نگار',
     default: 'زمین‌نگار', // a default is required when creating a template
   },
 };

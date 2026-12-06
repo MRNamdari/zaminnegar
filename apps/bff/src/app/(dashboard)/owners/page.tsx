@@ -4,6 +4,11 @@ import OwnerCreateDialog from '@/app/_components/dashboard/owners/OwnerCreateDia
 import { requireAuth } from '@/app/_lib/auth/auth';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
+import { Metadata } from 'next';
+
+export const metadata:Metadata  = {
+  title: 'مالکین'
+}
 
 export default async function Page() {
 

@@ -3,6 +3,11 @@ import { getServerApi } from "@/app/_lib/api.server";
 import { requireAuth } from "@/app/_lib/auth/auth";
 import { requirePermission } from "@/app/features/auth/require-permission";
 import { Action, Resource } from "@zaminnegar/api/permissions";
+import { Metadata } from "next";
+
+export const metadata:Metadata  = {
+  title: 'لیست اعضا'
+}
 
 export default async function ProjectMembersPage({params}:{params: Promise<{id: string}>}) {
 

@@ -3,6 +3,11 @@ import AccessManagementTable from '@/app/_components/dashboard/access-management
 import { requireAuth } from '@/app/_lib/auth/auth';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
+import { Metadata } from 'next';
+
+export const metadata:Metadata  = {
+  title: 'نقش‌ها'
+}
 
 export default async function Page() {
 
