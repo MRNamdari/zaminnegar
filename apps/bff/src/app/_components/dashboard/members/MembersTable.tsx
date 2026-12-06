@@ -37,6 +37,12 @@ import MemberRegisterDialog from './MemberRegisterDialog';
 
 interface MembersTableProps {
   data: Member[];
+  permission: {
+    create: boolean;
+    update: boolean;
+    delete: boolean;
+    roleRead: boolean;
+  };
   projectId: string;
   onEditMember?: (member: Member) => void;
   onDeleteMember?: (member: Member) => void;
@@ -48,6 +54,7 @@ const joinedAtFormatter = new Intl.DateTimeFormat('fa-IR', {
 
 export default function MembersTable({
   data,
+  permission,
   projectId,
   onEditMember,
   onDeleteMember,
@@ -127,9 +134,7 @@ export default function MembersTable({
     } catch (error) {
       console.error('Add project member failed:', error);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : 'خطا در افزودن عضو به پروژه.',
+        error instanceof Error ? error.message : 'خطا در افزودن عضو به پروژه.',
       );
     }
   };
@@ -246,50 +251,54 @@ export default function MembersTable({
       header: 'تاریخ عضویت',
       cell: ({ getValue }) => {
         const createdAt = getValue<Date>();
-        return (
-          <span>
-            {joinedAtFormatter.format(new Date(createdAt))}
-          </span>
-        );
+        return <span>{joinedAtFormatter.format(new Date(createdAt))}</span>;
       },
     },
-    {
+  ];
+
+  (permission.update || permission.delete || permission.roleRead) &&
+    columns.push({
       id: 'actions',
       header: 'عملیات',
       enableSorting: false,
       cell: ({ row }) => (
         <div className="flex items-center justify-start gap-2.5">
-          <button
-            type="button"
-            title="مدیریت نقش ها"
-            onClick={() => router.push('/access-management')}
-            className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
+          {permission.roleRead && (
+            <button
+              type="button"
+              title="مدیریت نقش ها"
+              onClick={() => router.push('/access-management')}
+              className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
             >
-            <UserShield size={17} />
-            <span>مدیریت نقش ها</span>
-          </button>
-          <button
-            type="button"
-            title="ویرایش عضو"
-            onClick={() => handleEditMember(row.original)}
-            className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-muted/60 p-3 text-sm font-normal transition duration-300 hover:bg-surface-muted-hover/70"
-          >
-            <Pencil size={17} />
-            <span>ویرایش</span>
-          </button>
-          <button
-            type="button"
-            title="حذف عضو"
-            onClick={() => handleDeleteMember(row.original)}
-            className="flex cursor-pointer items-center gap-3 rounded-xl bg-action-error/10 p-3 text-sm font-normal text-action-error transition duration-300 hover:bg-action-error/20 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover"
-          >
-            <Trash2 size={17} />
-            <span>حذف</span>
-          </button>
+              <UserShield size={17} />
+              <span>مدیریت نقش ها</span>
+            </button>
+          )}
+          {permission.update && (
+            <button
+              type="button"
+              title="ویرایش عضو"
+              onClick={() => handleEditMember(row.original)}
+              className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-muted/60 p-3 text-sm font-normal transition duration-300 hover:bg-surface-muted-hover/70"
+            >
+              <Pencil size={17} />
+              <span>ویرایش</span>
+            </button>
+          )}
+          {permission.delete && (
+            <button
+              type="button"
+              title="حذف عضو"
+              onClick={() => handleDeleteMember(row.original)}
+              className="flex cursor-pointer items-center gap-3 rounded-xl bg-action-error/10 p-3 text-sm font-normal text-action-error transition duration-300 hover:bg-action-error/20 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover"
+            >
+              <Trash2 size={17} />
+              <span>حذف</span>
+            </button>
+          )}
         </div>
       ),
-    },
-  ];
+    });
 
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
@@ -333,61 +342,69 @@ export default function MembersTable({
             </button>
           </div>
         )}
-        <button
-          type="button"
-          title="افزودن عضو"
-          aria-label="افزودن عضو"
-          aria-haspopup="menu"
-          aria-expanded={isAddMenuOpen}
-          onClick={() => setIsAddMenuOpen((isOpen) => !isOpen)}
-          className="cursor-pointer rounded-full bg-action-primary p-4 shadow-lg shadow-action-primary-hover/20"
-        >
-          <Plus className="text-black-fixed" />
-        </button>
+        {permission.create && (
+          <button
+            type="button"
+            title="افزودن عضو"
+            aria-label="افزودن عضو"
+            aria-haspopup="menu"
+            aria-expanded={isAddMenuOpen}
+            onClick={() => setIsAddMenuOpen((isOpen) => !isOpen)}
+            className="cursor-pointer rounded-full bg-action-primary p-4 shadow-lg shadow-action-primary-hover/20"
+          >
+            <Plus className="text-black-fixed" />
+          </button>
+        )}
       </div>
 
-      <MemberCreateDialog
-        open={isSelectDialogOpen}
-        onOpenChange={setIsSelectDialogOpen}
-        projectId={projectId}
-        members={data}
-        isSubmitting={addMemberMutation.isPending}
-        onCreate={handleCreateMember}
-      />
+      {permission.create && (
+        <>
+          <MemberCreateDialog
+            open={isSelectDialogOpen}
+            onOpenChange={setIsSelectDialogOpen}
+            projectId={projectId}
+            members={data}
+            isSubmitting={addMemberMutation.isPending}
+            onCreate={handleCreateMember}
+          />
 
-      <MemberRegisterDialog
-        open={isRegisterDialogOpen}
-        onOpenChange={setIsRegisterDialogOpen}
-        isRegistering={registerMemberMutation.isPending}
-        isVerifying={verifyMemberRegistrationMutation.isPending}
-        onRegister={handleRegisterMember}
-        onVerify={handleVerifyMemberRegistration}
-        onComplete={handleMemberRegistrationComplete}
-      />
-
-      <Dialog
-        open={isEditDialogOpen}
-        onOpenChange={handleCloseEditDialog}
-        title="ویرایش نقش عضو"
-        description={`نقش «${selectedMember?.username ?? ''}» را تغییر دهید.`}
-      >
-        <MemberUpdateForm
-          member={selectedMember}
-          isOpen={isEditDialogOpen}
-          isSubmitting={updateMemberMutation.isPending}
-          onUpdate={handleUpdateMember}
+          <MemberRegisterDialog
+            open={isRegisterDialogOpen}
+            onOpenChange={setIsRegisterDialogOpen}
+            isRegistering={registerMemberMutation.isPending}
+            isVerifying={verifyMemberRegistrationMutation.isPending}
+            onRegister={handleRegisterMember}
+            onVerify={handleVerifyMemberRegistration}
+            onComplete={handleMemberRegistrationComplete}
+          />
+        </>
+      )}
+      {permission.update && (
+        <Dialog
+          open={isEditDialogOpen}
+          onOpenChange={handleCloseEditDialog}
+          title="ویرایش نقش عضو"
+          description={`نقش «${selectedMember?.username ?? ''}» را تغییر دهید.`}
+        >
+          <MemberUpdateForm
+            member={selectedMember}
+            isOpen={isEditDialogOpen}
+            isSubmitting={updateMemberMutation.isPending}
+            onUpdate={handleUpdateMember}
+          />
+        </Dialog>
+      )}
+      {permission.delete && (
+        <DialogPopup
+          open={isDeleteDialogOpen}
+          onOpenChange={handleCloseDeleteDialog}
+          title="حذف عضو"
+          description={`آیا از حذف «${selectedMember?.username ?? ''}» از این پروژه اطمینان دارید؟`}
+          confirmText="حذف عضو"
+          isLoading={deleteMemberMutation.isPending}
+          onConfirm={handleConfirmDelete}
         />
-      </Dialog>
-
-      <DialogPopup
-        open={isDeleteDialogOpen}
-        onOpenChange={handleCloseDeleteDialog}
-        title="حذف عضو"
-        description={`آیا از حذف «${selectedMember?.username ?? ''}» از این پروژه اطمینان دارید؟`}
-        confirmText="حذف عضو"
-        isLoading={deleteMemberMutation.isPending}
-        onConfirm={handleConfirmDelete}
-      />
+      )}
     </div>
   );
 }
