@@ -23,6 +23,8 @@ import {
   Pencil,
   PencilOff,
 } from 'lucide-react';
+import { Action, Resource } from '@zaminnegar/api/permissions';
+import { usePermissions } from '@/app/features/auth/hooks';
 
 // --------------------------------------------------
 // Constants
@@ -70,6 +72,7 @@ interface LevelProps {
 }
 
 interface FeatureRowProps {
+  editAllowed?: boolean;
   item: AreaFeature;
   editable: boolean;
   selected: boolean;
@@ -83,6 +86,7 @@ interface FeatureRowProps {
 // --------------------------------------------------
 
 export default function LevelManagement() {
+  const can = usePermissions()
   const { activeLevel, features, selectedFeatureId, editableFeatureIds } =
     useWorkspaceState();
 
@@ -279,41 +283,45 @@ export default function LevelManagement() {
               aria-label="لایه‌های نقشه"
               className="flex items-start gap-1 select-none"
             >
-              <Level
-                level="region"
-                selectedTab={selectedLayer === 'region'}
-                onTabSelect={() => setSelectedLayer('region')}
-                colors={LEVEL_COLORS.region}
-                label="مناطق"
-                onVisibilityToggle={() =>
-                  handleVisibilityChange('region', !visibleLevels.region)
-                }
-                visible={visibleLevels.region}
-              />
-
-              <Level
-                level="block"
-                selectedTab={selectedLayer === 'block'}
-                onTabSelect={() => setSelectedLayer('block')}
-                colors={LEVEL_COLORS.block}
-                label="بلوک‌ها"
-                onVisibilityToggle={() =>
-                  handleVisibilityChange('block', !visibleLevels.block)
-                }
-                visible={visibleLevels.block}
-              />
-
-              <Level
-                level="parcel"
-                selectedTab={selectedLayer === 'parcel'}
-                onTabSelect={() => setSelectedLayer('parcel')}
-                colors={LEVEL_COLORS.parcel}
-                label="قطعه‌ها"
-                onVisibilityToggle={() =>
-                  handleVisibilityChange('parcel', !visibleLevels.parcel)
-                }
-                visible={visibleLevels.parcel}
-              />
+              {can(Resource.region, Action.read) && (
+                <Level
+                  level="region"
+                  selectedTab={selectedLayer === 'region'}
+                  onTabSelect={() => setSelectedLayer('region')}
+                  colors={LEVEL_COLORS.region}
+                  label="مناطق"
+                  onVisibilityToggle={() =>
+                    handleVisibilityChange('region', !visibleLevels.region)
+                  }
+                  visible={visibleLevels.region}
+                />
+              )}
+              {can(Resource.block, Action.read) && (
+                <Level
+                  level="block"
+                  selectedTab={selectedLayer === 'block'}
+                  onTabSelect={() => setSelectedLayer('block')}
+                  colors={LEVEL_COLORS.block}
+                  label="بلوک‌ها"
+                  onVisibilityToggle={() =>
+                    handleVisibilityChange('block', !visibleLevels.block)
+                  }
+                  visible={visibleLevels.block}
+                />
+              )}
+              {can(Resource.parcel, Action.read) && (
+                <Level
+                  level="parcel"
+                  selectedTab={selectedLayer === 'parcel'}
+                  onTabSelect={() => setSelectedLayer('parcel')}
+                  colors={LEVEL_COLORS.parcel}
+                  label="قطعه‌ها"
+                  onVisibilityToggle={() =>
+                    handleVisibilityChange('parcel', !visibleLevels.parcel)
+                  }
+                  visible={visibleLevels.parcel}
+                />
+              )}
             </div>
 
             <div className="select-none">
@@ -326,7 +334,7 @@ export default function LevelManagement() {
               ).map(([level, data]) => {
                 const selectedTab = selectedLayer === level;
                 const panelId = `layer-panel-${level}`;
-
+                const isEditAllowed = can(Resource[level], Action.update);
                 return (
                   <div
                     key={level}
@@ -347,6 +355,7 @@ export default function LevelManagement() {
                           <FeatureRow
                             key={item.id}
                             item={item}
+                            editAllowed={isEditAllowed}
                             editable={editableFeatureIds.has(item.id)}
                             selected={selectedFeatureId === item.id}
                             colors={LEVEL_COLORS[level]}
@@ -408,6 +417,7 @@ const Level = memo(function Layer(props: LevelProps) {
 const FeatureRow = memo(function FeatureRow({
   item,
   editable,
+  editAllowed,
   selected,
   colors,
   onModeChange,
@@ -443,28 +453,35 @@ const FeatureRow = memo(function FeatureRow({
         </div>
         <span>{item.properties.name}</span>
       </label>
-
-      <label className="relative min-w-fit shrink-0 rounded-full transition-colors hover:bg-background-hover p-2">
-        <input
-          name="mode"
-          type="checkbox"
-          title={
-            editable
-              ? 'برای غیرفعال کردن ویرایش کلیک کنید'
-              : 'برای فعال کردن ویرایش کلیک کنید'
-          }
-          className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          checked={editable}
-          onChange={(e) => {
-            onModeChange({
-              level: item,
-              mode: e.target.checked ? 'edit' : 'view',
-            });
-          }}
-        />
-        <Pencil size={20} className="peer-not-checked:hidden text-border-strong" />
-        <PencilOff size={20} className="peer-checked:hidden text-border-strong" />
-      </label>
+      {editAllowed && (
+        <label className="relative min-w-fit shrink-0 rounded-full transition-colors hover:bg-background-hover p-2">
+          <input
+            name="mode"
+            type="checkbox"
+            title={
+              editable
+                ? 'برای غیرفعال کردن ویرایش کلیک کنید'
+                : 'برای فعال کردن ویرایش کلیک کنید'
+            }
+            className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            checked={editable}
+            onChange={(e) => {
+              onModeChange({
+                level: item,
+                mode: e.target.checked ? 'edit' : 'view',
+              });
+            }}
+          />
+          <Pencil
+            size={20}
+            className="peer-not-checked:hidden text-border-strong"
+          />
+          <PencilOff
+            size={20}
+            className="peer-checked:hidden text-border-strong"
+          />
+        </label>
+      )}
     </div>
   );
 });
