@@ -26,7 +26,7 @@ import RegionsUpdateForm from './RegionsUpdateForm';
 import { faNum } from '@/app/util';
 import Link from 'next/link';
 
-export default function RegionsTable() {
+export default function RegionsTable({permission}: {permission: {update: boolean, delete: boolean}}) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<Region>();
@@ -151,7 +151,10 @@ export default function RegionsTable() {
         );
       },
     },
-    {
+  ];
+
+  (permission.update || permission.delete) &&
+  columns.push({
       id: 'actions',
       header: 'عملیات',
       enableSorting: false,
@@ -160,6 +163,7 @@ export default function RegionsTable() {
 
         return (
           <div className="flex items-center justify-start gap-2.5">
+            {permission.update && (
             <button
               type="button"
               title="ویرایش منطقه"
@@ -169,7 +173,8 @@ export default function RegionsTable() {
               <Pencil size={17} />
               <span>ویرایش</span>
             </button>
-
+            )}
+            {permission.delete && (
             <button
               type="button"
               title="حذف منطقه"
@@ -179,11 +184,11 @@ export default function RegionsTable() {
               <Trash2 size={17} />
               <span>حذف</span>
             </button>
+            )}
           </div>
         );
       },
-    },
-  ];
+    })
 
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
@@ -212,7 +217,7 @@ export default function RegionsTable() {
           }}
         />
       )}
-
+      {permission.update && (
       <Dialog
         open={isEditDialogOpen}
         onOpenChange={(open) => {
@@ -228,7 +233,8 @@ export default function RegionsTable() {
           isOpen={isEditDialogOpen}
         />
       </Dialog>
-
+      )}
+      {permission.delete && (
       <DialogPopup
         open={isDeleteDialogOpen}
         onOpenChange={handleCloseDeleteDialog}
@@ -238,6 +244,7 @@ export default function RegionsTable() {
         isLoading={deleteRegionMutation.isPending}
         onConfirm={handleConfirmDelete}
       />
+      )}
     </div>
   );
 }
