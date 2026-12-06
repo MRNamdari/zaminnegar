@@ -5,20 +5,15 @@ z.config(fa());
 
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { Geist, Geist_Mono } from 'next/font/google';
+import LocalFont from 'next/font/local'
 import './globals.css';
 import { ToastProvider } from '@/app/_components/providers/ToastProvider';
 import { GlobalScrollbarController } from '@/app/_components/providers/GlobalScrollbarController';
 import { QueryProviders } from './_lib/QueryProviders';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+const yekanX = LocalFont({
+  src: '../../public/fonts/IRANYekanXVF.woff',
+  variable: '--font-yekanx',
 });
 
 export const metadata: Metadata = {
@@ -34,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <html
         lang="fa"
         suppressHydrationWarning
-        className={`"h-svh ${geistSans.variable} ${geistMono.variable} h-full antialiased `}
+        className={`"h-svh ${yekanX.variable} h-full antialiased `}
       >
         <head>
           <Script src='apply-prefered-color-scheme.js'></Script>
