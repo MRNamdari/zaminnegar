@@ -403,7 +403,7 @@ function IndeterminateCheckbox({
   );
 }
 
-export default function AccessManagementTable() {
+export default function AccessManagementTable({permission}: {permission: {create: boolean, update: boolean, delete: boolean, read: boolean}}) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [selectedRole, setSelectedRole] = useState<Role>();
@@ -484,7 +484,10 @@ export default function AccessManagementTable() {
         <span>{faNum(getValue<number>())}</span>
       ),
     },
-    {
+  ];
+
+  (permission.update || permission.delete || permission.read) &&
+  columns.push({
       id: 'actions',
       header: 'عملیات',
       enableSorting: false,
@@ -506,6 +509,8 @@ export default function AccessManagementTable() {
               <Eye size={17} />
               <span>مشاهده دسترسی‌ها</span>
             </button>
+
+            {permission.update && (
             <button
               type="button"
               title={`ویرایش نقش ${roleDisplayName(role)}`}
@@ -521,6 +526,8 @@ export default function AccessManagementTable() {
               <Pencil size={17} />
               <span>ویرایش</span>
             </button>
+            )}
+            {permission.delete && (
             <button
               type="button"
               title={`حذف نقش ${roleDisplayName(role)}`}
@@ -534,11 +541,11 @@ export default function AccessManagementTable() {
               <Trash2 size={17} />
               <span>حذف</span>
             </button>
+            )}
           </div>
         );
       },
-    },
-  ];
+    })
 
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
@@ -630,7 +637,7 @@ export default function AccessManagementTable() {
             دریافت فهرست دسترسی‌ها با خطا مواجه شد.
           </p>
         )}
-
+        {permission.create && (
         <button
           type="button"
           title="افزودن نقش"
@@ -640,6 +647,7 @@ export default function AccessManagementTable() {
         >
           <Plus className="text-black-fixed" />
         </button>
+        )}
 
         <RoleEditorDialog
           key={editorSession}
@@ -660,6 +668,8 @@ export default function AccessManagementTable() {
           }}
           onSave={handleSave}
         />
+
+        {permission.delete && (
         <DialogPopup
           open={isDeleteDialogOpen}
           onOpenChange={(open) => {
@@ -672,6 +682,7 @@ export default function AccessManagementTable() {
           isLoading={deleteRoleMutation.isPending}
           onConfirm={handleDeleteRole}
         />
+        )}
       </div>
     </>
   );
