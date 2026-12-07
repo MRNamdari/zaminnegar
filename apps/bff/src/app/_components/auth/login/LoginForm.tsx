@@ -28,6 +28,7 @@ import { api } from '@/app/_lib/api.client';
 
 import SelectProject from '../SelectProject';
 import AuthTransitionScreen from '../AuthTransitionScreen';
+import ForgotPass from '../ForgotPass';
 
 z.config(fa());
 
@@ -35,6 +36,7 @@ export default function LoginForm() {
   const router = useRouter();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isForgotPassOpen, setIsForgotPassOpen] = useState(false);
   const [isSelectingProject, setIsSelectingProject] = useState(false);
   const [isNavigationPending, startNavigation] = useTransition();
 
@@ -185,9 +187,24 @@ export default function LoginForm() {
             )}
           </form.AppField>
 
-          <form.SubmitButton />
+          <form.SubmitButton label='ورود' />
         </form.AppForm>
       </form>
+      <div
+        className="mt-5 w-full cursor-pointer"
+        dir="rtl"
+        role="button"
+        tabIndex={0}
+        onClick={() => setIsForgotPassOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            setIsForgotPassOpen(true);
+          }
+        }}
+      >
+        گذرواژه خود را فراموش کرده‌ام.
+      </div>
 
       {/* Project Selection */}
       <SelectProject
@@ -199,6 +216,11 @@ export default function LoginForm() {
         error={error instanceof Error ? error.message : undefined}
         onRetry={refetch}
         onSelect={handleSelectProject}
+      />
+
+      <ForgotPass
+        open={isForgotPassOpen}
+        onOpenChange={setIsForgotPassOpen}
       />
     </motion.div>
   );
