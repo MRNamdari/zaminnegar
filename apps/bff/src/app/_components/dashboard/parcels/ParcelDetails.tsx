@@ -268,8 +268,8 @@ function GeneralInfo({ data }: { data: ParcelDetailResponseDto }) {
             className="col-start-3 p-4 rounded-xl bg-surface row-start-2 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
-              <span className="text-sm">پروژه</span>
-              <LayoutGrid />
+              <span className="text-sm">منطقه</span>
+              <VectorPolygon />
             </div>
 
             <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
