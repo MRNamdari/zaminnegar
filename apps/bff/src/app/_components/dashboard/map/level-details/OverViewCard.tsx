@@ -4,7 +4,7 @@ import {
   RegionDetailResponseDto,
   BlockDetailResponseDto,
 } from '@zaminnegar/api-client';
-import { SvgPolygon } from '../../SvgPolygon';
+import { SvgPolygon, toSvgPolygon } from '../../SvgPolygon';
 import { easeInOut, motion } from 'motion/react';
 
 type FeatureDetails =
@@ -58,7 +58,7 @@ export default function OverViewCard({ data, level }: CardOverViewProps) {
       </div>
       <div className=" w-32 h-32">
         <SvgPolygon
-          polygon={data.boundary.geometry}
+          polygon={toSvgPolygon(data.boundary?.geometry)!}
           className={
             level === 'parcel'
               ? 'fill-map-yellow/20 stroke-map-yellow'
