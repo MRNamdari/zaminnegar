@@ -26,11 +26,11 @@ export function buildStyle(basemap: Basemap, tilesBaseUrl: string): StyleSpecifi
         tiles: [`${base}/{z}/{y}/{x}`],
         tileSize: 256,
         maxzoom: 19,
-        attribution: "Esri, Maxar, Earthstar Geographics",
       },
       // Two sources over the same tiles: MapLibre recommends not sharing one DEM source
       // between `terrain` and `hillshade`.
-      terrain: { ...elevation, attribution: "Terrain Tiles on AWS (Mapzen, NASA, USGS, and others)" },
+      terrain: { ...elevation, 
+      },
       "hillshade-dem": elevation,
     },
     layers: [
