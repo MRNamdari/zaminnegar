@@ -43,7 +43,7 @@ export function DeleteRegionBox({region}: {region: RegionDetailResponseDto}) {
       title="حذف منطقه"
       name={region.name}
       open={isOpen}
-      description="با حذف این منطقه، اطلاعات آن از پروژه حذف خواهد شد."
+      description={region.description}
       confirmText="حذف منطقه"
       onOpenChange={setIsOpen}
     />
