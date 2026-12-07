@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         className={`"h-svh ${yekanX.variable} h-full antialiased `}
       >
         <head>
-          <Script src='apply-prefered-color-scheme.js'></Script>
+          <Script src='/apply-prefered-color-scheme.js'></Script>
         </head>
         <body className="h-svh overflow-hidden bg-surface text-foreground">
           {children}
