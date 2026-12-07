@@ -1,13 +1,11 @@
 'use client';
 
 import {
-  LayoutGrid,
   LayoutPanelLeft,
   LayoutPanelTop,
   ListChevronsDownUp,
+  LucideVectorPolygon,
   TextInitial,
-  VectorPolygon,
-  VectorPolygonIcon,
 } from 'lucide-react';
 import { EditFeatureButton } from '../feature-details/EditFeatureButton';
 import { TabsFeature } from '../feature-details/TabsFeature';
@@ -202,7 +200,7 @@ function GeneralInfo({ data }: { data: BlockDetailResponseDto }) {
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">منطقه</span>
-              <LayoutGrid />
+              <LucideVectorPolygon />
             </div>
 
             <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
