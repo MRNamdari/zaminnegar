@@ -13,6 +13,7 @@ import {
 import { Paginator } from './Paginator';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { easeInOut, motion } from 'motion/react';
+import { containerVariants, itemVariants } from '../../animation-variants';
 
 export const BASIC_TABLE_FEATURES = tableFeatures({
   rowSortingFeature,
@@ -114,7 +115,7 @@ export function Table<TData extends RowData>({
             <tr className="h-2.5"></tr>
           </thead>
 
-          <tbody aria-busy={isLoading}>
+          <motion.tbody variants={containerVariants} animate='visible' aria-busy={isLoading}>
             {isLoading ? (
               <TableSkeleton columns={Math.max(1, columns.length)} />
             ) : rows.length === 0 ? (
@@ -129,22 +130,7 @@ export function Table<TData extends RowData>({
             ) : (
               rows.map((row, index) => (
                 <motion.tr
-                  initial={{
-                    opacity: 0,
-                    scale: 0.95,
-                  }}
-                  animate={{
-                    scale: 1,
-                    opacity: 1,
-                  }}
-                  transition={{
-                    duration: 0.4,
-                    ease: easeInOut,
-                    damping: 20,
-                    stiffness: 300,
-                    type: 'spring',
-                    delay: index * 0.12,
-                  }}
+                  variants={itemVariants}
                   key={row.id}
                   onClick={
                     onRowClick ? () => onRowClick(row.original) : undefined
@@ -162,7 +148,7 @@ export function Table<TData extends RowData>({
                 </motion.tr>
               ))
             )}
-          </tbody>
+          </motion.tbody>
         </table>
         {pagination && onPageChange && (
           <Paginator {...pagination} onPageChange={onPageChange} />
