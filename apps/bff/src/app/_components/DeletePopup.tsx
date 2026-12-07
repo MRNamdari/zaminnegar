@@ -80,7 +80,7 @@ export default function DialogPopup({
           type="submit"
           form={dialogFormId}
           disabled={loading}
-          className="w-full rounded-lg bg-action-error p-4 font-medium text-white hover:bg-action-error/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full cursor-pointer rounded-lg bg-action-error p-4 font-medium text-white hover:bg-action-error/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? 'در حال حذف...' : confirmText}
         </button>
