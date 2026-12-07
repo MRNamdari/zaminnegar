@@ -153,8 +153,8 @@ function GeneralInfo({ data }: { data: RegionDetailResponseDto }) {
 
           <div className="GEOM mx-auto text-action-primary">
             <SvgPolygon
-              width="250"
-              height="250"
+              width="200"
+              height="200"
               className="fill-action-primary/20 stroke-action-primary stroke-2"
               polygon={toSvgPolygon(data.boundary.geometry)!}
             />
