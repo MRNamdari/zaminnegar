@@ -1,415 +1,207 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Map, Pen } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'react-toastify';
-import type {
-  UpdateBlockDto,
-  UpdateOwnerDto,
-  UpdateParcelDto,
-  UpdateRegionDto,
-} from '@zaminnegar/api-client';
-import { Dialog } from '@/app/_components/Dialog';
-import BlocksUpdateForm from '@/app/_components/dashboard/blocks/BlocksUpdateForm';
-import ParcelsUpdateForm from '@/app/_components/dashboard/parcels/ParcelsUpdateForm';
-import type { ParcelOwnershipShare } from '@/app/_components/dashboard/parcels/ParcelOwnershipEditor';
-import RegionsUpdateForm from '@/app/_components/dashboard/regions/RegionsUpdateForm';
-import { saveParcelOwnerships } from '@/app/_components/dashboard/parcels/parcel-ownership-actions';
-import OwnersUpdateForm from '@/app/_components/dashboard/owners/owners-forms/OwnersUpdateForm';
-import type { OwnerParcelShare } from '@/app/_components/dashboard/owners/owners-forms/OwnerParcelsStep';
-import { saveOwnerParcelShares } from '@/app/_components/dashboard/owners/owner-parcel-actions';
-import { useUpdateBlockMutation } from '@/app/features/blocks/mutation';
-import { useUpdateOwnerMutation } from '@/app/features/owners/mutation';
-import { useUpdateParcelMutation } from '@/app/features/parcels/mutation';
-import { useUpdateRegionMutation } from '@/app/features/regions/mutation';
-import { api } from '@/app/_lib/api.client';
-import { easeInOut, motion } from 'motion/react';
 import {
-  FeatureInfoPanel,
-  FeatureRelatedPanels,
-  FeatureTabList,
-  type FeatureDetailsBoxProps,
-  type FeatureTab,
-} from './FeatureDetailsPanels';
+  BookOpenText,
+  LayoutPanelLeft,
+  LayoutPanelTop,
+  ListChevronsDownUp,
+  Map,
+  Pen,
+  TextInitial,
+  VectorPolygon,
+} from 'lucide-react';
+import { TabsFeature } from './TabsFeature';
+import { EditFeatureButton } from './EditFeatureButton';
 
-export default function FeatureDetailsBox(props: FeatureDetailsBoxProps) {
-  const { data, level } = props;
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const updateBlockMutation = useUpdateBlockMutation();
-  const updateOwnerMutation = useUpdateOwnerMutation();
-  const updateParcelMutation = useUpdateParcelMutation();
-  const updateRegionMutation = useUpdateRegionMutation();
-  const [activeTab, setActiveTab] = useState<FeatureTab>('info');
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [editStep, setEditStep] = useState<0 | 1>(0);
-  const isRegion = level === 'region';
-  const isParcel = level === 'parcel';
-  const isOwner = level === 'owner';
-  const featureName =
-    level === 'region'
-      ? 'منطقه'
-      : level === 'block'
-        ? 'بلوک'
-        : level === 'parcel'
-          ? 'قطعه'
-          : 'مالک';
-  const blocks = props.level === 'region' ? props.blocks : [];
-  const parcels =
-    props.level === 'region'
-      ? props.parcels
-      : props.level === 'block'
-        ? props.data.parcels
-        : [];
-  const ownerships = props.level === 'parcel' ? props.data.ownerships : [];
-  const ownerParcels = props.level === 'owner' ? props.parcels : [];
-  const tabs: { id: FeatureTab; label: string; count?: number }[] = [
-    { id: 'info', label: `اطلاعات ${featureName}` },
-    ...(isRegion
-      ? [{ id: 'blocks' as const, label: 'لیست بلوک‌ها', count: blocks.length }]
-      : []),
-    ...(isParcel
-      ? [
-          {
-            id: 'owners' as const,
-            label: 'مالکان قطعه',
-            count: ownerships.length,
-          },
-        ]
-      : isOwner
-        ? [
-            {
-              id: 'parcels' as const,
-              label: 'قطعه‌های مالک',
-              count: ownerParcels.length,
-            },
-          ]
-        : [
-            {
-              id: 'parcels' as const,
-              label: 'لیست قطعه‌ها',
-              count: parcels.length,
-            },
-          ]),
-  ];
+export default function FeatureDetailsBox() {
+  const [activeTab, setActiveTab] = useState<'info' | 'parcels'>('info');
 
-  const invalidateFeatureQueries = async () => {
-    const detailQueryKey =
-      level === 'region'
-        ? api.get('/regions/{id}/detail', { path: { id: data.id } })
-            .queryOptions.queryKey
-        : level === 'block'
-          ? api.get('/blocks/{id}/detail', { path: { id: data.id } })
-              .queryOptions.queryKey
-          : level === 'parcel'
-            ? api.get('/parcels/{id}/detail', { path: { id: data.id } })
-                .queryOptions.queryKey
-            : api.get('/owners/{id}', { path: { id: data.id } }).queryOptions
-                .queryKey;
-    const listQueryKey =
-      level === 'region'
-        ? api.get('/regions').queryOptions.queryKey
-        : level === 'block'
-          ? api.get('/blocks').queryOptions.queryKey
-          : level === 'parcel'
-            ? api.get('/parcels').queryOptions.queryKey
-            : api.get('/owners').queryOptions.queryKey;
-    const invalidations = [
-      queryClient.invalidateQueries({ queryKey: listQueryKey }),
-      queryClient.invalidateQueries({ queryKey: detailQueryKey }),
-      queryClient.invalidateQueries({
-        queryKey: ['map-editor', 'features', data.projectId],
-      }),
-    ];
-
-    if (level === 'parcel') {
-      invalidations.push(
-        queryClient.invalidateQueries({
-          queryKey: api.get('/parcels/{id}/owners', {
-            path: { id: data.id },
-          }).queryOptions.queryKey,
-        }),
-      );
-    }
-    if (level === 'owner') {
-      invalidations.push(
-        queryClient.invalidateQueries({
-          queryKey: api.get('/owners/{id}/parcels', {
-            path: { id: data.id },
-          }).queryOptions.queryKey,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: api.get('/parcels').queryOptions.queryKey,
-        }),
-      );
-    }
-
-    await Promise.all(invalidations);
-  };
-
-  const closeEditDialog = () => {
-    setIsEditDialogOpen(false);
-    setEditStep(0);
-  };
-
-  const finishUpdate = async (successMessage: string) => {
-    await invalidateFeatureQueries();
-    closeEditDialog();
-    toast.success(successMessage);
-    router.refresh();
-  };
-
-  const handleUpdateBlock = async (value: UpdateBlockDto) => {
-    if (level !== 'block') return;
-
-    const result = await updateBlockMutation.mutateAsync({
-      id: data.id,
-      value,
-    });
-    if (!result.success) {
-      toast.error(result.message);
-      return;
-    }
-
-    await finishUpdate('بلوک با موفقیت ویرایش شد');
-  };
-
-  const handleUpdateRegion = async (value: UpdateRegionDto) => {
-    if (level !== 'region') return;
-
-    const result = await updateRegionMutation.mutateAsync({
-      id: data.id,
-      value,
-    });
-    if (!result.success) {
-      toast.error(result.message);
-      return;
-    }
-
-    await finishUpdate('منطقه با موفقیت ویرایش شد');
-  };
-
-  const handleUpdateParcel = async (
-    value: UpdateParcelDto,
-    nextOwnerships: ParcelOwnershipShare[],
-    initialOwnerships: ParcelOwnershipShare[],
-  ) => {
-    if (props.level !== 'parcel') return;
-
-    const parcelId = props.data.id;
-    try {
-      const result = await updateParcelMutation.mutateAsync({
-        id: parcelId,
-        value,
-      });
-      if (!result.success) {
-        toast.error(result.message);
-        return;
-      }
-
-      try {
-        await saveParcelOwnerships(parcelId, initialOwnerships, nextOwnerships);
-      } catch (error) {
-        console.error('خطا در ذخیره مالکین قطعه:', error);
-        await invalidateFeatureQueries();
-        closeEditDialog();
-        toast.error(
-          `اطلاعات قطعه ذخیره شد، اما بروزرسانی مالکین کامل نشد${
-            error instanceof Error ? `: ${error.message}` : '.'
-          }`,
-        );
-        return;
-      }
-
-      await finishUpdate('اطلاعات قطعه و مالکین با موفقیت ویرایش شد');
-    } catch (error) {
-      console.error('خطا در ویرایش قطعه:', error);
-      toast.error(
-        error instanceof Error ? error.message : 'ویرایش قطعه ناموفق بود.',
-      );
-    }
-  };
-
-  const handleUpdateOwner = async (
-    value: UpdateOwnerDto,
-    shares: OwnerParcelShare[],
-    initialShares: OwnerParcelShare[],
-  ) => {
-    if (props.level !== 'owner') return;
-
-    const ownerId = props.data.id;
-    try {
-      const result = await updateOwnerMutation.mutateAsync({
-        id: ownerId,
-        value,
-      });
-      if (!result?.success) {
-        toast.error(result?.message ?? 'ویرایش مالک با خطا مواجه شد');
-        return;
-      }
-
-      try {
-        await saveOwnerParcelShares(ownerId, initialShares, shares);
-      } catch (error) {
-        console.error('خطا در ذخیره سهم قطعه‌های مالک:', error);
-        await invalidateFeatureQueries();
-        closeEditDialog();
-        router.refresh();
-        toast.error(
-          `اطلاعات مالک ذخیره شد، اما بروزرسانی قطعه‌ها کامل نشد${
-            error instanceof Error ? `: ${error.message}` : '.'
-          }`,
-        );
-        return;
-      }
-
-      await finishUpdate('اطلاعات مالک و قطعه‌های او با موفقیت ویرایش شد');
-    } catch (error) {
-      console.error('خطا در ویرایش مالک:', error);
-      toast.error(
-        error instanceof Error ? error.message : 'ویرایش مالک با خطا مواجه شد',
-      );
-    }
-  };
+  const tabClassName = (tab: 'info' | 'parcels') =>
+    `p-4 rounded-xl flex items-center gap-3 cursor-pointer transition duration-300 ${
+      activeTab === tab
+        ? 'bg-action-secondary text-white'
+        : 'bg-surface hover:bg-surface-hover/60'
+    }`;
 
   return (
     <div dir="rtl" className="bg-background p-4 rounded-xl">
-      <div className="flex items-center justify-between gap-2">
-        <motion.div
-          initial={{
-            opacity: 0,
-            scale: 0.95,
-          }}
-          animate={{
-            scale: 1,
-            opacity: 1,
-          }}
-          transition={{
-            duration: 0.4,
-            ease: easeInOut,
-            damping: 20,
-            stiffness: 300,
-            type: 'spring',
-            delay: 0.2,
-          }}
-          className="flex items-center gap-4"
-        >
-          <FeatureTabList
-            level={level}
-            activeTab={activeTab}
-            tabs={tabs}
-            onSelect={setActiveTab}
-          />
-          {level !== 'owner' && (
-            <button
-              type="button"
-              onClick={() =>
-                router.push(`/map?select=${encodeURIComponent(data.id)}`)
-              }
-              className="p-4 rounded-xl flex items-center gap-3 cursor-pointer bg-surface hover:bg-surface-hover/60 transition duration-300"
-            >
-              <Map />
-              <span className="font-normal">رفتن به نقشه</span>
-            </button>
-          )}
-        </motion.div>
-        <motion.button
-          initial={{
-            opacity: 0,
-            scale: 0.95,
-          }}
-          animate={{
-            scale: 1,
-            opacity: 1,
-          }}
-          transition={{
-            duration: 0.4,
-            ease: easeInOut,
-            damping: 20,
-            stiffness: 300,
-            type: 'spring',
-            delay: 0.2,
-          }}
-          type="button"
-          onClick={() => {
-            setEditStep(0);
-            setIsEditDialogOpen(true);
-          }}
-          className="flex items-center gap-2 p-4 rounded-xl bg-action-primary cursor-pointer text-black-fixed"
-        >
-          <Pen size={18} />
-          <span className="font-normal">ویرایش {featureName}</span>
-        </motion.button>
-      </div>
-      <Dialog
-        open={isEditDialogOpen}
-        onOpenChange={(open) => {
-          setIsEditDialogOpen(open);
-          if (!open) setEditStep(0);
-        }}
-        title={
-          isParcel && editStep === 1
-            ? 'مالکان قطعه'
-            : isOwner && editStep === 1
-              ? 'قطعه‌های مالک'
-              : `ویرایش ${featureName}`
-        }
-        description={
-          isParcel && editStep === 1
-            ? 'مالکان و درصد سهم هرکدام را مشخص کنید.'
-            : isOwner && editStep === 1
-              ? 'قطعه‌ها و درصد سهم مالک را مشخص کنید.'
-              : `ویرایش اطلاعات ${featureName} ${data.name}`
+      <TabsFeature
+      editButton={<EditFeatureButton label='Block'/>}
+        items={[
+          { icon: LayoutPanelLeft, label: 'Block Details' },
+          { icon: LayoutPanelTop, label: "Block's Parcels", badge: 5 },
+        ]}
+      >
+        {[<div>Hiiii!</div>, <div>Byeee!</div>]}
+      </TabsFeature>
+
+      {/* Block Information */}
+      <div
+        role="tabpanel"
+        hidden={activeTab !== 'info'}
+        className={
+          activeTab === 'info'
+            ? 'mt-10 w-full grid grid-cols-12 gap-4'
+            : 'hidden'
         }
       >
-        {props.level === 'region' ? (
-          <RegionsUpdateForm
-            region={props.data}
-            onUpdate={handleUpdateRegion}
-            isOpen={isEditDialogOpen}
-          />
-        ) : props.level === 'block' ? (
-          <BlocksUpdateForm
-            block={props.data}
-            onUpdate={handleUpdateBlock}
-            isOpen={isEditDialogOpen}
-          />
-        ) : props.level === 'parcel' ? (
-          <ParcelsUpdateForm
-            parcel={props.data}
-            onUpdate={handleUpdateParcel}
-            onStepChange={setEditStep}
-            isOpen={isEditDialogOpen}
-            isSubmitting={updateParcelMutation.isPending}
-          />
-        ) : (
-          <OwnersUpdateForm
-            owner={props.data}
-            onUpdate={handleUpdateOwner}
-            onStepChange={setEditStep}
-            isOpen={isEditDialogOpen}
-            isSubmitting={updateOwnerMutation.isPending}
-          />
-        )}
-      </Dialog>
-      <FeatureInfoPanel
-        {...props}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        blockCount={blocks.length}
-        parcelCount={parcels.length}
-        ownerCount={ownerships.length}
-      />
-      <FeatureRelatedPanels
-        {...props}
-        activeTab={activeTab}
-        blocks={blocks}
-        parcels={parcels}
-        ownerParcels={ownerParcels}
-        ownerships={ownerships}
-      />
+        <div className="right-box col-span-8">
+          <div className="flex flex-col gap-2 mb-3">
+            <h2 className="font-bold text-2xl">مشخصات بلوک</h2>
+            <p>اطلاعات شناسایی و محدوده این بلوک</p>
+          </div>
+
+          <div className="grid grid-cols-3 grid-rows-2 gap-4">
+            <div className="col-span-3 p-4 rounded-xl bg-surface col-start-1 row-start-1 flex flex-col justify-between font-normal">
+              <div className="flex items-center gap-2 font-normal">
+                <TextInitial className="stroke-1" />
+                <span className="text-sm">کد بلوک</span>
+              </div>
+
+              <span className="break-all text-lg">BLK-1001</span>
+            </div>
+
+            <div className="col-start-1 p-4 rounded-xl bg-surface row-start-2">
+              <div className="flex items-center gap-2 font-normal">
+                <VectorPolygon className="stroke-1" />
+                <span className="text-sm">منطقه</span>
+              </div>
+
+              <strong className="mt-5 block font-bold text-xl">
+                منطقه شمالی
+              </strong>
+            </div>
+
+            <div className="col-start-3 p-4 rounded-xl bg-surface row-start-2">
+              <div className="flex items-center gap-2 font-normal">
+                <LayoutPanelTop className="stroke-1" />
+                <span className="text-sm">تعداد قطعات</span>
+              </div>
+
+              <strong className="mt-5 block font-bold text-3xl">۳ قطعه</strong>
+            </div>
+
+            <div className="col-start-2 p-4 rounded-xl bg-surface row-start-2">
+              <div className="flex items-center gap-2 font-normal">
+                <ListChevronsDownUp className="stroke-1" />
+                <span className="text-sm">نام بلوک</span>
+              </div>
+
+              <div className="flex items-center justify-between mt-5">
+                <strong className="block font-bold text-xl">
+                  بلوک شماره یک
+                </strong>
+
+                <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
+                  فعال
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Area */}
+        <div className="left-box col-span-4 h-full">
+          <div className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl">
+            <div className="flex items-center gap-2">
+              <span className="p-2 rounded-lg bg-coal-fixed text-action-primary">
+                <LayoutPanelLeft />
+              </span>
+
+              <span className="font-normal text-md text-white">
+                مساحت کل بلوک
+              </span>
+            </div>
+
+            <div className="GEOM mx-auto text-action-primary">
+              <VectorPolygon
+                aria-label="شکل محدوده بلوک"
+                size={96}
+                strokeWidth={1}
+              />
+            </div>
+
+            <div className="flex items-center gap-4">
+              <h3 className="text-4xl text-action-primary font-bold">۱۲,۵۰۰</h3>
+
+              <span className="text-white font-normal text-lg">متر مربع</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Parcels List */}
+      <div
+        role="tabpanel"
+        hidden={activeTab !== 'parcels'}
+        className={
+          activeTab === 'parcels' ? 'mt-10 flex flex-col gap-2.5' : 'hidden'
+        }
+      >
+        <h2 className="font-bold text-2xl">لیست قطعه‌های بلوک</h2>
+
+        <p>قطعه‌های وابسته به این بلوک</p>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {/* Parcel 1 */}
+          <article className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4">
+            <div className="flex min-w-0 flex-col gap-3">
+              <h3 className="truncate font-semibold">قطعه شماره یک</h3>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm">۴,۵۰۰ متر مربع</span>
+
+                <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
+                  فعال
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-center rounded-xl bg-black-fixed p-4 text-action-primary">
+              <VectorPolygon size={48} strokeWidth={1} />
+            </div>
+          </article>
+
+          {/* Parcel 2 */}
+          <article className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4">
+            <div className="flex min-w-0 flex-col gap-3">
+              <h3 className="truncate font-semibold">قطعه شماره دو</h3>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm">۳,۰۰۰ متر مربع</span>
+
+                <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-red-500/10 text-red-600">
+                  غیرفعال
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-center rounded-xl bg-black-fixed p-4 text-action-primary">
+              <VectorPolygon size={48} strokeWidth={1} />
+            </div>
+          </article>
+
+          {/* Parcel 3 */}
+          <article className="flex items-center justify-between gap-4 rounded-xl bg-surface p-4">
+            <div className="flex min-w-0 flex-col gap-3">
+              <h3 className="truncate font-semibold">قطعه شماره سه</h3>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm">۵,۰۰۰ متر مربع</span>
+
+                <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
+                  فعال
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-center rounded-xl bg-black-fixed p-4 text-action-primary">
+              <VectorPolygon size={48} strokeWidth={1} />
+            </div>
+          </article>
+        </div>
+      </div>
     </div>
   );
 }
