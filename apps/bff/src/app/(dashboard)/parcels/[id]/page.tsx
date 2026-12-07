@@ -1,6 +1,13 @@
+import { DeleteParcelBox } from '@/app/_components/dashboard/parcels/DeleteParcelBox';
+import { ParcleDetails } from '@/app/_components/dashboard/parcels/ParcelDetails';
 import { getServerApi } from '@/app/_lib/api.server';
-import DeleteFeatureBox from '@/app/_components/dashboard/feature-details/DeleteFeatureBox';
-import FeatureDetailsBox from '@/app/_components/dashboard/feature-details/FeatureDetailsBox';
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query';
+
+export const instant = false;
 
 export default async function Page({
   params,
@@ -8,19 +15,23 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const data = await getServerApi().client.get('/parcels/{id}/detail', {
-    path: { id },
-  });
+  const queryClient = new QueryClient();
+
+  const [parcle] = await Promise.all([
+    queryClient.query(
+      getServerApi().get('/parcels/{id}/detail', { path: { id } }).queryOptions,
+    ),
+    queryClient.query(
+      getServerApi().get('/parcels/{id}/owners', { path: { id } }).queryOptions,
+    ),
+  ] as const);
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <FeatureDetailsBox key={data.id} data={data} level="parcel" />
-      <DeleteFeatureBox
-        id={data.id}
-        name={data.name}
-        level="parcel"
-        description="پیش از حذف، اطلاعات این قطعه و سهم مالکان آن را بررسی کنید."
-      />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <ParcleDetails id={id} />
+        <DeleteParcelBox parcel={parcle} />
+      </HydrationBoundary>
     </div>
   );
 }
