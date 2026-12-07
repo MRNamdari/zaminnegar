@@ -32,7 +32,9 @@ export const editorConfigSchema = z.object({
       bounds: z
         .tuple([z.number(), z.number(), z.number(), z.number()])
         .optional(),
-      basemap: z.enum(['satellite', 'streets']).default('satellite'),
+      basemap: z.enum(['satellite']).default('satellite'),
+      /** Base URL of the cached tile API (imagery at `{base}/{z}/{y}/{x}`, elevation at `{base}/elevation/{z}/{x}/{y}`). */
+      tilesBaseUrl: z.url().default('http://localhost:3000/api/tiles'),
       /** Overrides `basemap` with a remote MapLibre style document. */
       styleUrl: z.url().optional(),
       // .default('https://static.neshan.org/sdk/maplibre/styles/light.json'),

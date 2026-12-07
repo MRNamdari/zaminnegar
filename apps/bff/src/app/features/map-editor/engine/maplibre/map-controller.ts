@@ -23,7 +23,7 @@ export interface MapController {
 const MINIMAP_ZOOM_OFFSET = 4;
 
 /** Served from `public/` by `scripts/copy-maplibre-worker.mjs`; see docs/ARCHITECTURE.md. */
-export const MAPLIBRE_WORKER_URL = '/maplibre-gl-worker.mjs';
+export const MAPLIBRE_WORKER_URL = 'maplibre-gl-worker.mjs';
 
 /** Owns the MapLibre instance (and the overview map). Nothing outside `engine/` touches MapLibre directly. */
 export function createMapController(
@@ -55,7 +55,7 @@ export function createMapController(
     } else {
       map = new MapLibreMap({
         container,
-        style: config.map.styleUrl ?? buildStyle(config.map.basemap),
+        style: config.map.styleUrl ?? buildStyle(config.map.basemap, config.map.tilesBaseUrl),
         center: config.map.center,
         zoom: config.map.zoom,
         minZoom: config.map.minZoom,
@@ -72,22 +72,6 @@ export function createMapController(
   const handleRotate = () => onBearingChange(map.getBearing());
 
   map.on('load', () => {
-    map.addSource('esri-satellite-cached', {
-      type: 'raster',
-      tiles: ['http://localhost:3000/api/tiles/{z}/{y}/{x}'],
-      tileSize: 256,
-      minzoom: 0,
-      maxzoom: 19,
-    });
-
-    map.addLayer({
-      id: 'esri-satellite-cached-layer',
-      type: 'raster',
-      source: 'esri-satellite-cached',
-      layout: {
-        visibility: 'visible',
-      },
-    });
     if (config.map.useNeshan) {
       map.addSource('neshan-satellite', {
         type: 'raster',
@@ -152,7 +136,7 @@ export function createMapController(
       toggle(map.dragRotate, next.map.interactions.dragRotate);
       toggle(map.keyboard, next.map.interactions.keyboard);
       if (!next.map.styleUrl && map.isStyleLoaded()) {
-        for (const id of ['satellite', 'streets'] as const) {
+        for (const id of ['satellite'] as const) {
           map.setLayoutProperty(
             id,
             'visibility',
@@ -206,7 +190,7 @@ export function createMapController(
       const miniMap = new MapLibreMap({
         // apiKey: 'web.489ef5dc83244f5dafef41013ffe7fdd',
         container: target,
-        style: config.map.styleUrl ?? buildStyle(config.map.basemap),
+        style: config.map.styleUrl ?? buildStyle(config.map.basemap, config.map.tilesBaseUrl),
         center: map.getCenter(),
         zoom: Math.max(map.getZoom() - MINIMAP_ZOOM_OFFSET, 0),
         interactive: false,
