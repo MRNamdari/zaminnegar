@@ -20,3 +20,5 @@ export interface TileProvider {
 }
 export const TILE_STORAGE = Symbol("TILE_STORAGE");
 export const TILE_PROVIDER = Symbol("TILE_PROVIDER");
+export const ELEVATION_TILE_STORAGE = Symbol("ELEVATION_TILE_STORAGE");
+export const ELEVATION_TILE_PROVIDER = Symbol("ELEVATION_TILE_PROVIDER");

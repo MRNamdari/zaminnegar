@@ -18,6 +18,7 @@ import {
 } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { GetTileQuery } from './queries/get-tile.query';
+import { GetElevationTileQuery } from './queries/get-elevation-tile.query';
 import { TileParamsDto } from './dto/tile-params.dto';
 import { TileResult } from './queries/get-tile.handler';
 import { getTileImageContentType } from './domain/tile-image';
@@ -59,6 +60,39 @@ export class TilesController {
     const result = await this.queryBus.execute<GetTileQuery, TileResult>(
       new GetTileQuery(params.z, params.x, params.y, request.headers),
     );
+    await this.send(result, request, reply);
+  }
+
+  @Public()
+  @Get('elevation/:z/:x/:y')
+  @ApiOperation({
+    summary: 'Get a Terrarium-encoded elevation tile',
+    description:
+      'Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).',
+  })
+  @ApiParam({ name: 'z', type: Number, example: 10 })
+  @ApiParam({ name: 'x', type: Number, example: 536, description: 'Tile column' })
+  @ApiParam({ name: 'y', type: Number, example: 358, description: 'Tile row' })
+  @ApiProduces('image/png')
+  @ApiOkResponse({ description: 'Terrarium PNG elevation tile' })
+  @ApiNotFoundResponse({ description: 'Tile does not exist' })
+  async getElevationTile(
+    @Param() params: TileParamsDto,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const result = await this.queryBus.execute<
+      GetElevationTileQuery,
+      TileResult
+    >(new GetElevationTileQuery(params.z, params.x, params.y));
+    await this.send(result, request, reply);
+  }
+
+  private async send(
+    result: TileResult,
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> {
     const contentType = getTileImageContentType(result.buffer);
     if (!contentType)
       throw new Error('Cached tile has an unsupported image format');

@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
@@ -11,17 +11,22 @@ import { StoredTile, TileStorage } from '../domain/tile.types';
 import { TileLockError } from '../errors/tile-lock.error';
 import { TileStorageError } from '../errors/tile-storage.error';
 
-@Injectable()
-export class FilesystemTileStorage implements TileStorage, OnModuleInit {
-  private readonly logger = new Logger(FilesystemTileStorage.name);
-  constructor(
-    @Inject(tilesConfig.KEY)
+/**
+ * Filesystem-backed cache for one tileset. Each tileset gets its own subclass
+ * (and therefore its own cache directory, lock directory and DI token).
+ */
+export abstract class FilesystemTileStorage implements TileStorage, OnModuleInit {
+  private readonly logger: Logger;
+  protected constructor(
     private readonly config: ConfigType<typeof tilesConfig>,
-  ) {}
+    private readonly cacheDir: string,
+  ) {
+    this.logger = new Logger(this.constructor.name);
+  }
   async onModuleInit(): Promise<void> {
     try {
-      await fs.mkdir(this.config.cacheDir, { recursive: true });
-      await fs.mkdir(path.join(this.config.cacheDir, '.locks'), {
+      await fs.mkdir(this.cacheDir, { recursive: true });
+      await fs.mkdir(path.join(this.cacheDir, '.locks'), {
         recursive: true,
       });
     } catch (error) {
@@ -32,7 +37,7 @@ export class FilesystemTileStorage implements TileStorage, OnModuleInit {
   }
   private file(coordinate: TileCoordinate): string {
     return path.join(
-      this.config.cacheDir,
+      this.cacheDir,
       'v2',
       String(coordinate.z),
       String(coordinate.x),
@@ -44,7 +49,7 @@ export class FilesystemTileStorage implements TileStorage, OnModuleInit {
   }
   private lockTarget(coordinate: TileCoordinate): string {
     return path.join(
-      this.config.cacheDir,
+      this.cacheDir,
       '.locks',
       `${createHash('sha256').update(coordinate.key).digest('hex')}.lock-target`,
     );

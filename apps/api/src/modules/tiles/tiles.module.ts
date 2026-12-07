@@ -2,8 +2,16 @@ import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { GetTileHandler } from './queries/get-tile.handler';
-import { TILE_PROVIDER, TILE_STORAGE } from './domain/tile.types';
-import { FilesystemTileStorage } from './storage/filesystem-tile.storage';
+import {
+  ELEVATION_TILE_PROVIDER,
+  ELEVATION_TILE_STORAGE,
+  TILE_PROVIDER,
+  TILE_STORAGE,
+} from './domain/tile.types';
+import { ImageryTileStorage } from './storage/imagery-tile.storage';
+import { ElevationTileStorage } from './storage/elevation-tile.storage';
+import { ElevationTileProvider } from './provider/elevation-tile.provider';
+import { GetElevationTileHandler } from './queries/get-elevation-tile.handler';
 import { TilesController } from './tiles.controller';
 import { EsriTileProvider } from './provider/esri-tile.provider';
 
@@ -12,10 +20,15 @@ import { EsriTileProvider } from './provider/esri-tile.provider';
   controllers: [TilesController],
   providers: [
     GetTileHandler,
-    FilesystemTileStorage,
+    GetElevationTileHandler,
+    ImageryTileStorage,
+    ElevationTileStorage,
     EsriTileProvider,
-    { provide: TILE_STORAGE, useExisting: FilesystemTileStorage },
+    ElevationTileProvider,
+    { provide: TILE_STORAGE, useExisting: ImageryTileStorage },
     { provide: TILE_PROVIDER, useExisting: EsriTileProvider },
+    { provide: ELEVATION_TILE_STORAGE, useExisting: ElevationTileStorage },
+    { provide: ELEVATION_TILE_PROVIDER, useExisting: ElevationTileProvider },
   ],
 })
 export class TilesModule {}

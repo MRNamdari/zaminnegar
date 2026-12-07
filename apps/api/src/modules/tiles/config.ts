@@ -28,4 +28,12 @@ export default registerAs('tiles', () => ({
   circuitResetMs: numberFromEnv('UPSTREAM_CIRCUIT_RESET_MS', 30000),
   lockWaitMs: numberFromEnv('LOCK_WAIT_MS', 15000),
   lockStaleMs: numberFromEnv('LOCK_STALE_MS', 120000),
+  // Elevation (Terrarium-encoded PNG) tileset
+  elevationCacheDir: path.resolve(
+    process.env.ELEVATION_TILE_CACHE_DIR ?? '../../.cache/elevation-tiles',
+  ),
+  elevationUpstreamUrl:
+    process.env.ELEVATION_UPSTREAM_URL ??
+    'https://s3.amazonaws.com/elevation-tiles-prod/terrarium',
+  elevationMaxZoom: numberFromEnv('ELEVATION_TILE_MAX_ZOOM', 15),
 }));
