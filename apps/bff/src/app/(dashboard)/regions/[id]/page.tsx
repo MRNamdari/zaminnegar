@@ -17,7 +17,7 @@ export default async function Page({
   const { id } = await params;
   const queryClient = new QueryClient();
   
-  const [region, blocks, parcels] = await Promise.all([
+  const [region] = await Promise.all([
     queryClient.query(
       getServerApi().get('/regions/{id}/detail', { path: { id } }).queryOptions,
     ),
