@@ -8,7 +8,7 @@ import {
 import { OtpDispatchResponseDto } from '../dto/otp-dispatch-response.dto';
 import { OtpPurpose } from '../entities/otp-challenge.entity';
 import { Action, Resource } from '../permissions';
-import { UserRepository } from '../repositories/user.repository';
+import { UserRepository } from '../../users/repositories/user.repository';
 import { OtpService, type IssuedOtp } from '../services/otp.service';
 import { PasswordService } from '../services/password.service';
 import { normalizeIranMobile } from '../utils/iran-phone';

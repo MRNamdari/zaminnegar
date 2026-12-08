@@ -4,7 +4,7 @@ import { AccessPolicyService } from '../abilities/access-policy.service';
 import { ActiveProjectResponseDto } from '../dto/active-project-response.dto';
 import { NotAuthenticatedError } from '../errors/not-authenticated.error';
 import { Action, Resource } from '../permissions';
-import { ProjectMemberRepository } from '../repositories/project-member.repository';
+import { ProjectMemberRepository } from '../../project-members/repositories/project-member.repository';
 import { SessionService } from '../services/session.service';
 import { ProjectNotFoundError } from '../../project/errors/project-not-found.error';
 import { SetActiveProjectCommand } from './set-active-project.command';

@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { OtpDispatchResponseDto } from '../dto/otp-dispatch-response.dto';
 import { OtpPurpose } from '../entities/otp-challenge.entity';
 import type { E164Phone } from '../auth.types';
-import { UserRepository } from '../repositories/user.repository';
+import { UserRepository } from '../../users/repositories/user.repository';
 import { OtpService, type IssuedOtp } from '../services/otp.service';
 import { otpSubjectKey, parseIdentifier } from '../utils/account-identifier';
 import { RequestPasswordResetCommand } from './request-password-reset.command';

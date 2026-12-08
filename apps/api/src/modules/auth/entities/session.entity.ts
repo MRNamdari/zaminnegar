@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn, Relation, Unique } from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
-import { User } from './user.entity';
+import { User } from '../../users/entities/user.entity';
 
 /**
  * The one active session of a user (`user_id` is unique). Only the SHA-256 of the opaque identifier is stored, so a

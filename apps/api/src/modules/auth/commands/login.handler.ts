@@ -5,7 +5,7 @@ import { AUTH_CONFIG, type AuthConfig } from '../auth.config';
 import { InvalidCredentialsError } from '../errors/invalid-credentials.error';
 import { PhoneNotVerifiedError } from '../errors/phone-not-verified.error';
 import { UserInactiveError } from '../errors/user-inactive.error';
-import { UserRepository } from '../repositories/user.repository';
+import { UserRepository } from '../../users/repositories/user.repository';
 import { PasswordService } from '../services/password.service';
 import { SessionService } from '../services/session.service';
 import { LoginCommand } from './login.command';

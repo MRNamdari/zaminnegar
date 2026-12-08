@@ -11,8 +11,11 @@ import { GeometryModule } from './modules/geometry/geometry.module';
 import { MapModule } from './modules/map/map.module';
 import { OwnerModule } from './modules/owner/owner.module';
 import { ParcelModule } from './modules/parcel/parcel.module';
+import { ProjectMembersModule } from './modules/project-members/project-members.module';
 import { ProjectModule } from './modules/project/project.module';
+import { RolesModule } from './modules/roles/roles.module';
 import { RegionModule } from './modules/region/region.module';
+import { UsersModule } from './modules/users/users.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import tilesConfig from './modules/tiles/config';
@@ -53,6 +56,9 @@ import { TilesModule } from './modules/tiles/tiles.module';
     BlockModule,
     ParcelModule,
     OwnerModule,
+    UsersModule,
+    RolesModule,
+    ProjectMembersModule,
     ScheduleModule.forRoot(),
     TilesModule,
   ],

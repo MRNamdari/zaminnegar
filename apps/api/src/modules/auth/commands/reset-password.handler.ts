@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { OtpPurpose } from '../entities/otp-challenge.entity';
 import { InvalidOtpError } from '../errors/invalid-otp.error';
 import { OtpAttemptsExceededError } from '../errors/otp-attempts-exceeded.error';
-import { UserRepository } from '../repositories/user.repository';
+import { UserRepository } from '../../users/repositories/user.repository';
 import { OtpService, type VerifyOtpOutcome } from '../services/otp.service';
 import { PasswordService } from '../services/password.service';
 import { SessionService } from '../services/session.service';

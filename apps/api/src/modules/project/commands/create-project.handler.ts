@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
-import { ProjectMembershipService } from '../../auth/services/project-membership.service';
+import { ProjectMembershipService } from '../../project-members/services/project-membership.service';
 import { Project } from '../entities/project.entity';
 import { ProjectNameTakenError } from '../errors/project-name-taken.error';
 import { ProjectRepository } from '../repositories/project.repository';

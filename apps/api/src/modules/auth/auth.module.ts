@@ -6,44 +6,29 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AbilityFactory } from './abilities/ability.factory';
 import { AccessPolicyService } from './abilities/access-policy.service';
 import { AUTH_CONFIG, loadAccessConfig, type AuthConfig } from './auth.config';
-import { AccessCommandHandlers } from './commands';
+import { AuthCommandHandlers } from './commands';
 import { ActiveProjectController } from './controllers/active-project.controller';
 import { AuthController } from './controllers/auth.controller';
-import { PermissionsController } from './controllers/permissions.controller';
-import { ProjectMembersController } from './controllers/project-members.controller';
-import { ProjectRolesController } from './controllers/project-roles.controller';
-import { SystemRolesController } from './controllers/system-roles.controller';
-import { UsersController } from './controllers/users.controller';
 import { OtpChallenge } from './entities/otp-challenge.entity';
-import { Permission } from './entities/permission.entity';
-import { ProjectMember } from './entities/project-member.entity';
-import { RolePermission } from './entities/role-permission.entity';
-import { Role } from './entities/role.entity';
 import { Session } from './entities/session.entity';
-import { User } from './entities/user.entity';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { SessionAuthGuard } from './guards/session-auth.guard';
-import { AccessQueryHandlers } from './queries';
-import { PermissionRepository } from './repositories/permission.repository';
-import { ProjectMemberRepository } from './repositories/project-member.repository';
-import { RoleRepository } from './repositories/role.repository';
-import { UserRepository } from './repositories/user.repository';
+import { ProjectMembersPersistenceModule } from '../project-members/project-members-persistence.module';
+import { RolesPersistenceModule } from '../roles/roles-persistence.module';
+import { UsersPersistenceModule } from '../users/users-persistence.module';
 import { OtpService } from './services/otp.service';
 import { PasswordService } from './services/password.service';
-import { ProjectMembershipService } from './services/project-membership.service';
 import { ResourceLocator } from './services/resource-locator.service';
-import { RolePermissionService } from './services/role-permission.service';
 import { SessionCookieService } from './services/session-cookie.service';
 import { SessionService } from './services/session.service';
 import { SuperadminBootstrapService } from './services/superadmin-bootstrap.service';
-import { UserEditAccessService } from './services/user-edit-access.service';
 import { ConsoleSmsGateway } from './sms/console-sms.gateway';
 import { SimorghSmsGateway } from './sms/simorgh-sms.gateway';
 import { SmsGateway } from './sms/sms.gateway';
 
 /**
- * Authentication (username + password, phone-verified, cookie sessions) and authorization (system and project
- * roles, CASL). Global so that any module can use `@RequirePermission` and the exported services.
+ * Authentication/session endpoints and shared authorization infrastructure. User, role and project-membership APIs
+ * are registered in their own feature modules; this global module provides the session and permission guards.
  *
  * The delivery of SMS codes is chosen by SMS_DRIVER: `console` (default, development only) or `simorgh`.
  */
@@ -51,25 +36,12 @@ import { SmsGateway } from './sms/sms.gateway';
 @Module({
   imports: [
     CqrsModule,
-    TypeOrmModule.forFeature([
-      User,
-      Role,
-      Permission,
-      RolePermission,
-      ProjectMember,
-      Session,
-      OtpChallenge,
-    ]),
+    TypeOrmModule.forFeature([Session, OtpChallenge]),
+    UsersPersistenceModule,
+    RolesPersistenceModule,
+    ProjectMembersPersistenceModule,
   ],
-  controllers: [
-    AuthController,
-    ActiveProjectController,
-    UsersController,
-    PermissionsController,
-    SystemRolesController,
-    ProjectRolesController,
-    ProjectMembersController,
-  ],
+  controllers: [AuthController, ActiveProjectController],
   providers: [
     {
       provide: AUTH_CONFIG,
@@ -94,10 +66,6 @@ import { SmsGateway } from './sms/sms.gateway';
         return new ConsoleSmsGateway();
       },
     },
-    UserRepository,
-    RoleRepository,
-    PermissionRepository,
-    ProjectMemberRepository,
     PasswordService,
     OtpService,
     SessionService,
@@ -105,16 +73,18 @@ import { SmsGateway } from './sms/sms.gateway';
     ResourceLocator,
     AbilityFactory,
     AccessPolicyService,
-    ProjectMembershipService,
-    RolePermissionService,
     SuperadminBootstrapService,
-    UserEditAccessService,
-    ...AccessCommandHandlers,
-    ...AccessQueryHandlers,
+    ...AuthCommandHandlers,
     // Order matters: authenticate first, then authorize.
     { provide: APP_GUARD, useClass: SessionAuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
-  exports: [AccessPolicyService, ProjectMembershipService],
+  exports: [
+    AUTH_CONFIG,
+    AccessPolicyService,
+    OtpService,
+    PasswordService,
+    SessionService,
+  ],
 })
 export class AuthModule {}
