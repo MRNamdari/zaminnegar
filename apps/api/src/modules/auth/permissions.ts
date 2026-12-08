@@ -10,6 +10,8 @@ export enum Resource {
   parcel = 'parcel',
   owner = 'owner',
   ownership = 'ownership',
+  /** Ownership documents (deeds, IDs, ...) uploaded by owners or staff. */
+  document = 'document',
   member = 'member',
   role = 'role',
   user = 'user',
