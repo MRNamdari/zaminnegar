@@ -4948,32 +4948,6 @@
           "permissions"
         ]
       },
-      "CurrentOwnerLinkDto": {
-        "type": "object",
-        "properties": {
-          "ownerId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "projectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "owner",
-              "heir",
-              "representative"
-            ]
-          }
-        },
-        "required": [
-          "ownerId",
-          "projectId",
-          "type"
-        ]
-      },
       "CurrentUserResponseDto": {
         "type": "object",
         "properties": {
@@ -5026,13 +5000,6 @@
             "items": {
               "$ref": "#/components/schemas/CurrentMembershipDto"
             }
-          },
-          "ownerLinks": {
-            "description": "Owner records this account acts as; empty for staff-only accounts",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CurrentOwnerLinkDto"
-            }
           }
         },
         "required": [
@@ -5044,8 +5011,7 @@
           "activeProjectId",
           "systemRole",
           "systemPermissions",
-          "memberships",
-          "ownerLinks"
+          "memberships"
         ]
       },
       "ForgotPasswordDto": {
@@ -7151,6 +7117,8 @@
           "nationalId",
           "status",
           "type",
+          "parcelsCount",
+          "totalArea",
           "createdAt",
           "updatedAt"
         ]

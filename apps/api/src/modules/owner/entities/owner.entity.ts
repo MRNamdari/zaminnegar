@@ -7,6 +7,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
   Relation,
+  VirtualColumn,
 } from 'typeorm';
 import { TimestampedEntity } from '@/common/base/timestamped.entity';
 import { IOwner } from '@/common/interfaces/owner.interface';
@@ -18,6 +19,11 @@ import { OwnerType } from '@/common/enums/owner-type.enum';
 @Entity({ name: 'owners' })
 @Index('ix_owners__project_id', ['projectId'])
 @Index('ix_owners__project_id_name', ['projectId', 'name'])
+@Index('ix_owners__user_id', ['userId'])
+@Index('uq_owners__project_id__user_id', ['projectId', 'userId'], {
+  unique: true,
+  where: '"user_id" IS NOT NULL',
+})
 export class Owner extends TimestampedEntity implements IOwner {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
@@ -27,6 +33,13 @@ export class Owner extends TimestampedEntity implements IOwner {
 
   @Column({ type: 'uuid', name: 'project_id' })
   projectId!: string;
+
+  /**
+   * The account that signs in as this owner. Set only by staff invitation after the phone on record proved itself
+   * (see the owner portal flow); at most one owner record per project per account.
+   */
+  @Column({ type: 'uuid', name: 'user_id', nullable: true })
+  userId?: string | null;
 
   @Column({ type: 'varchar', length: 200, name: 'name' })
   name!: string;
@@ -67,7 +80,23 @@ export class Owner extends TimestampedEntity implements IOwner {
   @OneToMany(() => ParcelOwnership, (ownership) => ownership.owner)
   ownerships?: Relation<ParcelOwnership>[];
 
-  /** Only set by OwnerRepository.findPage. */
-  parcelsCount?: number;
-  totalArea?: number;
+  @VirtualColumn({
+    type: 'integer',
+    query: (ownerAlias) =>
+      `SELECT COUNT(DISTINCT "owner_parcel_ownership"."parcel_id")::integer
+       FROM "parcel_ownerships" "owner_parcel_ownership"
+       WHERE "owner_parcel_ownership"."owner_id" = ${ownerAlias}."id"`,
+  })
+  parcelsCount!: number;
+
+  @VirtualColumn({
+    type: 'double precision',
+    query: (ownerAlias) =>
+      `SELECT COALESCE(SUM("owner_parcel_ownership"."share_pct" * COALESCE("owner_parcel_boundary"."manual_area_m2", "owner_parcel_boundary"."computed_area_m2") / 100), 0)
+       FROM "parcel_ownerships" "owner_parcel_ownership"
+       INNER JOIN "parcels" "owner_parcel" ON "owner_parcel"."id" = "owner_parcel_ownership"."parcel_id"
+       INNER JOIN "boundaries" "owner_parcel_boundary" ON "owner_parcel_boundary"."id" = "owner_parcel"."boundary_id"
+       WHERE "owner_parcel_ownership"."owner_id" = ${ownerAlias}."id"`,
+  })
+  totalArea!: number;
 }

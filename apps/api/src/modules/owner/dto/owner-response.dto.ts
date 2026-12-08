@@ -23,8 +23,8 @@ export class OwnerResponseDto {
   @ApiProperty() @Expose() nationalId!: string;
   @ApiProperty({enum: OwnerStatus}) @Expose() status!: OwnerStatus;
   @ApiProperty({enum: OwnerType}) @Expose() type!: OwnerType;
-  @ApiProperty({type:'number', required: false}) @Expose() parcelsCount?: number;
-  @ApiProperty({type: 'number', required: false}) @Expose() totalArea?: number
+  @ApiProperty({type:'number'}) @Expose() parcelsCount!: number;
+  @ApiProperty({type: 'number'}) @Expose() totalArea!: number;
   @ApiProperty() @Expose() createdAt!: Date;
   @ApiProperty() @Expose() updatedAt!: Date;
 

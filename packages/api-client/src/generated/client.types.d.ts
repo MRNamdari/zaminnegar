@@ -97,7 +97,6 @@ export namespace Schemas {
   export type Action = "create" | "read" | "update" | "delete" | "invite" | "manage";
   export type PermissionDto = { resource: Resource; action: Action };
   export type CurrentMembershipDto = { projectId: string; role: RoleSummaryDto; permissions: Array<PermissionDto> };
-  export type CurrentOwnerLinkDto = { ownerId: string; projectId: string; type: "owner" | "heir" | "representative" };
   export type CurrentUserResponseDto = {
     id: string;
     username: string;
@@ -117,10 +116,6 @@ export namespace Schemas {
      */
     systemPermissions: Array<PermissionDto>;
     memberships: Array<CurrentMembershipDto>;
-    /**
-     * Owner records this account acts as; empty for staff-only accounts
-     */
-    ownerLinks: Array<CurrentOwnerLinkDto>;
   };
   export type ForgotPasswordDto = {
     /**
@@ -503,8 +498,8 @@ export namespace Schemas {
     nationalId: string;
     status: "active" | "inactive" | "pending";
     type: "representative" | "heir" | "owner";
-    parcelsCount?: number;
-    totalArea?: number;
+    parcelsCount: number;
+    totalArea: number;
     createdAt: Date;
     updatedAt: Date;
   };

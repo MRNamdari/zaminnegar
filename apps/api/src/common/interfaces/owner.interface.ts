@@ -7,6 +7,7 @@ import type { IProject } from './project.interface';
 export interface IOwner {
   id: string;
   projectId: string;
+  userId?: string | null;
   name: string;
   phone?: string | null;
   email?: string | null;

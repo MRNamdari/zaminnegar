@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { ParcelOwnership } from '../entities/parcel-ownership.entity';
 
 /** Composite primary key (parcelId, ownerId), so this does not extend BaseRepository. */
@@ -100,6 +100,22 @@ export class ParcelOwnershipRepository {
   }
 
   /** Ownerships of an owner with each `parcel` relation loaded (highlight all parcels of an owner). */
+  /**
+   * Shares held by any of `ownerIds` with each `parcel` (and its boundary) loaded, optionally only on one parcel.
+   * Co-owners' shares are not returned: the owner portal never shows them.
+   */
+  findByOwnersWithParcel(
+    ownerIds: readonly string[],
+    parcelId?: string,
+    manager?: EntityManager,
+  ): Promise<ParcelOwnership[]> {
+    return this.repo(manager).find({
+      where: { ownerId: In([...ownerIds]), ...(parcelId ? { parcelId } : {}) },
+      relations: { parcel: { boundary: true } },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   findByOwnerWithParcel(
     ownerId: string,
     manager?: EntityManager,

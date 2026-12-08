@@ -148,13 +148,6 @@ export const CurrentMembershipDto = z.strictObject({
   permissions: z.array(PermissionDto),
 });
 
-export type CurrentOwnerLinkDto = __TypedOpenapi.Schemas.CurrentOwnerLinkDto;
-export const CurrentOwnerLinkDto = z.strictObject({
-  ownerId: z.uuid(),
-  projectId: z.uuid(),
-  type: z.enum(["owner", "heir", "representative"]),
-});
-
 export type CurrentUserResponseDto = __TypedOpenapi.Schemas.CurrentUserResponseDto;
 export const CurrentUserResponseDto = z.strictObject({
   id: z.uuid(),
@@ -174,9 +167,6 @@ export const CurrentUserResponseDto = z.strictObject({
   systemRole: RoleSummaryDto.and(z.record(z.string(), z.unknown()).nullable()).nullable(),
   systemPermissions: z.array(PermissionDto).describe("Granted on every project"),
   memberships: z.array(CurrentMembershipDto),
-  ownerLinks: z
-    .array(CurrentOwnerLinkDto)
-    .describe("Owner records this account acts as; empty for staff-only accounts"),
 });
 
 export type ForgotPasswordDto = __TypedOpenapi.Schemas.ForgotPasswordDto;
@@ -709,8 +699,8 @@ export const OwnerResponseDto = z.strictObject({
   nationalId: z.string(),
   status: z.enum(["active", "inactive", "pending"]),
   type: z.enum(["representative", "heir", "owner"]),
-  parcelsCount: z.number().optional(),
-  totalArea: z.number().optional(),
+  parcelsCount: z.number(),
+  totalArea: z.number(),
   createdAt: z.iso.datetime().transform((s) => {
     const d = new Date(s);
     if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
