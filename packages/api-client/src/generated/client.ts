@@ -189,137 +189,17 @@ export const SetActiveProjectDto = z.strictObject({
 export type ActiveProjectResponseDto = __TypedOpenapi.Schemas.ActiveProjectResponseDto;
 export const ActiveProjectResponseDto = z.strictObject({ projectId: z.uuid() });
 
-export type UserResponseDto = __TypedOpenapi.Schemas.UserResponseDto;
-export const UserResponseDto = z.strictObject({
-  id: z.uuid(),
-  username: z.string(),
-  phone: z.string().nullable(),
-  phoneVerifiedAt: z.iso
-    .datetime()
-    .transform((s) => {
-      const d = new Date(s);
-      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
-      return d;
-    })
-    .describe("Null until registration is finished")
-    .nullable()
-    .describe("Null until registration is finished"),
-  secondaryPhone: z
-    .string()
-    .describe("Verified second phone number; null when there is none")
-    .nullable()
-    .describe("Verified second phone number; null when there is none"),
-  email: z.email().nullable(),
-  isActive: z.boolean(),
-  systemRoleId: z.uuid().nullable(),
-  createdAt: z.iso.datetime().transform((s) => {
-    const d = new Date(s);
-    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
-    return d;
-  }),
-  updatedAt: z.iso.datetime().transform((s) => {
-    const d = new Date(s);
-    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
-    return d;
-  }),
+export type CreateProjectDto = __TypedOpenapi.Schemas.CreateProjectDto;
+export const CreateProjectDto = z.strictObject({
+  name: z.string().min(3).max(200),
+  description: z.string().max(200).default(""),
 });
 
-export type UpdateUserDto = __TypedOpenapi.Schemas.UpdateUserDto;
-export const UpdateUserDto = z
-  .strictObject({
-    isActive: z.boolean().describe("Deactivating an account also ends its session"),
-    systemRoleId: z
-      .uuid()
-      .describe("A system role, or null to remove it")
-      .nullable()
-      .describe("A system role, or null to remove it"),
-  })
-  .partial();
-
-export type UpdateUserProfileDto = __TypedOpenapi.Schemas.UpdateUserProfileDto;
-export const UpdateUserProfileDto = z
-  .strictObject({
-    username: z
-      .string()
-      .min(3)
-      .max(32)
-      .regex(new RegExp("^(?!\\d+$)[a-z0-9_]{3,32}$"))
-      .describe('Lower case letters, digits and "_"; not only digits. Case-insensitive.'),
-    email: z.email().max(320).describe("null removes the email").nullable().describe("null removes the email"),
-    currentPassword: z
-      .string()
-      .describe(
-        "Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account.",
-      ),
-    newPassword: z.string().min(10).max(128).describe("Ends every session of the account"),
-    phone: z
-      .string()
-      .describe(
-        "Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it.",
-      ),
-    secondaryPhone: z
-      .string()
-      .describe(
-        "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.",
-      )
-      .nullable()
-      .describe(
-        "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.",
-      ),
-  })
-  .partial();
-
-export type UpdateUserProfileResponseDto = __TypedOpenapi.Schemas.UpdateUserProfileResponseDto;
-export const UpdateUserProfileResponseDto = z.strictObject({
-  user: UserResponseDto,
-  phoneChallenge: OtpDispatchResponseDto.and(z.record(z.string(), z.unknown()).nullable())
-    .describe("Present when a new primary phone number was requested: the code that was sent to it")
-    .nullable()
-    .describe("Present when a new primary phone number was requested: the code that was sent to it"),
-  secondaryPhoneChallenge: OtpDispatchResponseDto.and(z.record(z.string(), z.unknown()).nullable())
-    .describe("Present when a new second phone number was requested: the code that was sent to it")
-    .nullable()
-    .describe("Present when a new second phone number was requested: the code that was sent to it"),
-});
-
-export type ConfirmPhoneChangeDto = __TypedOpenapi.Schemas.ConfirmPhoneChangeDto;
-export const ConfirmPhoneChangeDto = z.strictObject({
-  phone: z
-    .string()
-    .regex(new RegExp("^(?:\\+98|0098|98|0)?9\\d{9}$"))
-    .describe("Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)"),
-  code: z.string().regex(new RegExp("^[0-9]{6}$")),
-});
-
-export type PermissionDefinitionResponseDto = __TypedOpenapi.Schemas.PermissionDefinitionResponseDto;
-export const PermissionDefinitionResponseDto = z.strictObject({
-  resource: Resource,
-  action: Action,
-  description: z.string(),
-  projectAssignable: z.boolean().describe("False when only a system role may hold the permission"),
-});
-
-export type RoleScope = __TypedOpenapi.Schemas.RoleScope;
-export const RoleScope = z.enum(["system", "project"]);
-
-export type RoleResponseDto = __TypedOpenapi.Schemas.RoleResponseDto;
-export const RoleResponseDto = z.strictObject({
+export type ProjectResponseDto = __TypedOpenapi.Schemas.ProjectResponseDto;
+export const ProjectResponseDto = z.strictObject({
   id: z.uuid(),
   name: z.string(),
-  displayName: z
-    .string()
-    .describe("Localized display label for predefined roles; null for custom roles")
-    .nullable()
-    .describe("Localized display label for predefined roles; null for custom roles"),
   description: z.string(),
-  scope: RoleScope,
-  isSystem: z.boolean().describe("Predefined (seeded) roles cannot be changed or deleted"),
-  projectId: z
-    .uuid()
-    .describe("The project a custom role belongs to; null for predefined roles")
-    .nullable()
-    .describe("The project a custom role belongs to; null for predefined roles"),
-  permissions: z.array(PermissionDto),
   createdAt: z.iso.datetime().transform((s) => {
     const d = new Date(s);
     if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
@@ -330,25 +210,15 @@ export const RoleResponseDto = z.strictObject({
     if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
     return d;
   }),
+  ownersCount: z.number(),
+  regionsCount: z.number(),
+  blocksCount: z.number(),
+  parcelsCount: z.number(),
 });
 
-export type CreateRoleDto = __TypedOpenapi.Schemas.CreateRoleDto;
-export const CreateRoleDto = z.strictObject({
-  name: z.string().min(2).max(100),
-  description: z.string().max(500).default(""),
-  permissions: z
-    .array(PermissionDto)
-    .max(100)
-    .describe("Only permissions a project role may hold, and only ones you hold yourself"),
-});
-
-export type UpdateRoleDto = __TypedOpenapi.Schemas.UpdateRoleDto;
-export const UpdateRoleDto = z
-  .strictObject({
-    name: z.string().min(2).max(100),
-    description: z.string().max(500),
-    permissions: z.array(PermissionDto).max(100).describe("Replaces the whole permission set"),
-  })
+export type UpdateProjectDto = __TypedOpenapi.Schemas.UpdateProjectDto;
+export const UpdateProjectDto = z
+  .strictObject({ name: z.string().min(3).max(200), description: z.string().max(200).default("") })
   .partial();
 
 export type MemberResponseDto = __TypedOpenapi.Schemas.MemberResponseDto;
@@ -399,38 +269,6 @@ export type UpdateMemberDto = __TypedOpenapi.Schemas.UpdateMemberDto;
 export const UpdateMemberDto = z.strictObject({
   roleId: z.uuid().describe("A predefined project role or a custom role of this project"),
 });
-
-export type CreateProjectDto = __TypedOpenapi.Schemas.CreateProjectDto;
-export const CreateProjectDto = z.strictObject({
-  name: z.string().min(3).max(200),
-  description: z.string().max(200).default(""),
-});
-
-export type ProjectResponseDto = __TypedOpenapi.Schemas.ProjectResponseDto;
-export const ProjectResponseDto = z.strictObject({
-  id: z.uuid(),
-  name: z.string(),
-  description: z.string(),
-  createdAt: z.iso.datetime().transform((s) => {
-    const d = new Date(s);
-    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
-    return d;
-  }),
-  updatedAt: z.iso.datetime().transform((s) => {
-    const d = new Date(s);
-    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
-    return d;
-  }),
-  ownersCount: z.number(),
-  regionsCount: z.number(),
-  blocksCount: z.number(),
-  parcelsCount: z.number(),
-});
-
-export type UpdateProjectDto = __TypedOpenapi.Schemas.UpdateProjectDto;
-export const UpdateProjectDto = z
-  .strictObject({ name: z.string().min(3).max(200), description: z.string().max(200).default("") })
-  .partial();
 
 export type CreateBoundaryDto = __TypedOpenapi.Schemas.CreateBoundaryDto;
 export const CreateBoundaryDto = z.strictObject({
@@ -1088,6 +926,168 @@ export const OwnershipWithParcelResponseDto = z.strictObject({
   parcel: ParcelResponseDto,
 });
 
+export type UserResponseDto = __TypedOpenapi.Schemas.UserResponseDto;
+export const UserResponseDto = z.strictObject({
+  id: z.uuid(),
+  username: z.string(),
+  phone: z.string().nullable(),
+  phoneVerifiedAt: z.iso
+    .datetime()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .describe("Null until registration is finished")
+    .nullable()
+    .describe("Null until registration is finished"),
+  secondaryPhone: z
+    .string()
+    .describe("Verified second phone number; null when there is none")
+    .nullable()
+    .describe("Verified second phone number; null when there is none"),
+  email: z.email().nullable(),
+  isActive: z.boolean(),
+  systemRoleId: z.uuid().nullable(),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+  updatedAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+});
+
+export type UpdateUserDto = __TypedOpenapi.Schemas.UpdateUserDto;
+export const UpdateUserDto = z
+  .strictObject({
+    isActive: z.boolean().describe("Deactivating an account also ends its session"),
+    systemRoleId: z
+      .uuid()
+      .describe("A system role, or null to remove it")
+      .nullable()
+      .describe("A system role, or null to remove it"),
+  })
+  .partial();
+
+export type UpdateUserProfileDto = __TypedOpenapi.Schemas.UpdateUserProfileDto;
+export const UpdateUserProfileDto = z
+  .strictObject({
+    username: z
+      .string()
+      .min(3)
+      .max(32)
+      .regex(new RegExp("^(?!\\d+$)[a-z0-9_]{3,32}$"))
+      .describe('Lower case letters, digits and "_"; not only digits. Case-insensitive.'),
+    email: z.email().max(320).describe("null removes the email").nullable().describe("null removes the email"),
+    currentPassword: z
+      .string()
+      .describe(
+        "Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account.",
+      ),
+    newPassword: z.string().min(10).max(128).describe("Ends every session of the account"),
+    phone: z
+      .string()
+      .describe(
+        "Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it.",
+      ),
+    secondaryPhone: z
+      .string()
+      .describe(
+        "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.",
+      )
+      .nullable()
+      .describe(
+        "A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.",
+      ),
+  })
+  .partial();
+
+export type UpdateUserProfileResponseDto = __TypedOpenapi.Schemas.UpdateUserProfileResponseDto;
+export const UpdateUserProfileResponseDto = z.strictObject({
+  user: UserResponseDto,
+  phoneChallenge: OtpDispatchResponseDto.and(z.record(z.string(), z.unknown()).nullable())
+    .describe("Present when a new primary phone number was requested: the code that was sent to it")
+    .nullable()
+    .describe("Present when a new primary phone number was requested: the code that was sent to it"),
+  secondaryPhoneChallenge: OtpDispatchResponseDto.and(z.record(z.string(), z.unknown()).nullable())
+    .describe("Present when a new second phone number was requested: the code that was sent to it")
+    .nullable()
+    .describe("Present when a new second phone number was requested: the code that was sent to it"),
+});
+
+export type ConfirmPhoneChangeDto = __TypedOpenapi.Schemas.ConfirmPhoneChangeDto;
+export const ConfirmPhoneChangeDto = z.strictObject({
+  phone: z
+    .string()
+    .regex(new RegExp("^(?:\\+98|0098|98|0)?9\\d{9}$"))
+    .describe("Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)"),
+  code: z.string().regex(new RegExp("^[0-9]{6}$")),
+});
+
+export type PermissionDefinitionResponseDto = __TypedOpenapi.Schemas.PermissionDefinitionResponseDto;
+export const PermissionDefinitionResponseDto = z.strictObject({
+  resource: Resource,
+  action: Action,
+  description: z.string(),
+  projectAssignable: z.boolean().describe("False when only a system role may hold the permission"),
+});
+
+export type RoleScope = __TypedOpenapi.Schemas.RoleScope;
+export const RoleScope = z.enum(["system", "project"]);
+
+export type RoleResponseDto = __TypedOpenapi.Schemas.RoleResponseDto;
+export const RoleResponseDto = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  displayName: z
+    .string()
+    .describe("Localized display label for predefined roles; null for custom roles")
+    .nullable()
+    .describe("Localized display label for predefined roles; null for custom roles"),
+  description: z.string(),
+  scope: RoleScope,
+  isSystem: z.boolean().describe("Predefined (seeded) roles cannot be changed or deleted"),
+  projectId: z
+    .uuid()
+    .describe("The project a custom role belongs to; null for predefined roles")
+    .nullable()
+    .describe("The project a custom role belongs to; null for predefined roles"),
+  permissions: z.array(PermissionDto),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+  updatedAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+});
+
+export type CreateRoleDto = __TypedOpenapi.Schemas.CreateRoleDto;
+export const CreateRoleDto = z.strictObject({
+  name: z.string().min(2).max(100),
+  description: z.string().max(500).default(""),
+  permissions: z
+    .array(PermissionDto)
+    .max(100)
+    .describe("Only permissions a project role may hold, and only ones you hold yourself"),
+});
+
+export type UpdateRoleDto = __TypedOpenapi.Schemas.UpdateRoleDto;
+export const UpdateRoleDto = z
+  .strictObject({
+    name: z.string().min(2).max(100),
+    description: z.string().max(500),
+    permissions: z.array(PermissionDto).max(100).describe("Replaces the whole permission set"),
+  })
+  .partial();
+
 // </Schemas>
 
 // <Endpoints>
@@ -1255,10 +1255,20 @@ export const put_ActiveProjectController_setActiveProject = {
   },
 };
 
-export type get_UsersController_list = __TypedOpenapi.Endpoints.get_UsersController_list;
-export const get_UsersController_list = {
+export type post_ProjectController_create = __TypedOpenapi.Endpoints.post_ProjectController_create;
+export const post_ProjectController_create = {
+  method: z.literal("POST"),
+  path: z.literal("/projects"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { body: CreateProjectDto },
+  responses: { 201: ProjectResponseDto },
+};
+
+export type get_ProjectController_list = __TypedOpenapi.Endpoints.get_ProjectController_list;
+export const get_ProjectController_list = {
   method: z.literal("GET"),
-  path: z.literal("/users"),
+  path: z.literal("/projects"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: {
@@ -1266,299 +1276,44 @@ export const get_UsersController_list = {
       .strictObject({
         page: z.coerce.number().min(1).default(1),
         limit: z.coerce.number().min(1).max(100).default(20),
-        search: z.string().max(64),
+        search: z.string(),
       })
       .partial()
       .optional(),
   },
   responses: {
-    200: z.strictObject({ items: z.array(UserResponseDto), total: z.number(), page: z.number(), limit: z.number() }),
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
+    200: z.strictObject({ items: z.array(ProjectResponseDto), total: z.number(), page: z.number(), limit: z.number() }),
   },
 };
 
-export type get_UsersController_get = __TypedOpenapi.Endpoints.get_UsersController_get;
-export const get_UsersController_get = {
+export type get_ProjectController_get = __TypedOpenapi.Endpoints.get_ProjectController_get;
+export const get_ProjectController_get = {
   method: z.literal("GET"),
-  path: z.literal("/users/{id}"),
+  path: z.literal("/projects/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.string() }) },
-  responses: {
-    200: UserResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-  },
+  responses: { 200: ProjectResponseDto },
 };
 
-export type patch_UsersController_update = __TypedOpenapi.Endpoints.patch_UsersController_update;
-export const patch_UsersController_update = {
+export type patch_ProjectController_update = __TypedOpenapi.Endpoints.patch_ProjectController_update;
+export const patch_ProjectController_update = {
   method: z.literal("PATCH"),
-  path: z.literal("/users/{id}"),
+  path: z.literal("/projects/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateUserDto },
-  responses: {
-    200: UserResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-  },
+  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateProjectDto },
+  responses: { 200: ProjectResponseDto },
 };
 
-export type patch_UsersController_updateProfile = __TypedOpenapi.Endpoints.patch_UsersController_updateProfile;
-export const patch_UsersController_updateProfile = {
-  method: z.literal("PATCH"),
-  path: z.literal("/users/{id}/profile"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateUserProfileDto },
-  responses: {
-    200: UpdateUserProfileResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-    429: ErrorResponseDto,
-  },
-};
-
-export type post_UsersController_confirmPhone = __TypedOpenapi.Endpoints.post_UsersController_confirmPhone;
-export const post_UsersController_confirmPhone = {
-  method: z.literal("POST"),
-  path: z.literal("/users/{id}/phone/confirm"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }), body: ConfirmPhoneChangeDto },
-  responses: {
-    200: UserResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-    429: ErrorResponseDto,
-  },
-};
-
-export type post_UsersController_confirmSecondaryPhone =
-  __TypedOpenapi.Endpoints.post_UsersController_confirmSecondaryPhone;
-export const post_UsersController_confirmSecondaryPhone = {
-  method: z.literal("POST"),
-  path: z.literal("/users/{id}/secondary-phone/confirm"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }), body: ConfirmPhoneChangeDto },
-  responses: {
-    200: UserResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-    429: ErrorResponseDto,
-  },
-};
-
-export type get_PermissionsController_list = __TypedOpenapi.Endpoints.get_PermissionsController_list;
-export const get_PermissionsController_list = {
-  method: z.literal("GET"),
-  path: z.literal("/permissions"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: z.never(),
-  responses: { 200: z.array(PermissionDefinitionResponseDto), 401: ErrorResponseDto, 403: ErrorResponseDto },
-};
-
-export type get_SystemRolesController_list = __TypedOpenapi.Endpoints.get_SystemRolesController_list;
-export const get_SystemRolesController_list = {
-  method: z.literal("GET"),
-  path: z.literal("/roles/system"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: z.never(),
-  responses: { 200: z.array(RoleResponseDto), 401: ErrorResponseDto, 403: ErrorResponseDto },
-};
-
-export type get_ProjectRolesController_list = __TypedOpenapi.Endpoints.get_ProjectRolesController_list;
-export const get_ProjectRolesController_list = {
-  method: z.literal("GET"),
-  path: z.literal("/project/roles"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional() },
-  responses: {
-    200: z.array(RoleResponseDto),
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-  },
-};
-
-export type post_ProjectRolesController_create = __TypedOpenapi.Endpoints.post_ProjectRolesController_create;
-export const post_ProjectRolesController_create = {
-  method: z.literal("POST"),
-  path: z.literal("/project/roles"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional(), body: CreateRoleDto },
-  responses: {
-    201: RoleResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-    422: ErrorResponseDto,
-  },
-};
-
-export type get_ProjectRolesController_get = __TypedOpenapi.Endpoints.get_ProjectRolesController_get;
-export const get_ProjectRolesController_get = {
-  method: z.literal("GET"),
-  path: z.literal("/project/roles/{roleId}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: {
-    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
-    path: z.strictObject({ roleId: z.string() }),
-  },
-  responses: {
-    200: RoleResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-  },
-};
-
-export type patch_ProjectRolesController_update = __TypedOpenapi.Endpoints.patch_ProjectRolesController_update;
-export const patch_ProjectRolesController_update = {
-  method: z.literal("PATCH"),
-  path: z.literal("/project/roles/{roleId}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: {
-    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
-    path: z.strictObject({ roleId: z.string() }),
-    body: UpdateRoleDto,
-  },
-  responses: {
-    200: RoleResponseDto,
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-    422: ErrorResponseDto,
-  },
-};
-
-export type delete_ProjectRolesController_remove = __TypedOpenapi.Endpoints.delete_ProjectRolesController_remove;
-export const delete_ProjectRolesController_remove = {
+export type delete_ProjectController_remove = __TypedOpenapi.Endpoints.delete_ProjectController_remove;
+export const delete_ProjectController_remove = {
   method: z.literal("DELETE"),
-  path: z.literal("/project/roles/{roleId}"),
+  path: z.literal("/projects/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: {
-    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
-    path: z.strictObject({ roleId: z.string() }),
-  },
-  responses: {
-    204: z.unknown(),
-    400: z
-      .union([ValidationErrorResponseDto, ErrorResponseDto])
-      .refine(
-        (data) =>
-          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
-            .length === 1,
-        { message: "oneOf" },
-      ),
-    401: ErrorResponseDto,
-    403: ErrorResponseDto,
-    404: ErrorResponseDto,
-    409: ErrorResponseDto,
-  },
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 204: z.unknown() },
 };
 
 export type get_ProjectMembersController_list = __TypedOpenapi.Endpoints.get_ProjectMembersController_list;
@@ -1688,67 +1443,6 @@ export const delete_ProjectMembersController_remove = {
     404: ErrorResponseDto,
     409: ErrorResponseDto,
   },
-};
-
-export type post_ProjectController_create = __TypedOpenapi.Endpoints.post_ProjectController_create;
-export const post_ProjectController_create = {
-  method: z.literal("POST"),
-  path: z.literal("/projects"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { body: CreateProjectDto },
-  responses: { 201: ProjectResponseDto },
-};
-
-export type get_ProjectController_list = __TypedOpenapi.Endpoints.get_ProjectController_list;
-export const get_ProjectController_list = {
-  method: z.literal("GET"),
-  path: z.literal("/projects"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: {
-    query: z
-      .strictObject({
-        page: z.coerce.number().min(1).default(1),
-        limit: z.coerce.number().min(1).max(100).default(20),
-        search: z.string(),
-      })
-      .partial()
-      .optional(),
-  },
-  responses: {
-    200: z.strictObject({ items: z.array(ProjectResponseDto), total: z.number(), page: z.number(), limit: z.number() }),
-  },
-};
-
-export type get_ProjectController_get = __TypedOpenapi.Endpoints.get_ProjectController_get;
-export const get_ProjectController_get = {
-  method: z.literal("GET"),
-  path: z.literal("/projects/{id}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }) },
-  responses: { 200: ProjectResponseDto },
-};
-
-export type patch_ProjectController_update = __TypedOpenapi.Endpoints.patch_ProjectController_update;
-export const patch_ProjectController_update = {
-  method: z.literal("PATCH"),
-  path: z.literal("/projects/{id}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateProjectDto },
-  responses: { 200: ProjectResponseDto },
-};
-
-export type delete_ProjectController_remove = __TypedOpenapi.Endpoints.delete_ProjectController_remove;
-export const delete_ProjectController_remove = {
-  method: z.literal("DELETE"),
-  path: z.literal("/projects/{id}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }) },
-  responses: { 204: z.unknown() },
 };
 
 export type post_BoundaryController_create = __TypedOpenapi.Endpoints.post_BoundaryController_create;
@@ -2222,6 +1916,312 @@ export const get_OwnerController_listParcels = {
   responses: { 200: z.array(OwnershipWithParcelResponseDto) },
 };
 
+export type get_UsersController_list = __TypedOpenapi.Endpoints.get_UsersController_list;
+export const get_UsersController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/users"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z
+      .strictObject({
+        page: z.coerce.number().min(1).default(1),
+        limit: z.coerce.number().min(1).max(100).default(20),
+        search: z.string().max(64),
+      })
+      .partial()
+      .optional(),
+  },
+  responses: {
+    200: z.strictObject({ items: z.array(UserResponseDto), total: z.number(), page: z.number(), limit: z.number() }),
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+  },
+};
+
+export type get_UsersController_get = __TypedOpenapi.Endpoints.get_UsersController_get;
+export const get_UsersController_get = {
+  method: z.literal("GET"),
+  path: z.literal("/users/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: {
+    200: UserResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+  },
+};
+
+export type patch_UsersController_update = __TypedOpenapi.Endpoints.patch_UsersController_update;
+export const patch_UsersController_update = {
+  method: z.literal("PATCH"),
+  path: z.literal("/users/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateUserDto },
+  responses: {
+    200: UserResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+  },
+};
+
+export type patch_UsersController_updateProfile = __TypedOpenapi.Endpoints.patch_UsersController_updateProfile;
+export const patch_UsersController_updateProfile = {
+  method: z.literal("PATCH"),
+  path: z.literal("/users/{id}/profile"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateUserProfileDto },
+  responses: {
+    200: UpdateUserProfileResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    429: ErrorResponseDto,
+  },
+};
+
+export type post_UsersController_confirmPhone = __TypedOpenapi.Endpoints.post_UsersController_confirmPhone;
+export const post_UsersController_confirmPhone = {
+  method: z.literal("POST"),
+  path: z.literal("/users/{id}/phone/confirm"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: ConfirmPhoneChangeDto },
+  responses: {
+    200: UserResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    429: ErrorResponseDto,
+  },
+};
+
+export type post_UsersController_confirmSecondaryPhone =
+  __TypedOpenapi.Endpoints.post_UsersController_confirmSecondaryPhone;
+export const post_UsersController_confirmSecondaryPhone = {
+  method: z.literal("POST"),
+  path: z.literal("/users/{id}/secondary-phone/confirm"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: ConfirmPhoneChangeDto },
+  responses: {
+    200: UserResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    429: ErrorResponseDto,
+  },
+};
+
+export type get_PermissionsController_list = __TypedOpenapi.Endpoints.get_PermissionsController_list;
+export const get_PermissionsController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/permissions"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: z.never(),
+  responses: { 200: z.array(PermissionDefinitionResponseDto), 401: ErrorResponseDto, 403: ErrorResponseDto },
+};
+
+export type get_ProjectRolesController_list = __TypedOpenapi.Endpoints.get_ProjectRolesController_list;
+export const get_ProjectRolesController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/project/roles"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional() },
+  responses: {
+    200: z.array(RoleResponseDto),
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+  },
+};
+
+export type post_ProjectRolesController_create = __TypedOpenapi.Endpoints.post_ProjectRolesController_create;
+export const post_ProjectRolesController_create = {
+  method: z.literal("POST"),
+  path: z.literal("/project/roles"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { query: z.strictObject({ projectId: z.uuid() }).partial().optional(), body: CreateRoleDto },
+  responses: {
+    201: RoleResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    422: ErrorResponseDto,
+  },
+};
+
+export type get_ProjectRolesController_get = __TypedOpenapi.Endpoints.get_ProjectRolesController_get;
+export const get_ProjectRolesController_get = {
+  method: z.literal("GET"),
+  path: z.literal("/project/roles/{roleId}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ roleId: z.string() }),
+  },
+  responses: {
+    200: RoleResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+  },
+};
+
+export type patch_ProjectRolesController_update = __TypedOpenapi.Endpoints.patch_ProjectRolesController_update;
+export const patch_ProjectRolesController_update = {
+  method: z.literal("PATCH"),
+  path: z.literal("/project/roles/{roleId}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ roleId: z.string() }),
+    body: UpdateRoleDto,
+  },
+  responses: {
+    200: RoleResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+    422: ErrorResponseDto,
+  },
+};
+
+export type delete_ProjectRolesController_remove = __TypedOpenapi.Endpoints.delete_ProjectRolesController_remove;
+export const delete_ProjectRolesController_remove = {
+  method: z.literal("DELETE"),
+  path: z.literal("/project/roles/{roleId}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z.strictObject({ projectId: z.uuid() }).partial().optional(),
+    path: z.strictObject({ roleId: z.string() }),
+  },
+  responses: {
+    204: z.unknown(),
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    401: ErrorResponseDto,
+    403: ErrorResponseDto,
+    404: ErrorResponseDto,
+    409: ErrorResponseDto,
+  },
+};
+
+export type get_SystemRolesController_list = __TypedOpenapi.Endpoints.get_SystemRolesController_list;
+export const get_SystemRolesController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/roles/system"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: z.never(),
+  responses: { 200: z.array(RoleResponseDto), 401: ErrorResponseDto, 403: ErrorResponseDto },
+};
+
 export type get_TilesController_getTile = __TypedOpenapi.Endpoints.get_TilesController_getTile;
 export const get_TilesController_getTile = {
   method: z.literal("GET"),
@@ -2254,11 +2254,8 @@ export const EndpointByMethod = {
     "/auth/session/renew": post_AuthController_renew,
     "/auth/password/forgot": post_AuthController_forgotPassword,
     "/auth/password/reset": post_AuthController_resetPassword,
-    "/users/{id}/phone/confirm": post_UsersController_confirmPhone,
-    "/users/{id}/secondary-phone/confirm": post_UsersController_confirmSecondaryPhone,
-    "/project/roles": post_ProjectRolesController_create,
-    "/project/members": post_ProjectMembersController_add,
     "/projects": post_ProjectController_create,
+    "/project/members": post_ProjectMembersController_add,
     "/boundaries": post_BoundaryController_create,
     "/map/features": post_MapController_create,
     "/regions": post_RegionController_create,
@@ -2266,19 +2263,16 @@ export const EndpointByMethod = {
     "/parcels": post_ParcelController_create,
     "/parcels/{id}/owners": post_ParcelController_assignOwner,
     "/owners": post_OwnerController_create,
+    "/users/{id}/phone/confirm": post_UsersController_confirmPhone,
+    "/users/{id}/secondary-phone/confirm": post_UsersController_confirmSecondaryPhone,
+    "/project/roles": post_ProjectRolesController_create,
   },
   get: {
     "/auth/me": get_AuthController_me,
-    "/users": get_UsersController_list,
-    "/users/{id}": get_UsersController_get,
-    "/permissions": get_PermissionsController_list,
-    "/roles/system": get_SystemRolesController_list,
-    "/project/roles": get_ProjectRolesController_list,
-    "/project/roles/{roleId}": get_ProjectRolesController_get,
-    "/project/members": get_ProjectMembersController_list,
-    "/project/members/available": get_ProjectMembersController_listAvailable,
     "/projects": get_ProjectController_list,
     "/projects/{id}": get_ProjectController_get,
+    "/project/members": get_ProjectMembersController_list,
+    "/project/members/available": get_ProjectMembersController_listAvailable,
     "/boundaries": get_BoundaryController_list,
     "/boundaries/{id}": get_BoundaryController_get,
     "/map/features": get_MapController_getFeatures,
@@ -2298,6 +2292,12 @@ export const EndpointByMethod = {
     "/owners": get_OwnerController_list,
     "/owners/{id}": get_OwnerController_get,
     "/owners/{id}/parcels": get_OwnerController_listParcels,
+    "/users": get_UsersController_list,
+    "/users/{id}": get_UsersController_get,
+    "/permissions": get_PermissionsController_list,
+    "/project/roles": get_ProjectRolesController_list,
+    "/project/roles/{roleId}": get_ProjectRolesController_get,
+    "/roles/system": get_SystemRolesController_list,
     "/tiles/{z}/{x}/{y}": get_TilesController_getTile,
     "/tiles/elevation/{z}/{x}/{y}": get_TilesController_getElevationTile,
   },
@@ -2305,11 +2305,8 @@ export const EndpointByMethod = {
     "/auth/session/project": put_ActiveProjectController_setActiveProject,
   },
   patch: {
-    "/users/{id}": patch_UsersController_update,
-    "/users/{id}/profile": patch_UsersController_updateProfile,
-    "/project/roles/{roleId}": patch_ProjectRolesController_update,
-    "/project/members/{userId}": patch_ProjectMembersController_changeRole,
     "/projects/{id}": patch_ProjectController_update,
+    "/project/members/{userId}": patch_ProjectMembersController_changeRole,
     "/boundaries/{id}": patch_BoundaryController_update,
     "/map/features/{id}": patch_MapController_update,
     "/regions/{id}": patch_RegionController_update,
@@ -2317,11 +2314,13 @@ export const EndpointByMethod = {
     "/parcels/{id}": patch_ParcelController_update,
     "/parcels/{id}/owners/{ownerId}": patch_ParcelController_updateOwnership,
     "/owners/{id}": patch_OwnerController_update,
+    "/users/{id}": patch_UsersController_update,
+    "/users/{id}/profile": patch_UsersController_updateProfile,
+    "/project/roles/{roleId}": patch_ProjectRolesController_update,
   },
   delete: {
-    "/project/roles/{roleId}": delete_ProjectRolesController_remove,
-    "/project/members/{userId}": delete_ProjectMembersController_remove,
     "/projects/{id}": delete_ProjectController_remove,
+    "/project/members/{userId}": delete_ProjectMembersController_remove,
     "/boundaries/{id}": delete_BoundaryController_remove,
     "/map/features/{id}": delete_MapController_remove,
     "/regions/{id}": delete_RegionController_remove,
@@ -2329,6 +2328,7 @@ export const EndpointByMethod = {
     "/parcels/{id}": delete_ParcelController_remove,
     "/parcels/{id}/owners/{ownerId}": delete_ParcelController_removeOwner,
     "/owners/{id}": delete_OwnerController_remove,
+    "/project/roles/{roleId}": delete_ProjectRolesController_remove,
   },
 } satisfies {
   [M in keyof __TypedOpenapi.EndpointByMethod]: { [P in keyof __TypedOpenapi.EndpointByMethod[M]]: unknown };
@@ -2375,21 +2375,6 @@ export type EndpointParameterStyles = Partial<
 /** OpenAPI parameter styles used by the built-in encoders. */
 export const endpointParameterStyles = {
   get: {
-    "/users": {
-      query: {
-        page: { style: "form", explode: true, allowReserved: false },
-        limit: { style: "form", explode: true, allowReserved: false },
-        search: { style: "form", explode: true, allowReserved: false },
-      },
-    },
-    "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
-    "/project/roles/{roleId}": {
-      query: { projectId: { style: "form", explode: true, allowReserved: false } },
-      path: { roleId: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
-    "/project/members/available": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
     "/projects": {
       query: {
         page: { style: "form", explode: true, allowReserved: false },
@@ -2398,6 +2383,8 @@ export const endpointParameterStyles = {
       },
     },
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/project/members/available": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
     "/boundaries": {
       query: {
         page: { style: "form", explode: true, allowReserved: false },
@@ -2458,6 +2445,19 @@ export const endpointParameterStyles = {
     },
     "/owners/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/owners/{id}/parcels": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/users": {
+      query: {
+        page: { style: "form", explode: true, allowReserved: false },
+        limit: { style: "form", explode: true, allowReserved: false },
+        search: { style: "form", explode: true, allowReserved: false },
+      },
+    },
+    "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/project/roles/{roleId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { roleId: { style: "simple", explode: false, allowReserved: false } },
+    },
     "/tiles/{z}/{x}/{y}": {
       path: {
         y: { style: "simple", explode: false, allowReserved: false },
@@ -2474,17 +2474,36 @@ export const endpointParameterStyles = {
     },
   },
   patch: {
+    "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/project/members/{userId}": {
+      query: { projectId: { style: "form", explode: true, allowReserved: false } },
+      path: { userId: { style: "simple", explode: false, allowReserved: false } },
+    },
+    "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/map/features/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/regions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/blocks/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/parcels/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/parcels/{id}/owners/{ownerId}": {
+      path: {
+        id: { style: "simple", explode: false, allowReserved: false },
+        ownerId: { style: "simple", explode: false, allowReserved: false },
+      },
+    },
+    "/owners/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/users/{id}/profile": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/project/roles/{roleId}": {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
+  },
+  delete: {
+    "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/project/members/{userId}": {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { userId: { style: "simple", explode: false, allowReserved: false } },
     },
-    "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/map/features/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/regions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2497,36 +2516,17 @@ export const endpointParameterStyles = {
       },
     },
     "/owners/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-  },
-  post: {
-    "/users/{id}/phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/users/{id}/secondary-phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
-    "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
-    "/parcels/{id}/owners": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-  },
-  delete: {
     "/project/roles/{roleId}": {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
-    "/project/members/{userId}": {
-      query: { projectId: { style: "form", explode: true, allowReserved: false } },
-      path: { userId: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/map/features/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/regions/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/blocks/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/parcels/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
-    "/parcels/{id}/owners/{ownerId}": {
-      path: {
-        id: { style: "simple", explode: false, allowReserved: false },
-        ownerId: { style: "simple", explode: false, allowReserved: false },
-      },
-    },
-    "/owners/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+  },
+  post: {
+    "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/parcels/{id}/owners": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/users/{id}/phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/users/{id}/secondary-phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
   },
 } as Partial<Record<string, Partial<Record<string, EndpointParameterStyles>>>>;
 // </EndpointParameterStyles>

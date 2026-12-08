@@ -138,125 +138,19 @@ export namespace Schemas {
     projectId: string;
   };
   export type ActiveProjectResponseDto = { projectId: string };
-  export type UserResponseDto = {
-    id: string;
-    username: string;
-    phone: string | null;
-    /**
-     * Null until registration is finished
-     */
-    phoneVerifiedAt: Date | null;
-    /**
-     * Verified second phone number; null when there is none
-     */
-    secondaryPhone: string | null;
-    email: string | null;
-    isActive: boolean;
-    systemRoleId: string | null;
-    createdAt: Date;
-    updatedAt: Date;
-  };
-  export type UpdateUserDto = Partial<{
-    /**
-     * Deactivating an account also ends its session
-     */
-    isActive: boolean;
-    /**
-     * A system role, or null to remove it
-     */
-    systemRoleId: string | null;
-  }>;
-  export type UpdateUserProfileDto = Partial<{
-    /**
-     * Lower case letters, digits and "_"; not only digits. Case-insensitive.
-     */
-    username: string;
-    /**
-     * null removes the email
-     */
-    email: string | null;
-    /**
-     * Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account.
-     */
-    currentPassword: string;
-    /**
-     * Ends every session of the account
-     */
-    newPassword: string;
-    /**
-     * Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it.
-     */
-    phone: string;
-    /**
-     * A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.
-     */
-    secondaryPhone: string | null;
-  }>;
-  export type UpdateUserProfileResponseDto = {
-    user: UserResponseDto;
-    /**
-     * Present when a new primary phone number was requested: the code that was sent to it
-     */
-    phoneChallenge: (OtpDispatchResponseDto & (Record<string, unknown> | null)) | null;
-    /**
-     * Present when a new second phone number was requested: the code that was sent to it
-     */
-    secondaryPhoneChallenge: (OtpDispatchResponseDto & (Record<string, unknown> | null)) | null;
-  };
-  export type ConfirmPhoneChangeDto = {
-    /**
-     * Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)
-     */
-    phone: string;
-    code: string;
-  };
-  export type PermissionDefinitionResponseDto = {
-    resource: Resource;
-    action: Action;
-    description: string;
-    /**
-     * False when only a system role may hold the permission
-     */
-    projectAssignable: boolean;
-  };
-  export type RoleScope = "system" | "project";
-  export type RoleResponseDto = {
+  export type CreateProjectDto = { name: string; description?: string };
+  export type ProjectResponseDto = {
     id: string;
     name: string;
-    /**
-     * Localized display label for predefined roles; null for custom roles
-     */
-    displayName: string | null;
     description: string;
-    scope: RoleScope;
-    /**
-     * Predefined (seeded) roles cannot be changed or deleted
-     */
-    isSystem: boolean;
-    /**
-     * The project a custom role belongs to; null for predefined roles
-     */
-    projectId: string | null;
-    permissions: Array<PermissionDto>;
     createdAt: Date;
     updatedAt: Date;
+    ownersCount: number;
+    regionsCount: number;
+    blocksCount: number;
+    parcelsCount: number;
   };
-  export type CreateRoleDto = {
-    name: string;
-    description?: string;
-    /**
-     * Only permissions a project role may hold, and only ones you hold yourself
-     */
-    permissions: Array<PermissionDto>;
-  };
-  export type UpdateRoleDto = Partial<{
-    name: string;
-    description: string;
-    /**
-     * Replaces the whole permission set
-     */
-    permissions: Array<PermissionDto>;
-  }>;
+  export type UpdateProjectDto = Partial<{ name: string; description: string }>;
   export type MemberResponseDto = {
     projectId: string;
     userId: string;
@@ -296,19 +190,6 @@ export namespace Schemas {
      */
     roleId: string;
   };
-  export type CreateProjectDto = { name: string; description?: string };
-  export type ProjectResponseDto = {
-    id: string;
-    name: string;
-    description: string;
-    createdAt: Date;
-    updatedAt: Date;
-    ownersCount: number;
-    regionsCount: number;
-    blocksCount: number;
-    parcelsCount: number;
-  };
-  export type UpdateProjectDto = Partial<{ name: string; description: string }>;
   export type CreateBoundaryDto = {
     projectId: string;
     name: string;
@@ -764,6 +645,125 @@ export namespace Schemas {
     updatedAt: Date;
     parcel: ParcelResponseDto;
   };
+  export type UserResponseDto = {
+    id: string;
+    username: string;
+    phone: string | null;
+    /**
+     * Null until registration is finished
+     */
+    phoneVerifiedAt: Date | null;
+    /**
+     * Verified second phone number; null when there is none
+     */
+    secondaryPhone: string | null;
+    email: string | null;
+    isActive: boolean;
+    systemRoleId: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+  export type UpdateUserDto = Partial<{
+    /**
+     * Deactivating an account also ends its session
+     */
+    isActive: boolean;
+    /**
+     * A system role, or null to remove it
+     */
+    systemRoleId: string | null;
+  }>;
+  export type UpdateUserProfileDto = Partial<{
+    /**
+     * Lower case letters, digits and "_"; not only digits. Case-insensitive.
+     */
+    username: string;
+    /**
+     * null removes the email
+     */
+    email: string | null;
+    /**
+     * Required to change your own password or to remove your own second phone number. Ignored when an administrator changes another account.
+     */
+    currentPassword: string;
+    /**
+     * Ends every session of the account
+     */
+    newPassword: string;
+    /**
+     * Iranian mobile number in any common format. It is not applied yet: a code is sent to it, then `POST /users/:id/phone/confirm` applies it.
+     */
+    phone: string;
+    /**
+     * A second Iranian mobile number, verified the same way as `phone` (a code is sent to it; finish with `POST /users/:id/secondary-phone/confirm`). null removes it at once; the owner must then send `currentPassword`. It can never be a number that is already anyone's primary or second number.
+     */
+    secondaryPhone: string | null;
+  }>;
+  export type UpdateUserProfileResponseDto = {
+    user: UserResponseDto;
+    /**
+     * Present when a new primary phone number was requested: the code that was sent to it
+     */
+    phoneChallenge: (OtpDispatchResponseDto & (Record<string, unknown> | null)) | null;
+    /**
+     * Present when a new second phone number was requested: the code that was sent to it
+     */
+    secondaryPhoneChallenge: (OtpDispatchResponseDto & (Record<string, unknown> | null)) | null;
+  };
+  export type ConfirmPhoneChangeDto = {
+    /**
+     * Iranian mobile number in any common format; stored and returned as E.164 (`+989123456789`)
+     */
+    phone: string;
+    code: string;
+  };
+  export type PermissionDefinitionResponseDto = {
+    resource: Resource;
+    action: Action;
+    description: string;
+    /**
+     * False when only a system role may hold the permission
+     */
+    projectAssignable: boolean;
+  };
+  export type RoleScope = "system" | "project";
+  export type RoleResponseDto = {
+    id: string;
+    name: string;
+    /**
+     * Localized display label for predefined roles; null for custom roles
+     */
+    displayName: string | null;
+    description: string;
+    scope: RoleScope;
+    /**
+     * Predefined (seeded) roles cannot be changed or deleted
+     */
+    isSystem: boolean;
+    /**
+     * The project a custom role belongs to; null for predefined roles
+     */
+    projectId: string | null;
+    permissions: Array<PermissionDto>;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+  export type CreateRoleDto = {
+    name: string;
+    description?: string;
+    /**
+     * Only permissions a project role may hold, and only ones you hold yourself
+     */
+    permissions: Array<PermissionDto>;
+  };
+  export type UpdateRoleDto = Partial<{
+    name: string;
+    description: string;
+    /**
+     * Replaces the whole permission set
+     */
+    permissions: Array<PermissionDto>;
+  }>;
 
   // </Schemas>
 }
@@ -907,253 +907,57 @@ export namespace Endpoints {
       404: Schemas.ErrorResponseDto;
     };
   };
-  export type get_UsersController_list = {
+  export type post_ProjectController_create = {
+    method: "POST";
+    path: "/projects";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      body: Schemas.CreateProjectDto;
+    };
+    responses: { 201: Schemas.ProjectResponseDto };
+  };
+  export type get_ProjectController_list = {
     method: "GET";
-    path: "/users";
+    path: "/projects";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
       query?: Partial<{ page: number; limit: number; search: string }>;
     };
-    responses: {
-      200: { items: Array<Schemas.UserResponseDto>; total: number; page: number; limit: number };
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-    };
+    responses: { 200: { items: Array<Schemas.ProjectResponseDto>; total: number; page: number; limit: number } };
   };
-  /**
-   * Your own account, or any account with the system-level `user:read` permission.
-   */
-  export type get_UsersController_get = {
+  export type get_ProjectController_get = {
     method: "GET";
-    path: "/users/{id}";
+    path: "/projects/{id}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
       path: { id: string };
     };
-    responses: {
-      200: Schemas.UserResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-    };
+    responses: { 200: Schemas.ProjectResponseDto };
   };
-  /**
-   * Deactivating an account ends its session. You cannot grant a system role stronger than your own.
-   */
-  export type patch_UsersController_update = {
+  export type patch_ProjectController_update = {
     method: "PATCH";
-    path: "/users/{id}";
+    path: "/projects/{id}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
       path: { id: string };
 
-      body: Schemas.UpdateUserDto;
+      body: Schemas.UpdateProjectDto;
     };
-    responses: {
-      200: Schemas.UserResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-    };
+    responses: { 200: Schemas.ProjectResponseDto };
   };
-  /**
-   * Your own account, or any account with the system-level `user:update` permission. Changing your own password needs `currentPassword`; an administrator changing someone else's does not. A new password ends every session of the account. A new phone number or second phone number is not applied: a code is sent to it and `phoneChallenge` / `secondaryPhoneChallenge` is returned; finish with `POST /users/:id/phone/confirm` or `POST /users/:id/secondary-phone/confirm`. The other fields, and removing the second number (`secondaryPhone: null`, which needs `currentPassword` from the owner), are applied at once.
-   */
-  export type patch_UsersController_updateProfile = {
-    method: "PATCH";
-    path: "/users/{id}/profile";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { id: string };
-
-      body: Schemas.UpdateUserProfileDto;
-    };
-    responses: {
-      200: Schemas.UpdateUserProfileResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-      429: Schemas.ErrorResponseDto;
-    };
-  };
-  /**
-   * Send the same new phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.
-   */
-  export type post_UsersController_confirmPhone = {
-    method: "POST";
-    path: "/users/{id}/phone/confirm";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { id: string };
-
-      body: Schemas.ConfirmPhoneChangeDto;
-    };
-    responses: {
-      200: Schemas.UserResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-      429: Schemas.ErrorResponseDto;
-    };
-  };
-  /**
-   * Send the same second phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.
-   */
-  export type post_UsersController_confirmSecondaryPhone = {
-    method: "POST";
-    path: "/users/{id}/secondary-phone/confirm";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { id: string };
-
-      body: Schemas.ConfirmPhoneChangeDto;
-    };
-    responses: {
-      200: Schemas.UserResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-      429: Schemas.ErrorResponseDto;
-    };
-  };
-  export type get_PermissionsController_list = {
-    method: "GET";
-    path: "/permissions";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: never;
-    responses: {
-      200: Array<Schemas.PermissionDefinitionResponseDto>;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-    };
-  };
-  export type get_SystemRolesController_list = {
-    method: "GET";
-    path: "/roles/system";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: never;
-    responses: { 200: Array<Schemas.RoleResponseDto>; 401: Schemas.ErrorResponseDto; 403: Schemas.ErrorResponseDto };
-  };
-  /**
-   * Requires `role:read` in the project, or `member:invite` in the active project. In the latter case, only roles the caller may assign are returned.
-   */
-  export type get_ProjectRolesController_list = {
-    method: "GET";
-    path: "/project/roles";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      query?: Partial<{ projectId: string }>;
-    };
-    responses: {
-      200: Array<Schemas.RoleResponseDto>;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-    };
-  };
-  /**
-   * The role belongs to this project only. It can hold only permissions that you hold in this project yourself.
-   */
-  export type post_ProjectRolesController_create = {
-    method: "POST";
-    path: "/project/roles";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      query?: Partial<{ projectId: string }>;
-
-      body: Schemas.CreateRoleDto;
-    };
-    responses: {
-      201: Schemas.RoleResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-      422: Schemas.ErrorResponseDto;
-    };
-  };
-  export type get_ProjectRolesController_get = {
-    method: "GET";
-    path: "/project/roles/{roleId}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      query?: Partial<{ projectId: string }>;
-      path: { roleId: string };
-    };
-    responses: {
-      200: Schemas.RoleResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-    };
-  };
-  /**
-   * Predefined roles cannot be changed. Changes apply to its members immediately.
-   */
-  export type patch_ProjectRolesController_update = {
-    method: "PATCH";
-    path: "/project/roles/{roleId}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      query?: Partial<{ projectId: string }>;
-      path: { roleId: string };
-
-      body: Schemas.UpdateRoleDto;
-    };
-    responses: {
-      200: Schemas.RoleResponseDto;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-      422: Schemas.ErrorResponseDto;
-    };
-  };
-  export type delete_ProjectRolesController_remove = {
+  export type delete_ProjectController_remove = {
     method: "DELETE";
-    path: "/project/roles/{roleId}";
+    path: "/projects/{id}";
     requestFormat: "json";
     responseFormat: "json";
     parameters: {
-      query?: Partial<{ projectId: string }>;
-      path: { roleId: string };
+      path: { id: string };
     };
-    responses: {
-      204: unknown;
-      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
-      401: Schemas.ErrorResponseDto;
-      403: Schemas.ErrorResponseDto;
-      404: Schemas.ErrorResponseDto;
-      409: Schemas.ErrorResponseDto;
-    };
+    responses: { 204: unknown };
   };
   /**
    * Contact details are included only for yourself and for system-level callers.
@@ -1257,58 +1061,6 @@ export namespace Endpoints {
       404: Schemas.ErrorResponseDto;
       409: Schemas.ErrorResponseDto;
     };
-  };
-  export type post_ProjectController_create = {
-    method: "POST";
-    path: "/projects";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      body: Schemas.CreateProjectDto;
-    };
-    responses: { 201: Schemas.ProjectResponseDto };
-  };
-  export type get_ProjectController_list = {
-    method: "GET";
-    path: "/projects";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      query?: Partial<{ page: number; limit: number; search: string }>;
-    };
-    responses: { 200: { items: Array<Schemas.ProjectResponseDto>; total: number; page: number; limit: number } };
-  };
-  export type get_ProjectController_get = {
-    method: "GET";
-    path: "/projects/{id}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { id: string };
-    };
-    responses: { 200: Schemas.ProjectResponseDto };
-  };
-  export type patch_ProjectController_update = {
-    method: "PATCH";
-    path: "/projects/{id}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { id: string };
-
-      body: Schemas.UpdateProjectDto;
-    };
-    responses: { 200: Schemas.ProjectResponseDto };
-  };
-  export type delete_ProjectController_remove = {
-    method: "DELETE";
-    path: "/projects/{id}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { id: string };
-    };
-    responses: { 204: unknown };
   };
   /**
    * Creates a draft boundary; it becomes a region, block or parcel outline when one is created with its boundaryId
@@ -1776,6 +1528,254 @@ export namespace Endpoints {
     };
     responses: { 200: Array<Schemas.OwnershipWithParcelResponseDto> };
   };
+  export type get_UsersController_list = {
+    method: "GET";
+    path: "/users";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ page: number; limit: number; search: string }>;
+    };
+    responses: {
+      200: { items: Array<Schemas.UserResponseDto>; total: number; page: number; limit: number };
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Your own account, or any account with the system-level `user:read` permission.
+   */
+  export type get_UsersController_get = {
+    method: "GET";
+    path: "/users/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: {
+      200: Schemas.UserResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Deactivating an account ends its session. You cannot grant a system role stronger than your own.
+   */
+  export type patch_UsersController_update = {
+    method: "PATCH";
+    path: "/users/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.UpdateUserDto;
+    };
+    responses: {
+      200: Schemas.UserResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Your own account, or any account with the system-level `user:update` permission. Changing your own password needs `currentPassword`; an administrator changing someone else's does not. A new password ends every session of the account. A new phone number or second phone number is not applied: a code is sent to it and `phoneChallenge` / `secondaryPhoneChallenge` is returned; finish with `POST /users/:id/phone/confirm` or `POST /users/:id/secondary-phone/confirm`. The other fields, and removing the second number (`secondaryPhone: null`, which needs `currentPassword` from the owner), are applied at once.
+   */
+  export type patch_UsersController_updateProfile = {
+    method: "PATCH";
+    path: "/users/{id}/profile";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.UpdateUserProfileDto;
+    };
+    responses: {
+      200: Schemas.UpdateUserProfileResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Send the same new phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.
+   */
+  export type post_UsersController_confirmPhone = {
+    method: "POST";
+    path: "/users/{id}/phone/confirm";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.ConfirmPhoneChangeDto;
+    };
+    responses: {
+      200: Schemas.UserResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Send the same second phone number the code was sent to. Your own account, or any account with the system-level `user:update` permission.
+   */
+  export type post_UsersController_confirmSecondaryPhone = {
+    method: "POST";
+    path: "/users/{id}/secondary-phone/confirm";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.ConfirmPhoneChangeDto;
+    };
+    responses: {
+      200: Schemas.UserResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+  };
+  export type get_PermissionsController_list = {
+    method: "GET";
+    path: "/permissions";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: never;
+    responses: {
+      200: Array<Schemas.PermissionDefinitionResponseDto>;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Requires `role:read` in the project, or `member:invite` in the active project. In the latter case, only roles the caller may assign are returned.
+   */
+  export type get_ProjectRolesController_list = {
+    method: "GET";
+    path: "/project/roles";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ projectId: string }>;
+    };
+    responses: {
+      200: Array<Schemas.RoleResponseDto>;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * The role belongs to this project only. It can hold only permissions that you hold in this project yourself.
+   */
+  export type post_ProjectRolesController_create = {
+    method: "POST";
+    path: "/project/roles";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ projectId: string }>;
+
+      body: Schemas.CreateRoleDto;
+    };
+    responses: {
+      201: Schemas.RoleResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      422: Schemas.ErrorResponseDto;
+    };
+  };
+  export type get_ProjectRolesController_get = {
+    method: "GET";
+    path: "/project/roles/{roleId}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ projectId: string }>;
+      path: { roleId: string };
+    };
+    responses: {
+      200: Schemas.RoleResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Predefined roles cannot be changed. Changes apply to its members immediately.
+   */
+  export type patch_ProjectRolesController_update = {
+    method: "PATCH";
+    path: "/project/roles/{roleId}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ projectId: string }>;
+      path: { roleId: string };
+
+      body: Schemas.UpdateRoleDto;
+    };
+    responses: {
+      200: Schemas.RoleResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      422: Schemas.ErrorResponseDto;
+    };
+  };
+  export type delete_ProjectRolesController_remove = {
+    method: "DELETE";
+    path: "/project/roles/{roleId}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ projectId: string }>;
+      path: { roleId: string };
+    };
+    responses: {
+      204: unknown;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      401: Schemas.ErrorResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
+  export type get_SystemRolesController_list = {
+    method: "GET";
+    path: "/roles/system";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: never;
+    responses: { 200: Array<Schemas.RoleResponseDto>; 401: Schemas.ErrorResponseDto; 403: Schemas.ErrorResponseDto };
+  };
   /**
    * Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.
    */
@@ -1816,11 +1816,8 @@ export type EndpointByMethod = {
     "/auth/session/renew": Endpoints.post_AuthController_renew;
     "/auth/password/forgot": Endpoints.post_AuthController_forgotPassword;
     "/auth/password/reset": Endpoints.post_AuthController_resetPassword;
-    "/users/{id}/phone/confirm": Endpoints.post_UsersController_confirmPhone;
-    "/users/{id}/secondary-phone/confirm": Endpoints.post_UsersController_confirmSecondaryPhone;
-    "/project/roles": Endpoints.post_ProjectRolesController_create;
-    "/project/members": Endpoints.post_ProjectMembersController_add;
     "/projects": Endpoints.post_ProjectController_create;
+    "/project/members": Endpoints.post_ProjectMembersController_add;
     "/boundaries": Endpoints.post_BoundaryController_create;
     "/map/features": Endpoints.post_MapController_create;
     "/regions": Endpoints.post_RegionController_create;
@@ -1828,19 +1825,16 @@ export type EndpointByMethod = {
     "/parcels": Endpoints.post_ParcelController_create;
     "/parcels/{id}/owners": Endpoints.post_ParcelController_assignOwner;
     "/owners": Endpoints.post_OwnerController_create;
+    "/users/{id}/phone/confirm": Endpoints.post_UsersController_confirmPhone;
+    "/users/{id}/secondary-phone/confirm": Endpoints.post_UsersController_confirmSecondaryPhone;
+    "/project/roles": Endpoints.post_ProjectRolesController_create;
   };
   get: {
     "/auth/me": Endpoints.get_AuthController_me;
-    "/users": Endpoints.get_UsersController_list;
-    "/users/{id}": Endpoints.get_UsersController_get;
-    "/permissions": Endpoints.get_PermissionsController_list;
-    "/roles/system": Endpoints.get_SystemRolesController_list;
-    "/project/roles": Endpoints.get_ProjectRolesController_list;
-    "/project/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
-    "/project/members": Endpoints.get_ProjectMembersController_list;
-    "/project/members/available": Endpoints.get_ProjectMembersController_listAvailable;
     "/projects": Endpoints.get_ProjectController_list;
     "/projects/{id}": Endpoints.get_ProjectController_get;
+    "/project/members": Endpoints.get_ProjectMembersController_list;
+    "/project/members/available": Endpoints.get_ProjectMembersController_listAvailable;
     "/boundaries": Endpoints.get_BoundaryController_list;
     "/boundaries/{id}": Endpoints.get_BoundaryController_get;
     "/map/features": Endpoints.get_MapController_getFeatures;
@@ -1860,6 +1854,12 @@ export type EndpointByMethod = {
     "/owners": Endpoints.get_OwnerController_list;
     "/owners/{id}": Endpoints.get_OwnerController_get;
     "/owners/{id}/parcels": Endpoints.get_OwnerController_listParcels;
+    "/users": Endpoints.get_UsersController_list;
+    "/users/{id}": Endpoints.get_UsersController_get;
+    "/permissions": Endpoints.get_PermissionsController_list;
+    "/project/roles": Endpoints.get_ProjectRolesController_list;
+    "/project/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
+    "/roles/system": Endpoints.get_SystemRolesController_list;
     "/tiles/{z}/{x}/{y}": Endpoints.get_TilesController_getTile;
     "/tiles/elevation/{z}/{x}/{y}": Endpoints.get_TilesController_getElevationTile;
   };
@@ -1867,11 +1867,8 @@ export type EndpointByMethod = {
     "/auth/session/project": Endpoints.put_ActiveProjectController_setActiveProject;
   };
   patch: {
-    "/users/{id}": Endpoints.patch_UsersController_update;
-    "/users/{id}/profile": Endpoints.patch_UsersController_updateProfile;
-    "/project/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
-    "/project/members/{userId}": Endpoints.patch_ProjectMembersController_changeRole;
     "/projects/{id}": Endpoints.patch_ProjectController_update;
+    "/project/members/{userId}": Endpoints.patch_ProjectMembersController_changeRole;
     "/boundaries/{id}": Endpoints.patch_BoundaryController_update;
     "/map/features/{id}": Endpoints.patch_MapController_update;
     "/regions/{id}": Endpoints.patch_RegionController_update;
@@ -1879,11 +1876,13 @@ export type EndpointByMethod = {
     "/parcels/{id}": Endpoints.patch_ParcelController_update;
     "/parcels/{id}/owners/{ownerId}": Endpoints.patch_ParcelController_updateOwnership;
     "/owners/{id}": Endpoints.patch_OwnerController_update;
+    "/users/{id}": Endpoints.patch_UsersController_update;
+    "/users/{id}/profile": Endpoints.patch_UsersController_updateProfile;
+    "/project/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
   };
   delete: {
-    "/project/roles/{roleId}": Endpoints.delete_ProjectRolesController_remove;
-    "/project/members/{userId}": Endpoints.delete_ProjectMembersController_remove;
     "/projects/{id}": Endpoints.delete_ProjectController_remove;
+    "/project/members/{userId}": Endpoints.delete_ProjectMembersController_remove;
     "/boundaries/{id}": Endpoints.delete_BoundaryController_remove;
     "/map/features/{id}": Endpoints.delete_MapController_remove;
     "/regions/{id}": Endpoints.delete_RegionController_remove;
@@ -1891,6 +1890,7 @@ export type EndpointByMethod = {
     "/parcels/{id}": Endpoints.delete_ParcelController_remove;
     "/parcels/{id}/owners/{ownerId}": Endpoints.delete_ParcelController_removeOwner;
     "/owners/{id}": Endpoints.delete_OwnerController_remove;
+    "/project/roles/{roleId}": Endpoints.delete_ProjectRolesController_remove;
   };
 };
 
