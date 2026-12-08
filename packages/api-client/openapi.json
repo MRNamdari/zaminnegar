@@ -4531,6 +4531,55 @@
           "Tiles"
         ]
       }
+    },
+    "/tiles/elevation/{z}/{x}/{y}": {
+      "get": {
+        "description": "Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).",
+        "operationId": "TilesController_getElevationTile",
+        "parameters": [
+          {
+            "name": "y",
+            "required": true,
+            "in": "path",
+            "description": "Tile row",
+            "schema": {
+              "example": 358,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x",
+            "required": true,
+            "in": "path",
+            "description": "Tile column",
+            "schema": {
+              "example": 536,
+              "type": "number"
+            }
+          },
+          {
+            "name": "z",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Terrarium PNG elevation tile"
+          },
+          "404": {
+            "description": "Tile does not exist"
+          }
+        },
+        "summary": "Get a Terrarium-encoded elevation tile",
+        "tags": [
+          "Tiles"
+        ]
+      }
     }
   },
   "info": {
@@ -4836,6 +4885,7 @@
           "parcel",
           "owner",
           "ownership",
+          "document",
           "member",
           "role",
           "user"
@@ -4898,6 +4948,32 @@
           "permissions"
         ]
       },
+      "CurrentOwnerLinkDto": {
+        "type": "object",
+        "properties": {
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "heir",
+              "representative"
+            ]
+          }
+        },
+        "required": [
+          "ownerId",
+          "projectId",
+          "type"
+        ]
+      },
       "CurrentUserResponseDto": {
         "type": "object",
         "properties": {
@@ -4950,6 +5026,13 @@
             "items": {
               "$ref": "#/components/schemas/CurrentMembershipDto"
             }
+          },
+          "ownerLinks": {
+            "description": "Owner records this account acts as; empty for staff-only accounts",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrentOwnerLinkDto"
+            }
           }
         },
         "required": [
@@ -4961,7 +5044,8 @@
           "activeProjectId",
           "systemRole",
           "systemPermissions",
-          "memberships"
+          "memberships",
+          "ownerLinks"
         ]
       },
       "ForgotPasswordDto": {
@@ -7005,6 +7089,11 @@
           "projectId": {
             "type": "string",
             "format": "uuid"
+          },
+          "userId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
           },
           "name": {
             "type": "string"

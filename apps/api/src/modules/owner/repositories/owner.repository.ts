@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { BaseRepository } from '../../../common/base/base.repository';
 import { applyProjectScope } from '../../../common/utils/project-scope';
 import {
@@ -15,6 +15,33 @@ import { ParcelOwnership } from '../../parcel/entities/parcel-ownership.entity';
 export class OwnerRepository extends BaseRepository<Owner> {
   constructor(@InjectRepository(Owner) repository: Repository<Owner>) {
     super(repository);
+  }
+
+  async findById(id: string, manager?: EntityManager): Promise<Owner | null> {
+    const qb = this.repo(manager)
+      .createQueryBuilder('owner')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COUNT(DISTINCT po.parcel_id)')
+          .from(ParcelOwnership, 'po')
+          .where('po.owner_id = owner.id');
+      }, 'parcelsCount')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('COALESCE(SUM(po.share_pct * COALESCE(pb.manual_area_m2, pb.computed_area_m2) / 100), 0)')
+          .from(ParcelOwnership, 'po')
+          .innerJoin('po.parcel', 'p')
+          .innerJoin('p.boundary', 'pb')
+          .where('po.owner_id = owner.id');
+      }, 'totalArea')
+      .where('owner.id = :id', { id });
+    const { entities, raw } = await qb.getRawAndEntities();
+    const owner = entities[0];
+    if (!owner) return null;
+
+    owner.parcelsCount = Number(raw[0].parcelsCount);
+    owner.totalArea = Number(raw[0].totalArea);
+    return owner;
   }
 
   async findPage(

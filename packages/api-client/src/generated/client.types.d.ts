@@ -90,12 +90,14 @@ export namespace Schemas {
     | "parcel"
     | "owner"
     | "ownership"
+    | "document"
     | "member"
     | "role"
     | "user";
   export type Action = "create" | "read" | "update" | "delete" | "invite" | "manage";
   export type PermissionDto = { resource: Resource; action: Action };
   export type CurrentMembershipDto = { projectId: string; role: RoleSummaryDto; permissions: Array<PermissionDto> };
+  export type CurrentOwnerLinkDto = { ownerId: string; projectId: string; type: "owner" | "heir" | "representative" };
   export type CurrentUserResponseDto = {
     id: string;
     username: string;
@@ -115,6 +117,10 @@ export namespace Schemas {
      */
     systemPermissions: Array<PermissionDto>;
     memberships: Array<CurrentMembershipDto>;
+    /**
+     * Owner records this account acts as; empty for staff-only accounts
+     */
+    ownerLinks: Array<CurrentOwnerLinkDto>;
   };
   export type ForgotPasswordDto = {
     /**
@@ -489,6 +495,7 @@ export namespace Schemas {
   export type OwnerResponseDto = {
     id: string;
     projectId: string;
+    userId?: Record<string, unknown> | null;
     name: string;
     phone?: string | null;
     email?: string | null;
@@ -1787,6 +1794,19 @@ export namespace Endpoints {
     };
     responses: { 200: unknown; 404: unknown };
   };
+  /**
+   * Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).
+   */
+  export type get_TilesController_getElevationTile = {
+    method: "GET";
+    path: "/tiles/elevation/{z}/{x}/{y}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { y: number; x: number; z: number };
+    };
+    responses: { 200: unknown; 404: unknown };
+  };
 
   // </Endpoints>
 }
@@ -1846,6 +1866,7 @@ export type EndpointByMethod = {
     "/owners/{id}": Endpoints.get_OwnerController_get;
     "/owners/{id}/parcels": Endpoints.get_OwnerController_listParcels;
     "/tiles/{z}/{x}/{y}": Endpoints.get_TilesController_getTile;
+    "/tiles/elevation/{z}/{x}/{y}": Endpoints.get_TilesController_getElevationTile;
   };
   put: {
     "/auth/session/project": Endpoints.put_ActiveProjectController_setActiveProject;

@@ -7,6 +7,9 @@ import { OwnerType } from '@/common/enums/owner-type.enum';
 export class OwnerResponseDto {
   @ApiProperty({ format: 'uuid' }) @Expose() id!: string;
   @ApiProperty({ format: 'uuid' }) @Expose() projectId!: string;
+  @ApiProperty({ format: 'uuid', nullable: true, required: false })
+  @Expose()
+  userId?: string | null;
   @ApiProperty() @Expose() name!: string;
   @ApiProperty({ nullable: true, required: false, type: 'string' })
   @Expose()

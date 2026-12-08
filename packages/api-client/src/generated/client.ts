@@ -129,6 +129,7 @@ export const Resource = z.enum([
   "parcel",
   "owner",
   "ownership",
+  "document",
   "member",
   "role",
   "user",
@@ -145,6 +146,13 @@ export const CurrentMembershipDto = z.strictObject({
   projectId: z.uuid(),
   role: RoleSummaryDto,
   permissions: z.array(PermissionDto),
+});
+
+export type CurrentOwnerLinkDto = __TypedOpenapi.Schemas.CurrentOwnerLinkDto;
+export const CurrentOwnerLinkDto = z.strictObject({
+  ownerId: z.uuid(),
+  projectId: z.uuid(),
+  type: z.enum(["owner", "heir", "representative"]),
 });
 
 export type CurrentUserResponseDto = __TypedOpenapi.Schemas.CurrentUserResponseDto;
@@ -166,6 +174,9 @@ export const CurrentUserResponseDto = z.strictObject({
   systemRole: RoleSummaryDto.and(z.record(z.string(), z.unknown()).nullable()).nullable(),
   systemPermissions: z.array(PermissionDto).describe("Granted on every project"),
   memberships: z.array(CurrentMembershipDto),
+  ownerLinks: z
+    .array(CurrentOwnerLinkDto)
+    .describe("Owner records this account acts as; empty for staff-only accounts"),
 });
 
 export type ForgotPasswordDto = __TypedOpenapi.Schemas.ForgotPasswordDto;
@@ -690,6 +701,7 @@ export type OwnerResponseDto = __TypedOpenapi.Schemas.OwnerResponseDto;
 export const OwnerResponseDto = z.strictObject({
   id: z.uuid(),
   projectId: z.uuid(),
+  userId: z.record(z.string(), z.unknown()).nullable().optional(),
   name: z.string(),
   phone: z.string().nullable().optional(),
   email: z.string().nullable().optional(),
@@ -2230,6 +2242,16 @@ export const get_TilesController_getTile = {
   responses: { 200: z.unknown(), 404: z.unknown() },
 };
 
+export type get_TilesController_getElevationTile = __TypedOpenapi.Endpoints.get_TilesController_getElevationTile;
+export const get_TilesController_getElevationTile = {
+  method: z.literal("GET"),
+  path: z.literal("/tiles/elevation/{z}/{x}/{y}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ y: z.coerce.number(), x: z.coerce.number(), z: z.coerce.number() }) },
+  responses: { 200: z.unknown(), 404: z.unknown() },
+};
+
 // </Endpoints>
 
 // <EndpointByMethod>
@@ -2287,6 +2309,7 @@ export const EndpointByMethod = {
     "/owners/{id}": get_OwnerController_get,
     "/owners/{id}/parcels": get_OwnerController_listParcels,
     "/tiles/{z}/{x}/{y}": get_TilesController_getTile,
+    "/tiles/elevation/{z}/{x}/{y}": get_TilesController_getElevationTile,
   },
   put: {
     "/auth/session/project": put_ActiveProjectController_setActiveProject,
@@ -2452,6 +2475,13 @@ export const endpointParameterStyles = {
         z: { style: "simple", explode: false, allowReserved: false },
       },
     },
+    "/tiles/elevation/{z}/{x}/{y}": {
+      path: {
+        y: { style: "simple", explode: false, allowReserved: false },
+        x: { style: "simple", explode: false, allowReserved: false },
+        z: { style: "simple", explode: false, allowReserved: false },
+      },
+    },
   },
   patch: {
     "/users/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2524,7 +2554,7 @@ export const defaultSecurityRequirements = [["session"]] as SecurityRequirements
 /** Endpoint-specific security requirements that differ from the default. */
 export const endpointSecurityRequirements = {
   post: { "/auth/register/verify": [], "/auth/login": [], "/auth/password/forgot": [], "/auth/password/reset": [] },
-  get: { "/tiles/{z}/{x}/{y}": [] },
+  get: { "/tiles/{z}/{x}/{y}": [], "/tiles/elevation/{z}/{x}/{y}": [] },
 } as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }> }>;
 // </EndpointSecurityRequirements>
 
