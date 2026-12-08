@@ -252,7 +252,7 @@ function GeneralInfo({
             ) : (
               ownerships.map(({ parcel, sharePct }) => (
                 <button className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300">
-                  <h4 className="font-bold text-md">{parcel.name}</h4>
+                  <h4 className="font-bold text-md text-white">{parcel.name}</h4>
                   <div className="font-normal text-sm text-action-primary flex items-center gap-1">
                     <span>متر مربع</span>
                     {toPersianNumber(parcel.areaM2)}
@@ -299,7 +299,7 @@ function GeneralInfo({
 
           <motion.div
             variants={itemVariants}
-            className="col-start-1 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-2 p-4 rounded-xl bg-surface row-start-2 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">شماره تماس</span>
@@ -313,7 +313,7 @@ function GeneralInfo({
 
           <motion.div
             variants={itemVariants}
-            className="col-start-2 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-1 p-4 rounded-xl bg-surface row-start-2 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">شماره تلفن دوم</span>
@@ -372,7 +372,7 @@ function GeneralInfo({
             </div>
 
             <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
-              {data.nationalId}
+              {faNum(data.nationalId)}
             </strong>
           </motion.div>
 
