@@ -24,7 +24,12 @@ export default async function ProjectMembersPage({params}:{params: Promise<{id: 
 
     return (
         <div className="p-4 space-y-4 pb-20">
-            <MembersTable data={data} projectId={id} permission={permissions} />
+            <MembersTable
+                data={data}
+                projectId={id}
+                currentUserId={currentUser.id}
+                permission={permissions}
+            />
         </div>
     )
 }

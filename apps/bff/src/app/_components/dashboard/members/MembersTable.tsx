@@ -44,6 +44,7 @@ interface MembersTableProps {
     roleRead: boolean;
   };
   projectId: string;
+  currentUserId: string;
   onEditMember?: (member: Member) => void;
   onDeleteMember?: (member: Member) => void;
 }
@@ -56,6 +57,7 @@ export default function MembersTable({
   data,
   permission,
   projectId,
+  currentUserId,
   onEditMember,
   onDeleteMember,
 }: MembersTableProps) {
@@ -261,43 +263,49 @@ export default function MembersTable({
       id: 'actions',
       header: 'عملیات',
       enableSorting: false,
-      cell: ({ row }) => (
-        <div className="flex items-center justify-start gap-2.5">
-          {permission.roleRead && (
-            <button
-              type="button"
-              title="مدیریت نقش ها"
-              onClick={() => router.push('/access-management')}
-              className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
-            >
-              <UserShield size={17} />
-              <span>مدیریت نقش ها</span>
-            </button>
-          )}
-          {permission.update && (
-            <button
-              type="button"
-              title="ویرایش عضو"
-              onClick={() => handleEditMember(row.original)}
-              className="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-muted/60 p-3 text-sm font-normal transition duration-300 hover:bg-surface-muted-hover/70"
-            >
-              <Pencil size={17} />
-              <span>ویرایش</span>
-            </button>
-          )}
-          {permission.delete && (
-            <button
-              type="button"
-              title="حذف عضو"
-              onClick={() => handleDeleteMember(row.original)}
-              className="flex cursor-pointer items-center gap-3 rounded-xl bg-action-error/10 p-3 text-sm font-normal text-action-error transition duration-300 hover:bg-action-error/20 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover"
-            >
-              <Trash2 size={17} />
-              <span>حذف</span>
-            </button>
-          )}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const isCurrentUser = row.original.userId === currentUserId;
+
+        return (
+          <div className="flex items-center justify-start gap-2.5">
+            {permission.roleRead && (
+              <button
+                type="button"
+                title="مدیریت نقش ها"
+                onClick={() => router.push('/access-management')}
+                className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
+              >
+                <UserShield size={17} />
+                <span>مدیریت نقش ها</span>
+              </button>
+            )}
+            {permission.update && (
+              <button
+                type="button"
+                title="ویرایش عضو"
+                disabled={isCurrentUser}
+                onClick={() => handleEditMember(row.original)}
+                className={`${isCurrentUser ? 'cursor-pointer disabled:cursor-not-allowed opacity-60' : ""} flex cursor-pointer items-center gap-3 rounded-xl bg-surface-muted/60 p-3 text-sm font-normal transition duration-300 hover:bg-surface-muted-hover/70`}
+              >
+                <Pencil size={17} />
+                <span>ویرایش</span>
+              </button>
+            )}
+            {permission.delete && (
+              <button
+                type="button"
+                title="حذف عضو"
+                disabled={isCurrentUser}
+                onClick={() => handleDeleteMember(row.original)}
+                className={`${isCurrentUser ? 'cursor-pointer disabled:cursor-not-allowed opacity-60' : ""} flex cursor-pointer items-center gap-3 rounded-xl bg-action-error/10 p-3 text-sm font-normal text-action-error transition duration-300 hover:bg-action-error/20 dark:bg-action-error/70 dark:text-current dark:hover:bg-action-error-hover`}
+              >
+                <Trash2 size={17} />
+                <span>حذف</span>
+              </button>
+            )}
+          </div>
+        );
+      },
     });
 
   const table = useTable({
