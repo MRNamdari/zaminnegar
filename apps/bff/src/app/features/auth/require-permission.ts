@@ -16,20 +16,22 @@ export function requirePermission(
   resource: Resource,
   action: Action | Action[],
 ): boolean | boolean[] {
-  if (!user) return false;
+  if (!user || !user.activeProjectId) {
+    return Array.isArray(action) ? action.map(() => false) : false;
+  }
   const currentMembership = user.memberships.find(
-    (m) => m.projectId === user.activeProjectId,
+    (membership) => membership.projectId === user.activeProjectId,
   );
-  if (!currentMembership) return false;
-  const { permissions } = currentMembership;
+  const permissions = [
+    ...user.systemPermissions,
+    ...(currentMembership?.permissions ?? []),
+  ];
 
   const allowedActions = new Set(
     permissions.filter((p) => p.resource === resource).map((p) => p.action),
   );
 
-  if (Array.isArray(action)) {
-    return action.map((a) => allowedActions.has(a));
-  } else {
-    return allowedActions.has(action);
-  }
+  return Array.isArray(action)
+    ? action.map((item) => allowedActions.has(item))
+    : allowedActions.has(action);
 }

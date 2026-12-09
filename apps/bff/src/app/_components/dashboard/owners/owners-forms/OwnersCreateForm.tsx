@@ -36,7 +36,10 @@ export default function OwnersCreateForm({
     nationalId: '',
     phone: '',
     email: '',
+    secondPhoneNumber: '',
     notes: '',
+    dateOfBirth: null,
+    fatherName: '',
     status: 'pending',
     type: 'owner',
   };
@@ -51,7 +54,10 @@ export default function OwnersCreateForm({
         ...value,
         phone: value.phone || null,
         email: value.email || null,
+        secondPhoneNumber: value.secondPhoneNumber || null,
         notes: value.notes || null,
+        dateOfBirth: value.dateOfBirth || null,
+        fatherName: value.fatherName || null,
       });
       setOwnerValues(owner);
       setActiveStep(1);
@@ -109,6 +115,31 @@ export default function OwnersCreateForm({
                   label="ایمیل"
                   placeholder="ایمیل مالک را وارد کنید"
                   type="email"
+                />
+              )}
+            </form.AppField>
+
+            <form.AppField name="secondPhoneNumber">
+              {(field) => (
+                <field.TextField
+                  label="شماره تلفن دوم"
+                  placeholder="شماره تلفن دوم مالک را وارد کنید"
+                  type="tel"
+                />
+              )}
+            </form.AppField>
+
+            <form.AppField name="dateOfBirth">
+              {(field) => (
+                <field.TextField label="تاریخ تولد" type="date" />
+              )}
+            </form.AppField>
+
+            <form.AppField name="fatherName">
+              {(field) => (
+                <field.TextField
+                  label="نام پدر"
+                  placeholder="نام پدر مالک را وارد کنید"
                 />
               )}
             </form.AppField>

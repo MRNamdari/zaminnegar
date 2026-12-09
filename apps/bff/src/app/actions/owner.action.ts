@@ -3,6 +3,22 @@ import { getServerApi } from '../_lib/api.server';
 import { fromSafePromise } from 'neverthrow';
 import type { CreateOwnerDto, UpdateOwnerDto } from '@zaminnegar/api-client';
 
+function getErrorMessage(data: unknown, fallback: string): string {
+  if (typeof data !== 'object' || data === null || !('message' in data)) {
+    return fallback;
+  }
+
+  const { message } = data;
+  if (typeof message === 'string') return message;
+  if (
+    Array.isArray(message) &&
+    message.every((item) => typeof item === 'string')
+  ) {
+    return message.join('، ');
+  }
+  return fallback;
+}
+
 export async function createOwnerAction(value: CreateOwnerDto) {
   const response = await fromSafePromise(
     getServerApi().client.post('/owners', {
@@ -16,7 +32,7 @@ export async function createOwnerAction(value: CreateOwnerDto) {
     if (!response.value.ok)
       return {
         success: false,
-        message: 'خطا در ایجاد',
+        message: getErrorMessage(response.value.data, 'خطا در ایجاد'),
       };
     return {
       success: true,
@@ -52,7 +68,7 @@ export async function updateOwnerAction({
     if (!response.value.ok)
       return {
         success: false,
-        message: 'خطا در به روز رسانی',
+        message: getErrorMessage(response.value.data, 'خطا در به روز رسانی'),
       };
     return {
       success: true,

@@ -13,6 +13,13 @@ import {
 } from '@/app/_components/Dialog';
 import OwnerParcelsStep, { type OwnerParcelShare } from './OwnerParcelsStep';
 
+function dateToInput(value: Date | string | null | undefined): string {
+  if (!value) return '';
+  return typeof value === 'string'
+    ? value.slice(0, 10)
+    : value.toISOString().slice(0, 10);
+}
+
 interface OwnersUpdateFormProps {
   owner?: OwnerResponseDto;
   isOpen: boolean;
@@ -42,7 +49,10 @@ export default function OwnersUpdateForm({
       nationalId: owner?.nationalId ?? '',
       phone: owner?.phone ?? '',
       email: owner?.email ?? '',
+      secondPhoneNumber: owner?.secondPhoneNumber ?? '',
       notes: owner?.notes ?? '',
+      dateOfBirth: dateToInput(owner?.dateOfBirth),
+      fatherName: owner?.fatherName ?? '',
       status: owner?.status ?? 'pending',
       type: owner?.type ?? 'owner',
     },
@@ -51,7 +61,12 @@ export default function OwnersUpdateForm({
         ...value,
         phone: value.phone || null,
         email: value.email || null,
+        secondPhoneNumber: value.secondPhoneNumber || null,
         notes: value.notes || null,
+        dateOfBirth: value.dateOfBirth
+          ? new Date(`${value.dateOfBirth}T00:00:00.000Z`)
+          : null,
+        fatherName: value.fatherName || null,
       });
       setActiveStep(1);
       onStepChange(1);
@@ -65,7 +80,10 @@ export default function OwnersUpdateForm({
         nationalId: '',
         phone: '',
         email: '',
+        secondPhoneNumber: '',
         notes: '',
+        dateOfBirth: '',
+        fatherName: '',
         status: 'pending',
         type: 'owner',
       });
@@ -80,7 +98,10 @@ export default function OwnersUpdateForm({
       nationalId: owner?.nationalId ?? '',
       phone: owner?.phone ?? '',
       email: owner?.email ?? '',
+      secondPhoneNumber: owner?.secondPhoneNumber ?? '',
       notes: owner?.notes ?? '',
+      dateOfBirth: dateToInput(owner?.dateOfBirth),
+      fatherName: owner?.fatherName ?? '',
       status: owner?.status ?? 'pending',
       type: owner?.type ?? 'owner',
     });
@@ -138,6 +159,28 @@ export default function OwnersUpdateForm({
                   label="ایمیل"
                   placeholder="ایمیل مالک را وارد کنید"
                   type="email"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="secondPhoneNumber">
+              {(field) => (
+                <field.TextField
+                  label="شماره تلفن دوم"
+                  placeholder="شماره تلفن دوم مالک را وارد کنید"
+                  type="tel"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="dateOfBirth">
+              {(field) => (
+                <field.TextField label="تاریخ تولد" type="date" />
+              )}
+            </form.AppField>
+            <form.AppField name="fatherName">
+              {(field) => (
+                <field.TextField
+                  label="نام پدر"
+                  placeholder="نام پدر مالک را وارد کنید"
                 />
               )}
             </form.AppField>
