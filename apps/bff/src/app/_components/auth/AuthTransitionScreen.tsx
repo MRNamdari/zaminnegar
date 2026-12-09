@@ -34,7 +34,7 @@ export default function AuthTransitionScreen({
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.45, ease: easeInOut }}
-        className="relative w-full max-w-md overflow-hidden rounded-3xl bg-background/90 p-8 text-center shadow-2xl shadow-action-secondary/10 backdrop-blur-xl sm:p-10"
+        className="relative w-full max-w-md overflow-hidden rounded-3xl bg-background/90 p-8 text-center backdrop-blur-xl sm:p-10"
       >
         <div className="relative mx-auto mb-7 flex size-16 items-center justify-center">
           <motion.div
