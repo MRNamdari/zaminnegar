@@ -180,7 +180,7 @@ export function Dialog({
   ariaLabel,
   className = '',
   showCloseButton = true,
-  closeOnBackdropClick = true,
+  closeOnBackdropClick = false,
   closeOnEscape = true,
   initialFocusRef,
 }: DialogProps) {
@@ -345,7 +345,7 @@ export function Dialog({
                      after:top-full "
           dir="rtl"
         >
-          <div className="min-w-0 flex-1">
+          <hgroup className="min-w-0 flex-1 select-none">
             {title && (
               <h2
                 id={titleId}
@@ -363,7 +363,7 @@ export function Dialog({
                 {description}
               </p>
             )}
-          </div>
+          </hgroup>
 
           {showCloseButton && (
             <button
