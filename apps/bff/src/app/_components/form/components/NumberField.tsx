@@ -1,7 +1,10 @@
 import { useSelector } from "@tanstack/react-form";
 import { useFieldContext } from "../hooks/formContext";
+import {
+  InputHTMLAttributes
+} from 'react';
 
-interface NumberFieldProps {
+interface NumberFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   placeholder?: string;
   required?: boolean;
@@ -19,13 +22,14 @@ export function NumberField({
   max,
   className,
   step = 1,
+  ...inputAttributes
 }: NumberFieldProps) {
   const field = useFieldContext<number | "">();
 
   const errors = useSelector(field.store, (state) => state.meta.errors);
 
   return (
-    <div className="flex flex-col w-full">
+    <fieldset className="flex flex-col w-full">
       {label && (
         <label className="block text-foreground text-sm mb-2">
           {label}
@@ -43,22 +47,21 @@ export function NumberField({
         onBlur={field.handleBlur}
         onChange={(e) =>
           field.handleChange(
-            e.target.value === "" ? "" : Number(e.target.value)
+            e.target.value === '' ? '' : Number(e.target.value),
           )
         }
         placeholder={placeholder}
         className={`w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none ${className ?? ''}`}
+        {...inputAttributes}
       />
 
       {errors.length > 0 && (
         <span className="text-xs text-red-400">
           {errors
-            .map((error) =>
-              typeof error === "string" ? error : error.message
-            )
-            .join("، ")}
+            .map((error) => (typeof error === 'string' ? error : error.message))
+            .join('، ')}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }

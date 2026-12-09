@@ -1,8 +1,8 @@
-import React from "react";
-import { useSelector } from "@tanstack/react-form";
-import { useFieldContext } from "../hooks/formContext";
+import { useSelector } from '@tanstack/react-form';
+import { useFieldContext } from '../hooks/formContext';
+import { type TextareaHTMLAttributes, useId } from 'react';
 
-interface TextAreaFieldProps {
+interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
   placeholder: string;
   rows?: number;
@@ -17,19 +17,21 @@ export function TextareaField({
   rows = 3,
   required = false,
   disabled = false,
-  className
+  className,
+  ...textAreaAttributes
 }: TextAreaFieldProps) {
   const field = useFieldContext<string>();
 
   const errors = useSelector(field.store, (state) => state.meta.errors);
-
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <label className="block text-foreground text-sm mb-2">
+    <fieldset className="flex flex-col gap-1">
+      <label htmlFor={id} className="block text-foreground text-sm mb-2">
         {label}
         {required && <span className="text-red-400">*</span>}
       </label>
       <textarea
+        id={id}
         className={`w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none disabled:cursor-not-allowed disabled:opacity-70 ${className ?? ''}`}
         required={required}
         disabled={disabled}
@@ -38,14 +40,15 @@ export function TextareaField({
         onChange={(e) => field.handleChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
+        {...textAreaAttributes}
       ></textarea>
       {errors.length > 0 && (
         <span className="text-xs text-red-400">
           {errors
-            .map((error) => (typeof error === "string" ? error : error.message))
-            .join("، ")}
+            .map((error) => (typeof error === 'string' ? error : error.message))
+            .join('، ')}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }

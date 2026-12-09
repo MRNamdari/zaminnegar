@@ -33,15 +33,17 @@ export function SelectField({
   const field = useFieldContext<string>();
   const errors = useSelector(field.store, (state) => state.meta.errors);
   const listboxId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLFieldSetElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const optionRefs = useRef<Array<HTMLLIElement | null>>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const selectedIndex = options.findIndex(
     (option) => option.value === field.state.value,
   );
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+
+  const id = useId();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,7 +92,7 @@ export function SelectField({
   };
 
   const handleOptionKeyDown = (
-    event: KeyboardEvent<HTMLDivElement>,
+    event: KeyboardEvent<HTMLLIElement>,
     index: number,
   ) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -123,7 +125,7 @@ export function SelectField({
     }
   };
 
-  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+  const handleBlur = (event: FocusEvent<HTMLFieldSetElement>) => {
     if (
       event.relatedTarget instanceof Node &&
       event.currentTarget.contains(event.relatedTarget)
@@ -136,13 +138,14 @@ export function SelectField({
   };
 
   return (
-    <div ref={rootRef} onBlur={handleBlur} className="flex w-full flex-col">
-      <label className="mb-2 block text-sm text-foreground">
+    <fieldset ref={rootRef} onBlur={handleBlur} className="flex w-full flex-col">
+      <label htmlFor={id} className="mb-2 block text-sm text-foreground">
         {label}
         {required && <span className="text-red-400">*</span>}
       </label>
 
       <button
+        id={id}
         ref={triggerRef}
         type="button"
         disabled={disabled}
@@ -173,7 +176,7 @@ export function SelectField({
       </button>
 
       {isOpen && (
-        <div
+        <menu
           id={listboxId}
           role="listbox"
           aria-label={label}
@@ -183,7 +186,7 @@ export function SelectField({
             const selected = option.value === field.state.value;
 
             return (
-              <div
+              <li
                 key={option.value}
                 ref={(element) => {
                   optionRefs.current[index] = element;
@@ -201,10 +204,10 @@ export function SelectField({
                   {selected && <Check size={15} />}
                 </span>
                 <span className="flex-1">{option.label}</span>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </menu>
       )}
 
       {errors.length > 0 && (
@@ -216,6 +219,6 @@ export function SelectField({
             .join('، ')}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }
