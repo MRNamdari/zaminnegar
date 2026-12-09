@@ -22,9 +22,10 @@ import {
 import {
   ActiveProjectId,
   ApiSessionAuth,
-  ProjectScope,
+  AuthorizedQueryScope,
   RequirePermission,
 } from '../auth/decorators/access.decorators';
+import type { QueryAuthorizationScope } from '../auth/abilities/query-scope.types';
 import { ApiErrorResponse } from '../auth/decorators/api-error-responses.decorator';
 import { Action, Resource } from '../auth/permissions';
 import { ApiPaginatedResponse } from '@/common/decorators/api-paginated-response.decorator';
@@ -93,12 +94,12 @@ export class ParcelController {
   @ApiPaginatedResponse(ParcelResponseDto)
   async list(
     @Query() query: ParcelQueryDto,
-    @ProjectScope() projectScope: string[] | null,
+    @AuthorizedQueryScope() authorizationScope: QueryAuthorizationScope,
   ): Promise<PaginatedResponseDto<ParcelResponseDto>> {
     const result = await this.queryBus.execute<
       ListParcelsQuery,
       PaginatedResult<Parcel>
-    >(new ListParcelsQuery(query, projectScope));
+    >(new ListParcelsQuery(query, authorizationScope));
     return PaginatedResponseDto.of(result, ParcelResponseDto.from);
   }
 

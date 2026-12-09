@@ -3,9 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { BaseRepository } from '@/common/base/base.repository';
 import { escapeLike, paginate, PaginatedResult } from '@/common/utils/paginate';
-import { applyProjectScope } from '@/common/utils/project-scope';
+import type { QueryAuthorizationScope } from '../../auth/abilities/query-scope.types';
 import { ParcelQueryDto } from '../dto/parcel-query.dto';
 import { Parcel } from '../entities/parcel.entity';
+import { ParcelQueryScopeAdapter } from './parcel-query-scope.adapter';
 
 export interface ParcelMetricsScope {
   parcelId?: string;
@@ -17,7 +18,10 @@ export interface ParcelMetricsScope {
 
 @Injectable()
 export class ParcelRepository extends BaseRepository<Parcel> {
-  constructor(@InjectRepository(Parcel) repository: Repository<Parcel>) {
+  constructor(
+    @InjectRepository(Parcel) repository: Repository<Parcel>,
+    private readonly queryScope: ParcelQueryScopeAdapter,
+  ) {
     super(repository);
   }
 
@@ -44,7 +48,10 @@ export class ParcelRepository extends BaseRepository<Parcel> {
   }
 
   /** A page of parcels, each with `region` and `block` joined and `ownershipsCount` filled in. */
-  findPage(query: ParcelQueryDto, projectScope: string[] | null = null): Promise<PaginatedResult<Parcel>> {
+  async findPage(
+    query: ParcelQueryDto,
+    authorizationScope: QueryAuthorizationScope,
+  ): Promise<PaginatedResult<Parcel>> {
     const qb = this.repository
       .createQueryBuilder('parcel')
       .leftJoinAndSelect('parcel.region', 'region')
@@ -53,7 +60,7 @@ export class ParcelRepository extends BaseRepository<Parcel> {
       .leftJoinAndSelect('ownership.owner', 'owner')
       .loadRelationCountAndMap('parcel.ownershipsCount', 'parcel.ownerships')
 
-    applyProjectScope(qb, 'parcel.projectId', projectScope);
+    this.queryScope.apply(qb, authorizationScope);
     if (query.projectId) qb.andWhere('parcel.projectId = :projectId', { projectId: query.projectId });
     if (query.regionId) qb.andWhere('parcel.regionId = :regionId', { regionId: query.regionId });
     if (query.blockId) qb.andWhere('parcel.blockId = :blockId', { blockId: query.blockId });
@@ -61,7 +68,23 @@ export class ParcelRepository extends BaseRepository<Parcel> {
     if (query.search) {
       qb.andWhere(`parcel.name ILIKE :search ESCAPE '\\'`, { search: `%${escapeLike(query.search)}%` });
     }
-    return paginate(qb.orderBy('parcel.createdAt', 'DESC').addOrderBy('parcel.id', 'ASC'), query);
+    const result = await paginate(
+      qb.orderBy('parcel.createdAt', 'DESC').addOrderBy('parcel.id', 'ASC'),
+      query,
+    );
+    if (
+      authorizationScope.rules.some(
+        ({ conditions }) =>
+          conditions !== undefined && 'ownerUserIds' in conditions,
+      )
+    ) {
+      for (const parcel of result.items) {
+        if (parcel.ownerships) {
+          parcel.ownershipsCount = parcel.ownerships.length;
+        }
+      }
+    }
+    return result;
   }
 
   /**
