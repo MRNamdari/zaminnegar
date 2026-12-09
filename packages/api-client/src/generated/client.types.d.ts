@@ -21,7 +21,7 @@ export namespace Schemas {
   };
   export type RegisterUserDto = {
     /**
-     * Lower case letters, digits and "_"; not only digits. Case-insensitive.
+     * Lower case letters, digits and "_"; not only digits, unless it is exactly 10 digits. Case-insensitive.
      */
     username: string;
     password: string;
@@ -70,6 +70,7 @@ export namespace Schemas {
      */
     absoluteExpiresAt: Date;
   };
+  export type RoleScope = "system" | "project";
   export type RoleSummaryDto = {
     id: string;
     name: string;
@@ -96,6 +97,15 @@ export namespace Schemas {
     | "user";
   export type Action = "create" | "read" | "update" | "delete" | "invite" | "manage";
   export type PermissionDto = { resource: Resource; action: Action };
+  export type CurrentRoleAssignmentDto = {
+    scope: RoleScope;
+    /**
+     * The project the role is held in; null for the system role
+     */
+    projectId: string | null;
+    role: RoleSummaryDto;
+    permissions: Array<PermissionDto>;
+  };
   export type CurrentMembershipDto = { projectId: string; role: RoleSummaryDto; permissions: Array<PermissionDto> };
   export type CurrentUserResponseDto = {
     id: string;
@@ -110,6 +120,10 @@ export namespace Schemas {
      * The project chosen with PUT /auth/session/project; null until chosen
      */
     activeProjectId: string | null;
+    /**
+     * Every role the caller holds, in projects and on the system. `systemRole`, `systemPermissions` and `memberships` are views of this list
+     */
+    assignments: Array<CurrentRoleAssignmentDto>;
     systemRole: (RoleSummaryDto & (Record<string, unknown> | null)) | null;
     /**
      * Granted on every project
@@ -130,6 +144,35 @@ export namespace Schemas {
     identifier: string;
     code: string;
     newPassword: string;
+  };
+  export type OtpLoginRequestDto = {
+    /**
+     * Case-insensitive. For owners it is the national id
+     */
+    username: string;
+  };
+  export type OtpLoginVerifyDto = {
+    /**
+     * The username the code was requested for
+     */
+    username: string;
+    code: string;
+  };
+  export type LoginMethodsRequestDto = {
+    /**
+     * Case-insensitive username
+     */
+    username: string;
+  };
+  export type LoginMethodsResponseDto = {
+    /**
+     * Whether this account can sign in with a username and password
+     */
+    passwordAvailable: boolean;
+    /**
+     * Whether this account can sign in with a one-time code right now
+     */
+    otpAvailable: boolean;
   };
   export type SetActiveProjectDto = {
     /**
@@ -371,12 +414,15 @@ export namespace Schemas {
   export type OwnerResponseDto = {
     id: string;
     projectId: string;
-    userId?: Record<string, unknown> | null;
+    userId: string;
     name: string;
     phone?: string | null;
     email?: string | null;
+    secondPhoneNumber?: string | null;
     notes?: string | null;
     nationalId: string;
+    dateOfBirth?: Date | null;
+    fatherName?: string | null;
     status: "active" | "inactive" | "pending";
     type: "representative" | "heir" | "owner";
     parcelsCount: number;
@@ -623,8 +669,17 @@ export namespace Schemas {
     name: string;
     phone?: string | null;
     email?: string | null;
+    /**
+     * A second Iranian mobile number of the owner. Entered by staff, so it counts as verified
+     */
+    secondPhoneNumber?: string | null;
     notes?: string | null;
+    /**
+     * Ten digits. It is also the username of the owner's account and its initial password
+     */
     nationalId: string;
+    dateOfBirth?: Date | null;
+    fatherName?: string | null;
     status: "active" | "inactive" | "pending";
     type: "representative" | "heir" | "owner";
   };
@@ -632,8 +687,17 @@ export namespace Schemas {
     name: string;
     phone: string | null;
     email: string | null;
+    /**
+     * A second Iranian mobile number of the owner. Entered by staff, so it counts as verified
+     */
+    secondPhoneNumber: string | null;
     notes: string | null;
+    /**
+     * Ten digits. It is also the username of the owner's account and its initial password
+     */
     nationalId: string;
+    dateOfBirth: Date | null;
+    fatherName: string | null;
     status: "active" | "inactive" | "pending";
     type: "representative" | "heir" | "owner";
   }>;
@@ -726,7 +790,6 @@ export namespace Schemas {
      */
     projectAssignable: boolean;
   };
-  export type RoleScope = "system" | "project";
   export type RoleResponseDto = {
     id: string;
     name: string;
@@ -808,7 +871,7 @@ export namespace Endpoints {
     };
   };
   /**
-   * Sets the session cookie and ends any previous session of this account.
+   * Sets the session cookie and ends any previous session of this account. An owner account (username = national id, initial password = national id) answers `PHONE_NOT_VERIFIED` until its phone is verified through the code sign-in (`POST /auth/login/otp/request` and `/verify`), and afterwards refuses the password altogether.
    */
   export type post_AuthController_login = {
     method: "POST";
@@ -889,6 +952,57 @@ export namespace Endpoints {
     };
   };
   /**
+   * Sends a code to the primary phone of the account with this username. The answer is the same whether or not the account exists or may sign in.
+   */
+  export type post_OtpLoginController_request = {
+    method: "POST";
+    path: "/auth/login/otp/request";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      body: Schemas.OtpLoginRequestDto;
+    };
+    responses: {
+      202: Schemas.OtpDispatchResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Sets the session cookie and ends any previous session of this account. Wrong codes count against the account and lock it for a while after too many (`OTP_LOGIN_MAX_FAILED_ATTEMPTS`, `OTP_LOGIN_LOCKOUT_SECONDS`). For an owner account whose phone is not verified yet, a correct code verifies it.
+   */
+  export type post_OtpLoginController_verify = {
+    method: "POST";
+    path: "/auth/login/otp/verify";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      body: Schemas.OtpLoginVerifyDto;
+    };
+    responses: {
+      200: Schemas.SessionResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+      429: Schemas.ErrorResponseDto;
+    };
+    responseHeaders: { 200: { "Set-Cookie": string } };
+  };
+  /**
+   * Returns password and one-time-code availability. This endpoint reveals whether a username is registered and which sign-in methods it may use.
+   */
+  export type post_LoginMethodsController_determine = {
+    method: "POST";
+    path: "/auth/login/methods";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      body: Schemas.LoginMethodsRequestDto;
+    };
+    responses: {
+      200: Schemas.LoginMethodsResponseDto;
+      400: Schemas.ValidationErrorResponseDto | Schemas.ErrorResponseDto;
+    };
+  };
+  /**
    * Records and parcels are created in the active project. It is empty after every login, and cleared if the project is deleted.
    */
   export type put_ActiveProjectController_setActiveProject = {
@@ -962,7 +1076,7 @@ export namespace Endpoints {
   /**
    * Contact details are included only for yourself and for system-level callers.
    */
-  export type get_ProjectMembersController_list = {
+  export type get_UserRoleAssignmentsController_list = {
     method: "GET";
     path: "/project/members";
     requestFormat: "json";
@@ -982,7 +1096,7 @@ export namespace Endpoints {
   /**
    * You can assign only roles whose permissions you hold in this project yourself.
    */
-  export type post_ProjectMembersController_add = {
+  export type post_UserRoleAssignmentsController_add = {
     method: "POST";
     path: "/project/members";
     requestFormat: "json";
@@ -1004,7 +1118,7 @@ export namespace Endpoints {
   /**
    * Returns usernames of active, phone-verified accounts that are not already project members. Requires `member:invite` in the project.
    */
-  export type get_ProjectMembersController_listAvailable = {
+  export type get_UserRoleAssignmentsController_listAvailable = {
     method: "GET";
     path: "/project/members/available";
     requestFormat: "json";
@@ -1022,9 +1136,9 @@ export namespace Endpoints {
     };
   };
   /**
-   * You can neither assign a role stronger than your own nor change a member who holds one. The last owner cannot be demoted.
+   * You can neither assign a role stronger than your own nor change a member who holds one. The last project owner cannot be demoted, and the predefined `owner` role cannot be assigned by hand: it follows the owner records.
    */
-  export type patch_ProjectMembersController_changeRole = {
+  export type patch_UserRoleAssignmentsController_changeRole = {
     method: "PATCH";
     path: "/project/members/{userId}";
     requestFormat: "json";
@@ -1044,7 +1158,7 @@ export namespace Endpoints {
       409: Schemas.ErrorResponseDto;
     };
   };
-  export type delete_ProjectMembersController_remove = {
+  export type delete_UserRoleAssignmentsController_remove = {
     method: "DELETE";
     path: "/project/members/{userId}";
     requestFormat: "json";
@@ -1816,8 +1930,11 @@ export type EndpointByMethod = {
     "/auth/session/renew": Endpoints.post_AuthController_renew;
     "/auth/password/forgot": Endpoints.post_AuthController_forgotPassword;
     "/auth/password/reset": Endpoints.post_AuthController_resetPassword;
+    "/auth/login/otp/request": Endpoints.post_OtpLoginController_request;
+    "/auth/login/otp/verify": Endpoints.post_OtpLoginController_verify;
+    "/auth/login/methods": Endpoints.post_LoginMethodsController_determine;
     "/projects": Endpoints.post_ProjectController_create;
-    "/project/members": Endpoints.post_ProjectMembersController_add;
+    "/project/members": Endpoints.post_UserRoleAssignmentsController_add;
     "/boundaries": Endpoints.post_BoundaryController_create;
     "/map/features": Endpoints.post_MapController_create;
     "/regions": Endpoints.post_RegionController_create;
@@ -1833,8 +1950,8 @@ export type EndpointByMethod = {
     "/auth/me": Endpoints.get_AuthController_me;
     "/projects": Endpoints.get_ProjectController_list;
     "/projects/{id}": Endpoints.get_ProjectController_get;
-    "/project/members": Endpoints.get_ProjectMembersController_list;
-    "/project/members/available": Endpoints.get_ProjectMembersController_listAvailable;
+    "/project/members": Endpoints.get_UserRoleAssignmentsController_list;
+    "/project/members/available": Endpoints.get_UserRoleAssignmentsController_listAvailable;
     "/boundaries": Endpoints.get_BoundaryController_list;
     "/boundaries/{id}": Endpoints.get_BoundaryController_get;
     "/map/features": Endpoints.get_MapController_getFeatures;
@@ -1868,7 +1985,7 @@ export type EndpointByMethod = {
   };
   patch: {
     "/projects/{id}": Endpoints.patch_ProjectController_update;
-    "/project/members/{userId}": Endpoints.patch_ProjectMembersController_changeRole;
+    "/project/members/{userId}": Endpoints.patch_UserRoleAssignmentsController_changeRole;
     "/boundaries/{id}": Endpoints.patch_BoundaryController_update;
     "/map/features/{id}": Endpoints.patch_MapController_update;
     "/regions/{id}": Endpoints.patch_RegionController_update;
@@ -1882,7 +1999,7 @@ export type EndpointByMethod = {
   };
   delete: {
     "/projects/{id}": Endpoints.delete_ProjectController_remove;
-    "/project/members/{userId}": Endpoints.delete_ProjectMembersController_remove;
+    "/project/members/{userId}": Endpoints.delete_UserRoleAssignmentsController_remove;
     "/boundaries/{id}": Endpoints.delete_BoundaryController_remove;
     "/map/features/{id}": Endpoints.delete_MapController_remove;
     "/regions/{id}": Endpoints.delete_RegionController_remove;

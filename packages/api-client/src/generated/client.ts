@@ -34,8 +34,8 @@ export const RegisterUserDto = z.strictObject({
     .string()
     .min(3)
     .max(32)
-    .regex(new RegExp("^(?!\\d+$)[a-z0-9_]{3,32}$"))
-    .describe('Lower case letters, digits and "_"; not only digits. Case-insensitive.'),
+    .regex(new RegExp("^(?:\\d{10}|(?!\\d+$)[a-z0-9_]{3,32})$"))
+    .describe('Lower case letters, digits and "_"; not only digits, unless it is exactly 10 digits. Case-insensitive.'),
   password: z.string().min(10).max(128),
   phone: z
     .string()
@@ -108,6 +108,9 @@ export const SessionResponseDto = z.strictObject({
     .describe("The session ends here no matter how active it is"),
 });
 
+export type RoleScope = __TypedOpenapi.Schemas.RoleScope;
+export const RoleScope = z.enum(["system", "project"]);
+
 export type RoleSummaryDto = __TypedOpenapi.Schemas.RoleSummaryDto;
 export const RoleSummaryDto = z.strictObject({
   id: z.uuid(),
@@ -141,6 +144,18 @@ export const Action = z.enum(["create", "read", "update", "delete", "invite", "m
 export type PermissionDto = __TypedOpenapi.Schemas.PermissionDto;
 export const PermissionDto = z.strictObject({ resource: Resource, action: Action });
 
+export type CurrentRoleAssignmentDto = __TypedOpenapi.Schemas.CurrentRoleAssignmentDto;
+export const CurrentRoleAssignmentDto = z.strictObject({
+  scope: RoleScope,
+  projectId: z
+    .uuid()
+    .describe("The project the role is held in; null for the system role")
+    .nullable()
+    .describe("The project the role is held in; null for the system role"),
+  role: RoleSummaryDto,
+  permissions: z.array(PermissionDto),
+});
+
 export type CurrentMembershipDto = __TypedOpenapi.Schemas.CurrentMembershipDto;
 export const CurrentMembershipDto = z.strictObject({
   projectId: z.uuid(),
@@ -164,6 +179,11 @@ export const CurrentUserResponseDto = z.strictObject({
     .describe("The project chosen with PUT /auth/session/project; null until chosen")
     .nullable()
     .describe("The project chosen with PUT /auth/session/project; null until chosen"),
+  assignments: z
+    .array(CurrentRoleAssignmentDto)
+    .describe(
+      "Every role the caller holds, in projects and on the system. `systemRole`, `systemPermissions` and `memberships` are views of this list",
+    ),
   systemRole: RoleSummaryDto.and(z.record(z.string(), z.unknown()).nullable()).nullable(),
   systemPermissions: z.array(PermissionDto).describe("Granted on every project"),
   memberships: z.array(CurrentMembershipDto),
@@ -179,6 +199,28 @@ export const ResetPasswordDto = z.strictObject({
   identifier: z.string().describe("The same username or phone number that requested the code"),
   code: z.string().regex(new RegExp("^[0-9]{6}$")),
   newPassword: z.string().min(10).max(128),
+});
+
+export type OtpLoginRequestDto = __TypedOpenapi.Schemas.OtpLoginRequestDto;
+export const OtpLoginRequestDto = z.strictObject({
+  username: z.string().min(3).max(64).describe("Case-insensitive. For owners it is the national id"),
+});
+
+export type OtpLoginVerifyDto = __TypedOpenapi.Schemas.OtpLoginVerifyDto;
+export const OtpLoginVerifyDto = z.strictObject({
+  username: z.string().min(3).max(64).describe("The username the code was requested for"),
+  code: z.string().regex(new RegExp("^[0-9]{6}$")),
+});
+
+export type LoginMethodsRequestDto = __TypedOpenapi.Schemas.LoginMethodsRequestDto;
+export const LoginMethodsRequestDto = z.strictObject({
+  username: z.string().min(3).max(64).describe("Case-insensitive username"),
+});
+
+export type LoginMethodsResponseDto = __TypedOpenapi.Schemas.LoginMethodsResponseDto;
+export const LoginMethodsResponseDto = z.strictObject({
+  passwordAvailable: z.boolean().describe("Whether this account can sign in with a username and password"),
+  otpAvailable: z.boolean().describe("Whether this account can sign in with a one-time code right now"),
 });
 
 export type SetActiveProjectDto = __TypedOpenapi.Schemas.SetActiveProjectDto;
@@ -260,7 +302,7 @@ export type AddMemberDto = __TypedOpenapi.Schemas.AddMemberDto;
 export const AddMemberDto = z.strictObject({
   username: z
     .string()
-    .regex(new RegExp("^(?!\\d+$)[a-z0-9_]{3,32}$"))
+    .regex(new RegExp("^(?:\\d{10}|(?!\\d+$)[a-z0-9_]{3,32})$"))
     .describe("Username of an active, phone-verified account"),
   roleId: z.uuid().describe("A predefined project role or a custom role of this project"),
 });
@@ -529,12 +571,23 @@ export type OwnerResponseDto = __TypedOpenapi.Schemas.OwnerResponseDto;
 export const OwnerResponseDto = z.strictObject({
   id: z.uuid(),
   projectId: z.uuid(),
-  userId: z.record(z.string(), z.unknown()).nullable().optional(),
+  userId: z.uuid(),
   name: z.string(),
   phone: z.string().nullable().optional(),
   email: z.string().nullable().optional(),
+  secondPhoneNumber: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   nationalId: z.string(),
+  dateOfBirth: z.iso
+    .date()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .nullable()
+    .optional(),
+  fatherName: z.string().nullable().optional(),
   status: z.enum(["active", "inactive", "pending"]),
   type: z.enum(["representative", "heir", "owner"]),
   parcelsCount: z.number(),
@@ -889,8 +942,27 @@ export const CreateOwnerDto = z.strictObject({
   name: z.string().min(3).max(200),
   phone: z.string().max(50).nullable().optional(),
   email: z.string().max(320).nullable().optional(),
+  secondPhoneNumber: z
+    .string()
+    .max(50)
+    .describe("A second Iranian mobile number of the owner. Entered by staff, so it counts as verified")
+    .nullable()
+    .describe("A second Iranian mobile number of the owner. Entered by staff, so it counts as verified")
+    .optional(),
   notes: z.string().nullable().optional(),
-  nationalId: z.string(),
+  nationalId: z
+    .string()
+    .describe("Ten digits. It is also the username of the owner's account and its initial password"),
+  dateOfBirth: z.iso
+    .date()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .nullable()
+    .optional(),
+  fatherName: z.string().max(200).nullable().optional(),
   status: z.enum(["active", "inactive", "pending"]).default("pending"),
   type: z.enum(["representative", "heir", "owner"]).default("owner"),
 });
@@ -901,8 +973,25 @@ export const UpdateOwnerDto = z
     name: z.string().min(3).max(200),
     phone: z.string().max(50).nullable(),
     email: z.string().max(320).nullable(),
+    secondPhoneNumber: z
+      .string()
+      .max(50)
+      .describe("A second Iranian mobile number of the owner. Entered by staff, so it counts as verified")
+      .nullable()
+      .describe("A second Iranian mobile number of the owner. Entered by staff, so it counts as verified"),
     notes: z.string().nullable(),
-    nationalId: z.string(),
+    nationalId: z
+      .string()
+      .describe("Ten digits. It is also the username of the owner's account and its initial password"),
+    dateOfBirth: z.iso
+      .date()
+      .transform((s) => {
+        const d = new Date(s);
+        if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+        return d;
+      })
+      .nullable(),
+    fatherName: z.string().max(200).nullable(),
     status: z.enum(["active", "inactive", "pending"]).default("pending"),
     type: z.enum(["representative", "heir", "owner"]).default("owner"),
   })
@@ -980,7 +1069,7 @@ export const UpdateUserProfileDto = z
       .string()
       .min(3)
       .max(32)
-      .regex(new RegExp("^(?!\\d+$)[a-z0-9_]{3,32}$"))
+      .regex(new RegExp("^(?:\\d{10}|(?!\\d+$)[a-z0-9_]{3,32})$"))
       .describe('Lower case letters, digits and "_"; not only digits. Case-insensitive.'),
     email: z.email().max(320).describe("null removes the email").nullable().describe("null removes the email"),
     currentPassword: z
@@ -1035,9 +1124,6 @@ export const PermissionDefinitionResponseDto = z.strictObject({
   description: z.string(),
   projectAssignable: z.boolean().describe("False when only a system role may hold the permission"),
 });
-
-export type RoleScope = __TypedOpenapi.Schemas.RoleScope;
-export const RoleScope = z.enum(["system", "project"]);
 
 export type RoleResponseDto = __TypedOpenapi.Schemas.RoleResponseDto;
 export const RoleResponseDto = z.strictObject({
@@ -1231,6 +1317,69 @@ export const post_AuthController_resetPassword = {
   },
 };
 
+export type post_OtpLoginController_request = __TypedOpenapi.Endpoints.post_OtpLoginController_request;
+export const post_OtpLoginController_request = {
+  method: z.literal("POST"),
+  path: z.literal("/auth/login/otp/request"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { body: OtpLoginRequestDto },
+  responses: {
+    202: OtpDispatchResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    429: ErrorResponseDto,
+  },
+};
+
+export type post_OtpLoginController_verify = __TypedOpenapi.Endpoints.post_OtpLoginController_verify;
+export const post_OtpLoginController_verify = {
+  method: z.literal("POST"),
+  path: z.literal("/auth/login/otp/verify"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { body: OtpLoginVerifyDto },
+  responses: {
+    200: SessionResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+    429: ErrorResponseDto,
+  },
+  responseHeaders: { 200: z.strictObject({ "Set-Cookie": z.string() }) },
+};
+
+export type post_LoginMethodsController_determine = __TypedOpenapi.Endpoints.post_LoginMethodsController_determine;
+export const post_LoginMethodsController_determine = {
+  method: z.literal("POST"),
+  path: z.literal("/auth/login/methods"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { body: LoginMethodsRequestDto },
+  responses: {
+    200: LoginMethodsResponseDto,
+    400: z
+      .union([ValidationErrorResponseDto, ErrorResponseDto])
+      .refine(
+        (data) =>
+          [ValidationErrorResponseDto.safeParse(data).success, ErrorResponseDto.safeParse(data).success].filter(Boolean)
+            .length === 1,
+        { message: "oneOf" },
+      ),
+  },
+};
+
 export type put_ActiveProjectController_setActiveProject =
   __TypedOpenapi.Endpoints.put_ActiveProjectController_setActiveProject;
 export const put_ActiveProjectController_setActiveProject = {
@@ -1316,8 +1465,8 @@ export const delete_ProjectController_remove = {
   responses: { 204: z.unknown() },
 };
 
-export type get_ProjectMembersController_list = __TypedOpenapi.Endpoints.get_ProjectMembersController_list;
-export const get_ProjectMembersController_list = {
+export type get_UserRoleAssignmentsController_list = __TypedOpenapi.Endpoints.get_UserRoleAssignmentsController_list;
+export const get_UserRoleAssignmentsController_list = {
   method: z.literal("GET"),
   path: z.literal("/project/members"),
   requestFormat: z.literal("json"),
@@ -1340,8 +1489,8 @@ export const get_ProjectMembersController_list = {
   },
 };
 
-export type post_ProjectMembersController_add = __TypedOpenapi.Endpoints.post_ProjectMembersController_add;
-export const post_ProjectMembersController_add = {
+export type post_UserRoleAssignmentsController_add = __TypedOpenapi.Endpoints.post_UserRoleAssignmentsController_add;
+export const post_UserRoleAssignmentsController_add = {
   method: z.literal("POST"),
   path: z.literal("/project/members"),
   requestFormat: z.literal("json"),
@@ -1364,9 +1513,9 @@ export const post_ProjectMembersController_add = {
   },
 };
 
-export type get_ProjectMembersController_listAvailable =
-  __TypedOpenapi.Endpoints.get_ProjectMembersController_listAvailable;
-export const get_ProjectMembersController_listAvailable = {
+export type get_UserRoleAssignmentsController_listAvailable =
+  __TypedOpenapi.Endpoints.get_UserRoleAssignmentsController_listAvailable;
+export const get_UserRoleAssignmentsController_listAvailable = {
   method: z.literal("GET"),
   path: z.literal("/project/members/available"),
   requestFormat: z.literal("json"),
@@ -1389,9 +1538,9 @@ export const get_ProjectMembersController_listAvailable = {
   },
 };
 
-export type patch_ProjectMembersController_changeRole =
-  __TypedOpenapi.Endpoints.patch_ProjectMembersController_changeRole;
-export const patch_ProjectMembersController_changeRole = {
+export type patch_UserRoleAssignmentsController_changeRole =
+  __TypedOpenapi.Endpoints.patch_UserRoleAssignmentsController_changeRole;
+export const patch_UserRoleAssignmentsController_changeRole = {
   method: z.literal("PATCH"),
   path: z.literal("/project/members/{userId}"),
   requestFormat: z.literal("json"),
@@ -1418,8 +1567,9 @@ export const patch_ProjectMembersController_changeRole = {
   },
 };
 
-export type delete_ProjectMembersController_remove = __TypedOpenapi.Endpoints.delete_ProjectMembersController_remove;
-export const delete_ProjectMembersController_remove = {
+export type delete_UserRoleAssignmentsController_remove =
+  __TypedOpenapi.Endpoints.delete_UserRoleAssignmentsController_remove;
+export const delete_UserRoleAssignmentsController_remove = {
   method: z.literal("DELETE"),
   path: z.literal("/project/members/{userId}"),
   requestFormat: z.literal("json"),
@@ -2254,8 +2404,11 @@ export const EndpointByMethod = {
     "/auth/session/renew": post_AuthController_renew,
     "/auth/password/forgot": post_AuthController_forgotPassword,
     "/auth/password/reset": post_AuthController_resetPassword,
+    "/auth/login/otp/request": post_OtpLoginController_request,
+    "/auth/login/otp/verify": post_OtpLoginController_verify,
+    "/auth/login/methods": post_LoginMethodsController_determine,
     "/projects": post_ProjectController_create,
-    "/project/members": post_ProjectMembersController_add,
+    "/project/members": post_UserRoleAssignmentsController_add,
     "/boundaries": post_BoundaryController_create,
     "/map/features": post_MapController_create,
     "/regions": post_RegionController_create,
@@ -2271,8 +2424,8 @@ export const EndpointByMethod = {
     "/auth/me": get_AuthController_me,
     "/projects": get_ProjectController_list,
     "/projects/{id}": get_ProjectController_get,
-    "/project/members": get_ProjectMembersController_list,
-    "/project/members/available": get_ProjectMembersController_listAvailable,
+    "/project/members": get_UserRoleAssignmentsController_list,
+    "/project/members/available": get_UserRoleAssignmentsController_listAvailable,
     "/boundaries": get_BoundaryController_list,
     "/boundaries/{id}": get_BoundaryController_get,
     "/map/features": get_MapController_getFeatures,
@@ -2306,7 +2459,7 @@ export const EndpointByMethod = {
   },
   patch: {
     "/projects/{id}": patch_ProjectController_update,
-    "/project/members/{userId}": patch_ProjectMembersController_changeRole,
+    "/project/members/{userId}": patch_UserRoleAssignmentsController_changeRole,
     "/boundaries/{id}": patch_BoundaryController_update,
     "/map/features/{id}": patch_MapController_update,
     "/regions/{id}": patch_RegionController_update,
@@ -2320,7 +2473,7 @@ export const EndpointByMethod = {
   },
   delete: {
     "/projects/{id}": delete_ProjectController_remove,
-    "/project/members/{userId}": delete_ProjectMembersController_remove,
+    "/project/members/{userId}": delete_UserRoleAssignmentsController_remove,
     "/boundaries/{id}": delete_BoundaryController_remove,
     "/map/features/{id}": delete_MapController_remove,
     "/regions/{id}": delete_RegionController_remove,
@@ -2543,7 +2696,15 @@ export const endpointResponseFormats = {} as Partial<{
 export const defaultSecurityRequirements = [["session"]] as SecurityRequirements;
 /** Endpoint-specific security requirements that differ from the default. */
 export const endpointSecurityRequirements = {
-  post: { "/auth/register/verify": [], "/auth/login": [], "/auth/password/forgot": [], "/auth/password/reset": [] },
+  post: {
+    "/auth/register/verify": [],
+    "/auth/login": [],
+    "/auth/password/forgot": [],
+    "/auth/password/reset": [],
+    "/auth/login/otp/request": [],
+    "/auth/login/otp/verify": [],
+    "/auth/login/methods": [],
+  },
   get: { "/tiles/{z}/{x}/{y}": [], "/tiles/elevation/{z}/{x}/{y}": [] },
 } as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }> }>;
 // </EndpointSecurityRequirements>

@@ -141,7 +141,7 @@
     },
     "/auth/login": {
       "post": {
-        "description": "Sets the session cookie and ends any previous session of this account.",
+        "description": "Sets the session cookie and ends any previous session of this account. An owner account (username = national id, initial password = national id) answers `PHONE_NOT_VERIFIED` until its phone is verified through the code sign-in (`POST /auth/login/otp/request` and `/verify`), and afterwards refuses the password altogether.",
         "operationId": "AuthController_login",
         "parameters": [],
         "requestBody": {
@@ -354,7 +354,7 @@
             "session": []
           }
         ],
-        "summary": "The signed-in user with their system role, memberships and permissions",
+        "summary": "The signed-in user with every role they hold (assignments), their system role, memberships and permissions",
         "tags": [
           "auth"
         ]
@@ -468,6 +468,184 @@
           }
         },
         "summary": "Set a new password with the code sent by SMS",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login/otp/request": {
+      "post": {
+        "description": "Sends a code to the primary phone of the account with this username. The answer is the same whether or not the account exists or may sign in.",
+        "operationId": "OtpLoginController_request",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpLoginRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpDispatchResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Code requested too often (`OTP_COOLDOWN`, `OTP_RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Request a sign-in code",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login/otp/verify": {
+      "post": {
+        "description": "Sets the session cookie and ends any previous session of this account. Wrong codes count against the account and lock it for a while after too many (`OTP_LOGIN_MAX_FAILED_ATTEMPTS`, `OTP_LOGIN_LOCKOUT_SECONDS`). For an owner account whose phone is not verified yet, a correct code verifies it.",
+        "operationId": "OtpLoginController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpLoginVerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "headers": {
+              "Set-Cookie": {
+                "description": "The HTTP-only session cookie",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, or the code is wrong, expired or used (`INVALID_OTP`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many wrong codes (`OTP_ATTEMPTS_EXCEEDED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with the code sent by SMS",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login/methods": {
+      "post": {
+        "description": "Returns password and one-time-code availability. This endpoint reveals whether a username is registered and which sign-in methods it may use.",
+        "operationId": "LoginMethodsController_determine",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginMethodsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginMethodsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Determine the available sign-in methods for a username",
         "tags": [
           "auth"
         ]
@@ -784,7 +962,7 @@
     "/project/members": {
       "get": {
         "description": "Contact details are included only for yourself and for system-level callers.",
-        "operationId": "ProjectMembersController_list",
+        "operationId": "UserRoleAssignmentsController_list",
         "parameters": [
           {
             "name": "projectId",
@@ -881,7 +1059,7 @@
       },
       "post": {
         "description": "You can assign only roles whose permissions you hold in this project yourself.",
-        "operationId": "ProjectMembersController_add",
+        "operationId": "UserRoleAssignmentsController_add",
         "parameters": [
           {
             "name": "projectId",
@@ -987,7 +1165,7 @@
     "/project/members/available": {
       "get": {
         "description": "Returns usernames of active, phone-verified accounts that are not already project members. Requires `member:invite` in the project.",
-        "operationId": "ProjectMembersController_listAvailable",
+        "operationId": "UserRoleAssignmentsController_listAvailable",
         "parameters": [
           {
             "name": "projectId",
@@ -1085,8 +1263,8 @@
     },
     "/project/members/{userId}": {
       "patch": {
-        "description": "You can neither assign a role stronger than your own nor change a member who holds one. The last owner cannot be demoted.",
-        "operationId": "ProjectMembersController_changeRole",
+        "description": "You can neither assign a role stronger than your own nor change a member who holds one. The last project owner cannot be demoted, and the predefined `owner` role cannot be assigned by hand: it follows the owner records.",
+        "operationId": "UserRoleAssignmentsController_changeRole",
         "parameters": [
           {
             "name": "userId",
@@ -1176,7 +1354,7 @@
             }
           },
           "409": {
-            "description": "No active project (`NO_ACTIVE_PROJECT`) or the project would be left without an owner (`LAST_OWNER`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`), the project would be left without a project owner (`LAST_OWNER`) or the member holds the owner role of an owner record (`OWNER_ROLE_MANAGED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1197,7 +1375,7 @@
         ]
       },
       "delete": {
-        "operationId": "ProjectMembersController_remove",
+        "operationId": "UserRoleAssignmentsController_remove",
         "parameters": [
           {
             "name": "userId",
@@ -1270,7 +1448,7 @@
             }
           },
           "409": {
-            "description": "No active project (`NO_ACTIVE_PROJECT`) or the project would be left without an owner (`LAST_OWNER`)",
+            "description": "No active project (`NO_ACTIVE_PROJECT`), the project would be left without a project owner (`LAST_OWNER`) or the member holds the owner role of an owner record (`OWNER_ROLE_MANAGED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4700,11 +4878,11 @@
         "properties": {
           "username": {
             "type": "string",
-            "pattern": "^(?!\\d+$)[a-z0-9_]{3,32}$",
+            "pattern": "^(?:\\d{10}|(?!\\d+$)[a-z0-9_]{3,32})$",
             "minLength": 3,
             "maxLength": 32,
             "example": "farmer_ali",
-            "description": "Lower case letters, digits and \"_\"; not only digits. Case-insensitive."
+            "description": "Lower case letters, digits and \"_\"; not only digits, unless it is exactly 10 digits. Case-insensitive."
           },
           "password": {
             "type": "string",
@@ -4845,6 +5023,13 @@
           "absoluteExpiresAt"
         ]
       },
+      "RoleScope": {
+        "type": "string",
+        "enum": [
+          "system",
+          "project"
+        ]
+      },
       "RoleSummaryDto": {
         "type": "object",
         "properties": {
@@ -4925,6 +5110,39 @@
           "action"
         ]
       },
+      "CurrentRoleAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleScope"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The project the role is held in; null for the system role"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleSummaryDto"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionDto"
+            }
+          }
+        },
+        "required": [
+          "scope",
+          "projectId",
+          "role",
+          "permissions"
+        ]
+      },
       "CurrentMembershipDto": {
         "type": "object",
         "properties": {
@@ -4979,6 +5197,13 @@
             "nullable": true,
             "description": "The project chosen with PUT /auth/session/project; null until chosen"
           },
+          "assignments": {
+            "description": "Every role the caller holds, in projects and on the system. `systemRole`, `systemPermissions` and `memberships` are views of this list",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrentRoleAssignmentDto"
+            }
+          },
           "systemRole": {
             "nullable": true,
             "type": "object",
@@ -5009,6 +5234,7 @@
           "secondaryPhone",
           "email",
           "activeProjectId",
+          "assignments",
           "systemRole",
           "systemPermissions",
           "memberships"
@@ -5052,6 +5278,74 @@
           "identifier",
           "code",
           "newPassword"
+        ]
+      },
+      "OtpLoginRequestDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "example": "farmer_ali",
+            "description": "Case-insensitive. For owners it is the national id"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "OtpLoginVerifyDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "example": "farmer_ali",
+            "description": "The username the code was requested for"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "username",
+          "code"
+        ]
+      },
+      "LoginMethodsRequestDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "example": "farmer_ali",
+            "description": "Case-insensitive username"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "LoginMethodsResponseDto": {
+        "type": "object",
+        "properties": {
+          "passwordAvailable": {
+            "type": "boolean",
+            "description": "Whether this account can sign in with a username and password"
+          },
+          "otpAvailable": {
+            "type": "boolean",
+            "description": "Whether this account can sign in with a one-time code right now"
+          }
+        },
+        "required": [
+          "passwordAvailable",
+          "otpAvailable"
         ]
       },
       "SetActiveProjectDto": {
@@ -5262,7 +5556,7 @@
         "properties": {
           "username": {
             "type": "string",
-            "pattern": "^(?!\\d+$)[a-z0-9_]{3,32}$",
+            "pattern": "^(?:\\d{10}|(?!\\d+$)[a-z0-9_]{3,32})$",
             "example": "farmer_ali",
             "description": "Username of an active, phone-verified account"
           },
@@ -6725,9 +7019,8 @@
             "format": "uuid"
           },
           "userId": {
-            "type": "object",
-            "format": "uuid",
-            "nullable": true
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -6740,12 +7033,26 @@
             "type": "string",
             "nullable": true
           },
+          "secondPhoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
           "notes": {
             "type": "string",
             "nullable": true
           },
           "nationalId": {
             "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "1990-03-21"
+          },
+          "fatherName": {
+            "type": "string",
+            "nullable": true
           },
           "status": {
             "type": "string",
@@ -6781,6 +7088,7 @@
         "required": [
           "id",
           "projectId",
+          "userId",
           "name",
           "nationalId",
           "status",
@@ -7109,12 +7417,30 @@
             "maxLength": 320,
             "nullable": true
           },
+          "secondPhoneNumber": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true,
+            "description": "A second Iranian mobile number of the owner. Entered by staff, so it counts as verified"
+          },
           "notes": {
             "type": "string",
             "nullable": true
           },
           "nationalId": {
-            "type": "string"
+            "type": "string",
+            "description": "Ten digits. It is also the username of the owner's account and its initial password"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "example": "1990-03-21",
+            "nullable": true
+          },
+          "fatherName": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
           },
           "status": {
             "type": "string",
@@ -7160,12 +7486,30 @@
             "maxLength": 320,
             "nullable": true
           },
+          "secondPhoneNumber": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true,
+            "description": "A second Iranian mobile number of the owner. Entered by staff, so it counts as verified"
+          },
           "notes": {
             "type": "string",
             "nullable": true
           },
           "nationalId": {
-            "type": "string"
+            "type": "string",
+            "description": "Ten digits. It is also the username of the owner's account and its initial password"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "example": "1990-03-21",
+            "nullable": true
+          },
+          "fatherName": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true
           },
           "status": {
             "type": "string",
@@ -7306,7 +7650,7 @@
         "properties": {
           "username": {
             "type": "string",
-            "pattern": "^(?!\\d+$)[a-z0-9_]{3,32}$",
+            "pattern": "^(?:\\d{10}|(?!\\d+$)[a-z0-9_]{3,32})$",
             "minLength": 3,
             "maxLength": 32,
             "example": "farmer_ali",
@@ -7434,13 +7778,6 @@
           "action",
           "description",
           "projectAssignable"
-        ]
-      },
-      "RoleScope": {
-        "type": "string",
-        "enum": [
-          "system",
-          "project"
         ]
       },
       "RoleResponseDto": {
