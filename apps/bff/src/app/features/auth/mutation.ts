@@ -2,7 +2,12 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { logoutAction } from '@/app/actions/logout.action';
-import { loginAction } from '@/app/actions/login.action';
+import {
+  determineLoginMethodsAction,
+  loginAction,
+  requestOtpLoginAction,
+  verifyOtpLoginAction,
+} from '@/app/actions/login.action';
 import { setProject } from '@/app/actions/set-project.action';
 import {
   registerMemberAction,
@@ -14,6 +19,7 @@ import {
 } from '@/app/actions/profile.action';
 import type {
   LoginDto,
+  OtpLoginVerifyDto,
   RegisterUserDto,
   VerifyRegistrationDto,
 } from '@zaminnegar/api-client';
@@ -22,6 +28,27 @@ export function useLoginMutation() {
   return useMutation({
     mutationKey: ['auth', 'login'],
     mutationFn: (value: LoginDto) => loginAction(value),
+  });
+}
+
+export function useLoginMethodsMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'login-methods'],
+    mutationFn: determineLoginMethodsAction,
+  });
+}
+
+export function useRequestOtpLoginMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'otp-login-request'],
+    mutationFn: requestOtpLoginAction,
+  });
+}
+
+export function useVerifyOtpLoginMutation() {
+  return useMutation({
+    mutationKey: ['auth', 'otp-login-verify'],
+    mutationFn: (value: OtpLoginVerifyDto) => verifyOtpLoginAction(value),
   });
 }
 
