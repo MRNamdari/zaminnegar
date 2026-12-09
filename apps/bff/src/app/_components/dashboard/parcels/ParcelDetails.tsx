@@ -322,7 +322,7 @@ function Owners({ ownership }: { ownership: OwnershipWithOwnerResponseDto[] }) {
                 {ownership.owner.name}
               </h3>
               <div className="flex shrink-0 font-normal flex-col items-center justify-center gap-2 rounded-xl bg-black-fixed px-4 py-2">
-                <div>درصد سهم</div>
+                <div className='text-white'>درصد سهم</div>
                 <div className='text-action-primary font-medium text-lg'>{faNum(ownership.sharePct)}٪</div>
               </div>
             </div>
