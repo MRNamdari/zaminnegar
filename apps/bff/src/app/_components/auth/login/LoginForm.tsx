@@ -273,9 +273,10 @@ export default function LoginForm() {
             <form.AppField name="username">
               {(field) => (
                 <field.TextField
-                  label="نام کاربری"
-                  placeholder="نام کاربری خود را وارد کنید"
-                  required
+                label="نام کاربری"
+                placeholder="نام کاربری خود را وارد کنید"
+                required
+                autoComplete='username webauthn'
                 />
               )}
             </form.AppField>
@@ -290,6 +291,7 @@ export default function LoginForm() {
                     placeholder="رمز عبور خود را وارد کنید"
                     type="password"
                     required
+                    autoComplete='current-password webauthn'
                   />
                 )}
               </form.AppField>
@@ -310,6 +312,7 @@ export default function LoginForm() {
                     placeholder="کد ارسال‌شده را وارد کنید"
                     type="text"
                     required
+                    autoComplete='one-time-code webauthn'
                   />
                 )}
               </form.AppField>
