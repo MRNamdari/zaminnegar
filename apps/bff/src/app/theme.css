@@ -71,9 +71,9 @@
 
   /* SURFACES */
   --app-bg: #0a0a0a;
-  --app-surface: #111111;
-  --app-surface-raised: #141414;
-  --app-surface-muted: #2c2c2c;
+  --app-surface: #121212;
+  --app-surface-raised: #242424;
+  --app-surface-muted: #353535;
 
   /* CONTRAST BACKGROUND */
   --app-background-contrast: #ffffff;
