@@ -28,6 +28,19 @@ export class OwnerRepository extends BaseRepository<Owner> {
       .getOne();
   }
 
+  /** Does the account already have an owner record in the project? */
+  async existsForUser(
+    projectId: string,
+    userId: string,
+    manager: EntityManager,
+  ): Promise<boolean> {
+    return (
+      (await manager
+        .getRepository(Owner)
+        .count({ where: { projectId, userId } })) > 0
+    );
+  }
+
   async findPage(
     query: OwnerQueryDto,
     projectScope: string[] | null = null,

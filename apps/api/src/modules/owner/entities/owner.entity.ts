@@ -15,6 +15,7 @@ import { ParcelOwnership } from '@/modules/parcel/entities/parcel-ownership.enti
 import { Project } from '@/modules/project/entities/project.entity';
 import { OwnerStatus } from '@/common/enums/owner-status.enum';
 import { OwnerType } from '@/common/enums/owner-type.enum';
+import { User } from '@/modules/users/entities/user.entity';
 
 @Entity({ name: 'owners' })
 @Index('ix_owners__project_id', ['projectId'])
@@ -22,8 +23,13 @@ import { OwnerType } from '@/common/enums/owner-type.enum';
 @Index('ix_owners__user_id', ['userId'])
 @Index('uq_owners__project_id__user_id', ['projectId', 'userId'], {
   unique: true,
-  where: '"user_id" IS NOT NULL',
 })
+/**
+ * An owner of land in one project. Every owner record belongs to a user account (the username is the national id), so
+ * the contact details live on the account and are read from it: `phone`, `email` and `secondPhoneNumber` below are
+ * read-only columns that select from `users`. A person that owns land in several projects has one account and one
+ * owner record per project.
+ */
 export class Owner extends TimestampedEntity implements IOwner {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
@@ -34,27 +40,49 @@ export class Owner extends TimestampedEntity implements IOwner {
   @Column({ type: 'uuid', name: 'project_id' })
   projectId!: string;
 
-  /**
-   * The account that signs in as this owner. Set only by staff invitation after the phone on record proved itself
-   * (see the owner portal flow); at most one owner record per project per account.
-   */
-  @Column({ type: 'uuid', name: 'user_id', nullable: true })
-  userId?: string | null;
+  /** The account that signs in as this owner; at most one owner record per project per account. */
+  @Column({ type: 'uuid', name: 'user_id' })
+  userId!: string;
 
   @Column({ type: 'varchar', length: 200, name: 'name' })
   name!: string;
 
-  @Column({ type: 'varchar', length: 50, name: 'phone', nullable: true })
-  phone?: string | null;
-
-  @Column({ type: 'varchar', length: 320, name: 'email', nullable: true })
-  email?: string | null;
-
   @Column({ type: 'text', name: 'notes', nullable: true })
   notes?: string | null;
 
+  /** Equal to the username of the account. */
   @Column({ type: 'varchar', name: 'national_id' })
   nationalId!: string;
+
+  /** `YYYY-MM-DD`. */
+  @Column({ type: 'date', name: 'date_of_birth', nullable: true })
+  dateOfBirth?: string | null;
+
+  @Column({ type: 'varchar', length: 200, name: 'father_name', nullable: true })
+  fatherName?: string | null;
+
+  /** The account's primary phone. */
+  @VirtualColumn({
+    type: 'varchar',
+    query: (ownerAlias) =>
+      `SELECT "owner_user"."phone" FROM "users" "owner_user" WHERE "owner_user"."id" = ${ownerAlias}."user_id"`,
+  })
+  phone?: string | null;
+
+  @VirtualColumn({
+    type: 'varchar',
+    query: (ownerAlias) =>
+      `SELECT "owner_user"."email" FROM "users" "owner_user" WHERE "owner_user"."id" = ${ownerAlias}."user_id"`,
+  })
+  email?: string | null;
+
+  /** The account's second phone. */
+  @VirtualColumn({
+    type: 'varchar',
+    query: (ownerAlias) =>
+      `SELECT "owner_user"."secondary_phone" FROM "users" "owner_user" WHERE "owner_user"."id" = ${ownerAlias}."user_id"`,
+  })
+  secondPhoneNumber?: string | null;
 
   @Column({ type: 'enum', enum: OwnerStatus })
   status!: OwnerStatus;
@@ -65,6 +93,14 @@ export class Owner extends TimestampedEntity implements IOwner {
     default: OwnerType.owner,
   })
   type!: OwnerType;
+
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({
+    name: 'user_id',
+    referencedColumnName: 'id',
+    foreignKeyConstraintName: 'fk_owners__user_id__users',
+  })
+  user?: Relation<User>;
 
   @ManyToOne(() => Project, (project) => project.owners, {
     nullable: false,
