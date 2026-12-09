@@ -6,6 +6,7 @@ export enum OtpPurpose {
   passwordReset = 'password_reset',
   phoneChange = 'phone_change',
   secondaryPhoneChange = 'secondary_phone_change',
+  login = 'login',
 }
 
 /**

@@ -5,9 +5,9 @@ import { RoleInUseError } from '../../auth/errors/role-in-use.error';
 import { RoleNotFoundError } from '../../auth/errors/role-not-found.error';
 import { SystemRoleImmutableError } from '../../auth/errors/system-role-immutable.error';
 import { Action, Resource } from '../../auth/permissions';
-import { ProjectMemberRepository } from '../../project-members/repositories/project-member.repository';
+import { UserRoleAssignmentRepository } from '../../user-role-assignments/repositories/user-role-assignment.repository';
 import { RoleRepository } from '../repositories/role.repository';
-import { ProjectMembershipService } from '../../project-members/services/project-membership.service';
+import { UserRoleAssignmentService } from '../../user-role-assignments/services/user-role-assignment.service';
 import { DeleteProjectRoleCommand } from './delete-project-role.command';
 
 @CommandHandler(DeleteProjectRoleCommand)
@@ -16,8 +16,8 @@ export class DeleteProjectRoleHandler implements ICommandHandler<DeleteProjectRo
     private readonly dataSource: DataSource,
     private readonly policy: AccessPolicyService,
     private readonly roles: RoleRepository,
-    private readonly members: ProjectMemberRepository,
-    private readonly membership: ProjectMembershipService,
+    private readonly assignments: UserRoleAssignmentRepository,
+    private readonly assignmentRules: UserRoleAssignmentService,
   ) {}
 
   async execute({ actor, projectId, roleId }: DeleteProjectRoleCommand): Promise<void> {
@@ -29,9 +29,9 @@ export class DeleteProjectRoleHandler implements ICommandHandler<DeleteProjectRo
       if (!role || (role.projectId !== null && role.projectId !== projectId)) throw new RoleNotFoundError(roleId);
       if (role.isSystem || role.projectId === null) throw new SystemRoleImmutableError(role.name);
 
-      const permissions = this.membership.permissionsOf((await this.roles.findWithPermissions(roleId, manager)) ?? role);
+      const permissions = this.assignmentRules.permissionsOf((await this.roles.findWithPermissions(roleId, manager)) ?? role);
       this.policy.assertCanGrant(actor, projectId, permissions);
-      if (await this.members.roleInUse(roleId, manager)) throw new RoleInUseError(role.name);
+      if (await this.assignments.roleInUse(roleId, manager)) throw new RoleInUseError(role.name);
 
       await this.roles.deleteById(roleId, manager);
     });

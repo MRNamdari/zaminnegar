@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose, plainToInstance, Type } from 'class-transformer';
 import type { Principal } from '../auth.types';
 import { CurrentMembershipDto } from './current-membership.dto';
+import { CurrentRoleAssignmentDto } from './current-role-assignment.dto';
 import { PermissionDto } from './permission.dto';
 import { RoleSummaryDto } from './role-summary.dto';
 
@@ -37,6 +38,16 @@ export class CurrentUserResponseDto {
   @Expose()
   activeProjectId!: string | null;
 
+  @ApiProperty({
+    type: () => CurrentRoleAssignmentDto,
+    isArray: true,
+    description:
+      'Every role the caller holds, in projects and on the system. `systemRole`, `systemPermissions` and `memberships` are views of this list',
+  })
+  @Expose()
+  @Type(() => CurrentRoleAssignmentDto)
+  assignments!: CurrentRoleAssignmentDto[];
+
   @ApiProperty({ type: () => RoleSummaryDto, nullable: true })
   @Expose()
   @Type(() => RoleSummaryDto)
@@ -62,6 +73,7 @@ export class CurrentUserResponseDto {
       {
         ...principal.user,
         activeProjectId: principal.activeProjectId,
+        assignments: principal.assignments,
         systemRole: principal.systemRole,
         systemPermissions: principal.systemPermissions,
         memberships: [...principal.memberships].map(

@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
-import { ProjectMembershipService } from '../../project-members/services/project-membership.service';
+import { UserRoleAssignmentService } from '../../user-role-assignments/services/user-role-assignment.service';
 import { Project } from '../entities/project.entity';
 import { ProjectNameTakenError } from '../errors/project-name-taken.error';
 import { ProjectRepository } from '../repositories/project.repository';
@@ -14,13 +14,13 @@ export class CreateProjectHandler implements ICommandHandler<
   constructor(
     private readonly projects: ProjectRepository,
     private readonly dataSource: DataSource,
-    private readonly membership: ProjectMembershipService,
+    private readonly assignmentRules: UserRoleAssignmentService,
   ) {}
 
   async execute({ dto, creatorId }: CreateProjectCommand): Promise<Project> {
     if (await this.projects.findByName(dto.name))
       throw new ProjectNameTakenError(dto.name);
-    // One transaction: a project never exists without its owner.
+    // One transaction: a project never exists without its project owner.
     return this.dataSource.transaction(async (manager) => {
       const project = await this.projects.save(
         this.projects.build({
@@ -29,7 +29,7 @@ export class CreateProjectHandler implements ICommandHandler<
         }),
         manager,
       );
-      await this.membership.addOwner(manager, project.id, creatorId);
+      await this.assignmentRules.assignProjectOwner(manager, project.id, creatorId);
       return project;
     });
   }

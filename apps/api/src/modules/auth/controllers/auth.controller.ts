@@ -119,7 +119,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Sign in with username and password',
     description:
-      'Sets the session cookie and ends any previous session of this account.',
+      'Sets the session cookie and ends any previous session of this account. An owner account (username = national id, initial password = national id) answers `PHONE_NOT_VERIFIED` until its phone is verified through the code sign-in (`POST /auth/login/otp/request` and `/verify`), and afterwards refuses the password altogether.',
   })
   @ApiOkResponse({ type: SessionResponseDto, headers: SET_COOKIE_HEADER })
   @ApiBadRequestErrors()
@@ -190,7 +190,7 @@ export class AuthController {
   @ApiSessionAuth()
   @ApiOperation({
     summary:
-      'The signed-in user with their system role, memberships and permissions',
+      'The signed-in user with every role they hold (assignments), their system role, memberships and permissions',
   })
   @ApiOkResponse({ type: CurrentUserResponseDto })
   @ApiProtectedErrors()

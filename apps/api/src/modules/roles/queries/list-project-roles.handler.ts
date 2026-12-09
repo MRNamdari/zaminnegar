@@ -3,7 +3,7 @@ import { AccessPolicyService, projectAttributes } from '../../auth/abilities/acc
 import { Role } from '../entities/role.entity';
 import { Action, Resource } from '../../auth/permissions';
 import { RoleRepository } from '../repositories/role.repository';
-import { ProjectMembershipService } from '../../project-members/services/project-membership.service';
+import { UserRoleAssignmentService } from '../../user-role-assignments/services/user-role-assignment.service';
 import { ListProjectRolesQuery } from './list-project-roles.query';
 
 @QueryHandler(ListProjectRolesQuery)
@@ -11,7 +11,7 @@ export class ListProjectRolesHandler implements IQueryHandler<ListProjectRolesQu
   constructor(
     private readonly policy: AccessPolicyService,
     private readonly roles: RoleRepository,
-    private readonly membership: ProjectMembershipService,
+    private readonly assignmentRules: UserRoleAssignmentService,
   ) {}
 
   async execute({ actor, projectId }: ListProjectRolesQuery): Promise<Role[]> {
@@ -43,7 +43,7 @@ export class ListProjectRolesHandler implements IQueryHandler<ListProjectRolesQu
     if (canReadRoles) return roles;
 
     return roles.filter((role) =>
-      this.membership.permissionsOf(role).every(({ resource, action }) =>
+      this.assignmentRules.permissionsOf(role).every(({ resource, action }) =>
         this.policy.can(
           actor,
           action,

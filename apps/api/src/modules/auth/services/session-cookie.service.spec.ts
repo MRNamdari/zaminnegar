@@ -32,6 +32,7 @@ function config(overrides: Partial<AuthConfig['session']> = {}): AuthConfig {
       hmacSecret: 'x'.repeat(32),
     },
     login: { maxFailedAttempts: 5, lockoutSeconds: 900 },
+    otpLogin: { maxFailedAttempts: 5, lockoutSeconds: 900 },
     sms: { driver: 'console', allowConsoleInProduction: false },
   };
 }

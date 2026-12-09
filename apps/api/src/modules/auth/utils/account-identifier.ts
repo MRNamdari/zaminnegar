@@ -1,8 +1,11 @@
 import type { E164Phone } from '../auth.types';
 import { normalizeIranMobile } from './iran-phone';
 
-/** Pattern for usernames: lower case, 3-32 chars, and never all digits (so a username can't be mistaken for a phone). */
-export const USERNAME_PATTERN = /^(?!\d+$)[a-z0-9_]{3,32}$/;
+/**
+ * Pattern for usernames: lower case, 3-32 chars of `a-z0-9_`, and not only digits (so a username can't be mistaken
+ * for a phone), with one exception: exactly 10 digits, the shape of a national id, which is the username of owners.
+ */
+export const USERNAME_PATTERN = /^(?:\d{10}|(?!\d+$)[a-z0-9_]{3,32})$/;
 
 /** What "forgot password" accepts: a username or a phone number, already normalised. */
 export const IDENTIFIER_PATTERN = /^(?:\+989\d{9}|(?!\d+$)[a-z0-9_]{3,32})$/;

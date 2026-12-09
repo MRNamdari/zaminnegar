@@ -29,13 +29,20 @@ export class VerifyRegistrationHandler implements ICommandHandler<VerifyRegistra
 
       const activated = await execute(
         manager,
-        `UPDATE users SET phone_verified_at = now(), updated_at = now(),
-           system_role_id = COALESCE(system_role_id,
-             (SELECT id FROM roles WHERE name = $3 AND scope = 'system' AND project_id IS NULL AND is_system))
+        `UPDATE users SET phone_verified_at = now(), updated_at = now()
          WHERE id = $1 AND phone = $2 AND phone_verified_at IS NULL`,
-        [verified.userId, phone, SystemRoleName.user],
+        [verified.userId, phone],
       );
-      return activated === 1 ? verified : { ok: false, reason: 'invalid' };
+      if (activated !== 1) return { ok: false, reason: 'invalid' };
+      // The default system role, unless the account somehow holds one already.
+      await execute(
+        manager,
+        `INSERT INTO user_role_assignments (user_id, role_id, scope)
+         SELECT $1, id, 'system' FROM roles WHERE name = $2 AND scope = 'system' AND project_id IS NULL AND is_system
+         ON CONFLICT (user_id) WHERE project_id IS NULL DO NOTHING`,
+        [verified.userId, SystemRoleName.user],
+      );
+      return verified;
     });
 
     if (!outcome.ok) throw outcome.reason === 'exhausted' ? new OtpAttemptsExceededError() : new InvalidOtpError();

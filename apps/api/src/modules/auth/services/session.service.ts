@@ -4,10 +4,15 @@ import { AUTH_CONFIG, type AuthConfig } from '../auth.config';
 import type {
   E164Phone,
   Principal,
-  PrincipalMembership,
+  PrincipalRoleAssignment,
   RoleRef,
 } from '../auth.types';
-import { parsePermission, type PermissionRef } from '../permissions';
+import {
+  parsePermission,
+  RoleScope,
+  type PermissionRef,
+} from '../permissions';
+import { deriveAssignmentViews } from '../utils/principal-views';
 import {
   execute,
   firstRow,
@@ -40,17 +45,14 @@ interface SessionRow {
   phone: E164Phone;
   secondary_phone: E164Phone | null;
   email: string | null;
-  system_role_id: string | null;
-  system_role_name: string | null;
-  system_role_display_name: string | null;
-  system_role_is_system: boolean | null;
 }
 interface PermissionRow {
   resource: string;
   action: string;
 }
-interface MembershipRow extends PermissionRow {
-  project_id: string;
+interface AssignmentRow extends PermissionRow {
+  scope: RoleScope;
+  project_id: string | null;
   role_id: string;
   role_name: string;
   role_display_name: string | null;
@@ -77,6 +79,7 @@ export class SessionService {
     db: Queryable,
     userId: string,
     client: SessionClientInfo,
+    activeProjectId: string | null = null,
   ): Promise<IssuedSession> {
     const { idleTtlSeconds, absoluteTtlSeconds } = this.config.session;
     await execute(
@@ -89,10 +92,11 @@ export class SessionService {
       absolute_expires_at: Date;
     }>(
       db,
-      `INSERT INTO sessions (user_id, token_hash, idle_expires_at, absolute_expires_at, user_agent, ip)
-       VALUES ($1, $2, now() + make_interval(secs => $3), now() + make_interval(secs => $4), $5, $6)
+      `INSERT INTO sessions (user_id, token_hash, active_project_id, idle_expires_at, absolute_expires_at, user_agent, ip)
+       VALUES ($1, $2, $3, now() + make_interval(secs => $4), now() + make_interval(secs => $5), $6, $7)
        ON CONFLICT (user_id) DO UPDATE SET
-         id = gen_random_uuid(), token_hash = EXCLUDED.token_hash, previous_token_hash = NULL, active_project_id = NULL,
+         id = gen_random_uuid(), token_hash = EXCLUDED.token_hash, previous_token_hash = NULL,
+         active_project_id = EXCLUDED.active_project_id,
          rotated_at = now(), last_used_at = now(), created_at = now(),
          idle_expires_at = EXCLUDED.idle_expires_at, absolute_expires_at = EXCLUDED.absolute_expires_at,
          user_agent = EXCLUDED.user_agent, ip = EXCLUDED.ip
@@ -100,6 +104,7 @@ export class SessionService {
       [
         userId,
         hashToken(token),
+        activeProjectId,
         idleTtlSeconds,
         absoluteTtlSeconds,
         client.userAgent?.slice(0, 500) ?? null,
@@ -118,12 +123,9 @@ export class SessionService {
       this.dataSource,
       `SELECT s.id AS session_id, s.user_id, s.active_project_id,
               EXTRACT(EPOCH FROM (now() - s.last_used_at))::float8 AS since_used,
-              u.username, u.phone, u.secondary_phone, u.email, u.system_role_id,
-              sr.name AS system_role_name, sr.display_name AS system_role_display_name,
-              sr.is_system AS system_role_is_system
+              u.username, u.phone, u.secondary_phone, u.email
        FROM sessions s
        JOIN users u ON u.id = s.user_id
-       LEFT JOIN roles sr ON sr.id = u.system_role_id AND sr.scope = 'system'
        WHERE (s.token_hash = $1
               OR (s.previous_token_hash = $1 AND s.rotated_at > now() - make_interval(secs => $2)))
          AND s.idle_expires_at > now() AND s.absolute_expires_at > now()
@@ -132,28 +134,20 @@ export class SessionService {
     );
     if (!row) return null;
 
-    const [systemRows, membershipRows] = await Promise.all([
-      row.system_role_id
-        ? rows<PermissionRow>(
-            this.dataSource,
-            `SELECT rp.resource, rp.action FROM role_permissions rp
-             JOIN roles r ON r.id = rp.role_id AND r.scope = 'system' WHERE rp.role_id = $1`,
-            [row.system_role_id],
-          )
-        : Promise.resolve([]),
-      rows<MembershipRow>(
-        this.dataSource,
-        `SELECT pm.project_id, r.id AS role_id, r.name AS role_name, r.display_name AS role_display_name,
-                r.is_system AS role_is_system, rp.resource, rp.action
-         FROM project_members pm
-         JOIN roles r ON r.id = pm.role_id AND r.scope = 'project'
-         LEFT JOIN role_permissions rp ON rp.role_id = r.id AND EXISTS (
-           SELECT 1 FROM permissions p WHERE p.resource = rp.resource AND p.action = rp.action AND p.project_assignable)
-         WHERE pm.user_id = $1`,
-        [row.user_id],
-      ),
-    ]);
+    // One row per permission of every role the user holds; a role without permissions still yields one row.
+    const assignmentRows = await rows<AssignmentRow>(
+      this.dataSource,
+      `SELECT ura.scope, ura.project_id, r.id AS role_id, r.name AS role_name, r.display_name AS role_display_name,
+              r.is_system AS role_is_system, rp.resource, rp.action
+       FROM user_role_assignments ura
+       JOIN roles r ON r.id = ura.role_id AND r.scope = ura.scope
+       LEFT JOIN role_permissions rp ON rp.role_id = r.id AND (ura.scope = 'system' OR EXISTS (
+         SELECT 1 FROM permissions p WHERE p.resource = rp.resource AND p.action = rp.action AND p.project_assignable))
+       WHERE ura.user_id = $1`,
+      [row.user_id],
+    );
 
+    const assignments = this.toAssignments(assignmentRows);
     const principal: Principal = {
       sessionId: row.session_id,
       activeProjectId: row.active_project_id,
@@ -164,16 +158,8 @@ export class SessionService {
         secondaryPhone: row.secondary_phone,
         email: row.email,
       },
-      systemRole: row.system_role_id
-        ? {
-            id: row.system_role_id,
-            name: row.system_role_name ?? '',
-            displayName: row.system_role_display_name,
-            isSystem: row.system_role_is_system ?? false,
-          }
-        : null,
-      systemPermissions: this.toPermissions(systemRows),
-      memberships: this.toMemberships(membershipRows),
+      assignments,
+      ...deriveAssignmentViews(assignments),
     };
 
     if (row.since_used >= session.touchIntervalSeconds)
@@ -273,12 +259,23 @@ export class SessionService {
     return result;
   }
 
-  private toMemberships(
-    source: readonly MembershipRow[],
-  ): Map<string, PrincipalMembership> {
-    const grouped = new Map<string, { role: RoleRef; rows: PermissionRow[] }>();
+  private toAssignments(
+    source: readonly AssignmentRow[],
+  ): PrincipalRoleAssignment[] {
+    const grouped = new Map<
+      string,
+      {
+        scope: RoleScope;
+        projectId: string | null;
+        role: RoleRef;
+        rows: PermissionRow[];
+      }
+    >();
     for (const row of source) {
-      const entry = grouped.get(row.project_id) ?? {
+      const key = row.project_id ?? 'system';
+      const entry = grouped.get(key) ?? {
+        scope: row.scope,
+        projectId: row.project_id,
         role: {
           id: row.role_id,
           name: row.role_name,
@@ -288,15 +285,13 @@ export class SessionService {
         rows: [],
       };
       if (row.resource !== null && row.action !== null) entry.rows.push(row);
-      grouped.set(row.project_id, entry);
+      grouped.set(key, entry);
     }
-    const memberships = new Map<string, PrincipalMembership>();
-    for (const [projectId, { role, rows: permissionRows }] of grouped) {
-      memberships.set(projectId, {
-        role,
-        permissions: this.toPermissions(permissionRows),
-      });
-    }
-    return memberships;
+    return [...grouped.values()].map(({ scope, projectId, role, rows: permissionRows }) => ({
+      scope,
+      projectId,
+      role,
+      permissions: this.toPermissions(permissionRows),
+    }));
   }
 }

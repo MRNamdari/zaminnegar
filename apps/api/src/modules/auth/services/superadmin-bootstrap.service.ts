@@ -64,18 +64,30 @@ export class SuperadminBootstrapService implements OnApplicationBootstrap {
         await execute(
           manager,
           `UPDATE users SET password_hash = $2, phone = $3, phone_verified_at = COALESCE(phone_verified_at, now()),
-                  is_active = true, system_role_id = $4, failed_login_count = 0, locked_until = NULL, updated_at = now()
+                  is_active = true, otp_login_only = false, failed_login_count = 0, locked_until = NULL, updated_at = now()
            WHERE id = $1`,
-          [existing[0].id, passwordHash, phone, role.id],
+          [existing[0].id, passwordHash, phone],
+        );
+        await execute(
+          manager,
+          `INSERT INTO user_role_assignments (user_id, role_id, scope) VALUES ($1, $2, 'system')
+           ON CONFLICT (user_id) WHERE project_id IS NULL DO UPDATE SET role_id = EXCLUDED.role_id, updated_at = now()`,
+          [existing[0].id, role.id],
         );
         this.logger.warn(`Promoted the existing account ${existing[0].id} (${maskPhone(phone)}) to superadmin.`);
         return;
       }
+      const created = await firstRow<{ id: string }>(
+        manager,
+        `INSERT INTO users (username, phone, phone_verified_at, email, password_hash)
+         VALUES ($1, $2, now(), $3, $4) RETURNING id`,
+        [username, phone, email, passwordHash],
+      );
+      if (!created) throw new Error('The superadmin account was not stored');
       await execute(
         manager,
-        `INSERT INTO users (username, phone, phone_verified_at, email, password_hash, system_role_id)
-         VALUES ($1, $2, now(), $3, $4, $5)`,
-        [username, phone, email, passwordHash, role.id],
+        `INSERT INTO user_role_assignments (user_id, role_id, scope) VALUES ($1, $2, 'system')`,
+        [created.id, role.id],
       );
       this.logger.log(`Created the initial superadmin "${username}".`);
     });
@@ -85,7 +97,9 @@ export class SuperadminBootstrapService implements OnApplicationBootstrap {
     const row = await firstRow<{ present: boolean }>(
       db,
       `SELECT EXISTS (
-         SELECT 1 FROM users u JOIN roles r ON r.id = u.system_role_id
+         SELECT 1 FROM users u
+         JOIN user_role_assignments ura ON ura.user_id = u.id AND ura.project_id IS NULL
+         JOIN roles r ON r.id = ura.role_id
          WHERE r.name = $1 AND r.scope = 'system' AND r.project_id IS NULL
            AND u.is_active AND u.phone_verified_at IS NOT NULL AND u.password_hash IS NOT NULL) AS present`,
       [SystemRoleName.superadmin],

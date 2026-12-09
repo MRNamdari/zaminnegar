@@ -29,9 +29,9 @@ export enum Action {
 }
 
 export enum RoleScope {
-  /** Predefined roles held once per user (`users.system_role_id`); their permissions apply to every project. */
+  /** Predefined roles held at most once per user (a `user_role_assignments` row without project); their permissions apply to every project. */
   system = 'system',
-  /** Held per project (`project_members`): predefined ones are shared, custom ones belong to exactly one project. */
+  /** Held once per user and project (a `user_role_assignments` row with a project): predefined ones are shared, custom ones belong to exactly one project. */
   project = 'project',
 }
 
@@ -63,6 +63,12 @@ export const SystemRoleName = {
 
 /** Seeded project roles. Custom roles are created per project and can never reuse these names. */
 export const ProjectRoleName = {
+  /** Administers one project: everything, including its members, roles and deletion. Given to the creator of a project. */
+  projectOwner: 'project-owner',
+  /**
+   * The owner of land (an `owners` record) in one project. Given automatically to every user that has an owner
+   * record there and taken away with the record; reaches only the holder's own records (see `AbilityFactory`).
+   */
   owner: 'owner',
   manager: 'manager',
   editor: 'editor',

@@ -5,9 +5,14 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { ApiCookieAuth } from '@nestjs/swagger';
-import type { AuthenticatedRequest, Principal } from '../auth.types';
+import type {
+  AuthenticatedRequest,
+  Principal,
+} from '../auth.types';
+import type { QueryAuthorizationScope } from '../abilities/query-scope.types';
 import { NoActiveProjectError } from '../errors/no-active-project.error';
 import { NotAuthenticatedError } from '../errors/not-authenticated.error';
+import { PermissionDeniedError } from '../errors/permission-denied.error';
 import { Action, Resource } from '../permissions';
 
 export const IS_PUBLIC_KEY = 'access:public';
@@ -36,7 +41,8 @@ export const AuthenticatedOnly = (): MethodDecorator & ClassDecorator =>
  * How the guard finds the project the permission is checked against:
  *  - `param` (default): `idOf` (default: the permission's resource) record whose id is in route param `param` (default `id`)
  *  - `body`: `projectId` in the request body
- *  - `query`: optional `projectId` in the query string; without it `@ProjectScope()` carries the accessible projects
+ *  - `query`: optional `projectId` in the query string; use `@ProjectScope()` for project-only lists or
+ *    `@AuthorizedQueryScope()` with a resource adapter for record-level lists
  *  - `active`: the session's active project (`PUT /auth/session/project`); 409 `NO_ACTIVE_PROJECT` when none is set
  *  - `system`: no project; the permission must be held at system level
  */
@@ -99,5 +105,16 @@ export const ProjectScope = createParamDecorator(
       .switchToHttp()
       .getRequest<AuthenticatedRequest>();
     return projectScope === undefined ? [] : projectScope;
+  },
+);
+
+/** Effective authorization rules for a list query with database-level record filtering. */
+export const AuthorizedQueryScope = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): QueryAuthorizationScope => {
+    const { queryAuthorizationScope } = context
+      .switchToHttp()
+      .getRequest<AuthenticatedRequest>();
+    if (!queryAuthorizationScope) throw new PermissionDeniedError();
+    return queryAuthorizationScope;
   },
 );

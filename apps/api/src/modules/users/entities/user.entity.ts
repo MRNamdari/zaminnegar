@@ -9,21 +9,20 @@ import {
   PrimaryGeneratedColumn,
   Relation,
   Unique,
+  VirtualColumn,
 } from 'typeorm';
 import { TimestampedEntity } from '../../../common/base/timestamped.entity';
 import { Project } from '../../project/entities/project.entity';
 import type { E164Phone } from '../../auth/auth.types';
-import { ProjectMember } from '../../project-members/entities/project-member.entity';
-import { Role } from '../../roles/entities/role.entity';
+import { UserRoleAssignment } from '../../user-role-assignments/entities/user-role-assignment.entity';
 
 /**
  * An account. It is usable only when `phone_verified_at` is set (registration finished) and `is_active` is true;
- * deactivation is the "soft delete": the row, its memberships and its history stay.
+ * deactivation is the "soft delete": the row, its role assignments and its history stay.
  */
 @Entity({ name: 'users' })
 @Unique('uq_users__username', ['username'])
 @Unique('uq_users__phone', ['phone'])
-@Index('ix_users__system_role_id', ['systemRoleId'])
 @Index('ix_users__project_id', ['projectId'])
 @Index('uq_users__secondary_phone', ['secondaryPhone'], { unique: true })
 @Check('ck_users__username_format', `"username" ~ '^[a-z0-9_]{3,32}$'`)
@@ -88,20 +87,28 @@ export class User extends TimestampedEntity {
   @Column({ type: 'timestamptz', name: 'locked_until', nullable: true })
   lockedUntil!: Date | null;
 
-  /** A role of scope `system`; null for users without system-level permissions. */
-  @Column({ type: 'uuid', name: 'system_role_id', nullable: true })
+  /**
+   * Set for accounts that staff created for an owner record. Such an account signs in with a one-time code only:
+   * its first code login proves the phone number, and once the phone is verified the password (initially the
+   * national id) can no longer be used to sign in.
+   */
+  @Column({ type: 'boolean', name: 'otp_login_only', default: false })
+  otpLoginOnly!: boolean;
+
+  /**
+   * The id of the user's system role (the `user_role_assignments` row without a project); null for users without
+   * system-level permissions. Read-only: it is changed through the role assignments.
+   */
+  @VirtualColumn({
+    type: 'uuid',
+    query: (userAlias) =>
+      `SELECT "system_assignment"."role_id" FROM "user_role_assignments" "system_assignment"
+       WHERE "system_assignment"."user_id" = ${userAlias}."id" AND "system_assignment"."project_id" IS NULL`,
+  })
   systemRoleId!: string | null;
 
   @Column({ type: 'uuid', name: 'project_id', nullable: true })
   projectId!: string | null;
-
-  @ManyToOne(() => Role, { nullable: true, onDelete: 'RESTRICT' })
-  @JoinColumn({
-    name: 'system_role_id',
-    referencedColumnName: 'id',
-    foreignKeyConstraintName: 'fk_users__system_role_id__roles',
-  })
-  systemRole?: Relation<Role> | null;
 
   @ManyToOne(() => Project, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({
@@ -111,6 +118,6 @@ export class User extends TimestampedEntity {
   })
   project?: Relation<Project> | null;
 
-  @OneToMany(() => ProjectMember, (member) => member.user)
-  memberships?: Relation<ProjectMember>[];
+  @OneToMany(() => UserRoleAssignment, (assignment) => assignment.user)
+  roleAssignments?: Relation<UserRoleAssignment>[];
 }

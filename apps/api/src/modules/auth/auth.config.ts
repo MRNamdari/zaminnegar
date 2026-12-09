@@ -40,6 +40,11 @@ export interface AuthConfig {
     readonly maxFailedAttempts: number;
     readonly lockoutSeconds: number;
   };
+  /** Wrong codes at the one-time-code login count against the account like wrong passwords do, with their own limits. */
+  readonly otpLogin: {
+    readonly maxFailedAttempts: number;
+    readonly lockoutSeconds: number;
+  };
   readonly sms: {
     readonly driver: SmsDriver;
     readonly allowConsoleInProduction: boolean;
@@ -167,6 +172,10 @@ export function loadAccessConfig(config: ConfigService): AuthConfig {
     login: {
       maxFailedAttempts: integer(config, 'LOGIN_MAX_FAILED_ATTEMPTS', 5),
       lockoutSeconds: integer(config, 'LOGIN_LOCKOUT_SECONDS', 900),
+    },
+    otpLogin: {
+      maxFailedAttempts: integer(config, 'OTP_LOGIN_MAX_FAILED_ATTEMPTS', 5),
+      lockoutSeconds: integer(config, 'OTP_LOGIN_LOCKOUT_SECONDS', 900),
     },
     sms: {
       driver: oneOf<SmsDriver>(

@@ -4,7 +4,7 @@ import { AccessPolicyService, projectAttributes } from '../../auth/abilities/acc
 import type { Role } from '../entities/role.entity';
 import { RoleNameTakenError } from '../../auth/errors/role-name-taken.error';
 import { Action, Resource, RoleScope } from '../../auth/permissions';
-import { ProjectMemberRepository } from '../../project-members/repositories/project-member.repository';
+import { UserRoleAssignmentRepository } from '../../user-role-assignments/repositories/user-role-assignment.repository';
 import { RoleRepository } from '../repositories/role.repository';
 import { RolePermissionService } from '../services/role-permission.service';
 import { ProjectNotFoundError } from '../../project/errors/project-not-found.error';
@@ -16,7 +16,7 @@ export class CreateProjectRoleHandler implements ICommandHandler<CreateProjectRo
     private readonly dataSource: DataSource,
     private readonly policy: AccessPolicyService,
     private readonly roles: RoleRepository,
-    private readonly members: ProjectMemberRepository,
+    private readonly assignments: UserRoleAssignmentRepository,
     private readonly rolePermissions: RolePermissionService,
   ) {}
 
@@ -24,7 +24,7 @@ export class CreateProjectRoleHandler implements ICommandHandler<CreateProjectRo
     this.policy.assertCan(actor, Action.create, Resource.role, projectAttributes(Resource.role, projectId));
 
     return this.dataSource.transaction(async (manager) => {
-      if (!(await this.members.lockProject(projectId, manager))) throw new ProjectNotFoundError(projectId);
+      if (!(await this.assignments.lockProject(projectId, manager))) throw new ProjectNotFoundError(projectId);
 
       const permissions = await this.rolePermissions.resolveForProjectRole(manager, dto.permissions);
       this.policy.assertCanGrant(actor, projectId, permissions); // nobody can create a role stronger than themselves

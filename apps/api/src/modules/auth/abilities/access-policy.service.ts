@@ -9,6 +9,10 @@ import { Action, Resource, type PermissionRef } from '../permissions';
 import { ProjectNotFoundError } from '../../project/errors/project-not-found.error';
 import { AbilityFactory } from './ability.factory';
 import { ALL_FIELDS, type AppAbility } from './app-ability';
+import type {
+  QueryAuthorizationScope,
+  QueryScopeRule,
+} from './query-scope.types';
 
 /** Attributes that pin a record of `resource` to a project: a project is identified by `id`, everything else by `projectId`. */
 export const projectAttributes = (
@@ -146,6 +150,46 @@ export class AccessPolicyService {
   }
 
   /**
+   * Builds the effective rules for a database-backed list query. Project IDs are resolved from the conditions on
+   * the ability rules, while resource-specific adapters translate record conditions into SQL.
+   */
+  queryAuthorizationScope(
+    principal: Principal,
+    action: Action,
+    resource: Resource,
+  ): QueryAuthorizationScope {
+    const rules = this.abilityOf(principal)
+      .rulesFor(action, resource)
+      .map(
+        (rule): QueryScopeRule => ({
+          conditions: rule.conditions,
+          inverted: rule.inverted,
+        }),
+      );
+    const isProjectUnrestricted = rules.some(
+      ({ conditions, inverted }) =>
+        !inverted && this.ruleIsUnscoped(conditions, resource),
+    );
+    const projectIds = isProjectUnrestricted
+      ? null
+      : [...principal.memberships.keys()].filter((projectId) =>
+          rules.some(
+            ({ conditions, inverted }) =>
+              !inverted &&
+              this.ruleMatchesProject(conditions, resource, projectId),
+          ),
+        );
+
+    return {
+      principalId: principal.user.id,
+      resource,
+      action,
+      projectIds,
+      rules,
+    };
+  }
+
+  /**
    * No privilege escalation inside a project: the principal may hand out, change or take away only permissions it
    * holds in that project itself. Applied to the role being assigned, to a custom role's old and new permissions,
    * and to the current role of a member being changed.
@@ -187,5 +231,35 @@ export class AccessPolicyService {
     const candidate =
       resource === Resource.project ? attributes.id : attributes.projectId;
     return typeof candidate === 'string' ? candidate : null;
+  }
+
+  private ruleIsUnscoped(
+    conditions: QueryScopeRule['conditions'],
+    resource: Resource,
+  ): boolean {
+    if (!conditions) return true;
+    const projectField = resource === Resource.project ? 'id' : 'projectId';
+    return !Object.prototype.hasOwnProperty.call(conditions, projectField);
+  }
+
+  private ruleMatchesProject(
+    conditions: QueryScopeRule['conditions'],
+    resource: Resource,
+    projectId: string,
+  ): boolean {
+    if (!conditions) return true;
+    const projectField = resource === Resource.project ? 'id' : 'projectId';
+    const condition = conditions[projectField];
+    if (condition === undefined) return true;
+    if (condition === projectId) return true;
+    if (
+      typeof condition === 'object' &&
+      condition !== null &&
+      '$in' in condition &&
+      Array.isArray(condition.$in)
+    ) {
+      return condition.$in.includes(projectId);
+    }
+    return false;
   }
 }

@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { AuthModule } from '../auth/auth.module';
-import { ProjectMembersModule } from '../project-members/project-members.module';
+import { UserRoleAssignmentsModule } from '../user-role-assignments/user-role-assignments.module';
+import { UserRoleAssignmentsPersistenceModule } from '../user-role-assignments/user-role-assignments-persistence.module';
 import { RolesPersistenceModule } from '../roles/roles-persistence.module';
 import { UsersController } from './controllers/users.controller';
 import { UserCommandHandlers } from './commands';
@@ -13,7 +14,8 @@ import { UsersPersistenceModule } from './users-persistence.module';
   imports: [
     CqrsModule,
     AuthModule,
-    ProjectMembersModule,
+    UserRoleAssignmentsModule,
+    UserRoleAssignmentsPersistenceModule,
     RolesPersistenceModule,
     UsersPersistenceModule,
   ],

@@ -32,6 +32,12 @@ export class LoginHandler implements ICommandHandler<
       dto.password,
     );
 
+    // An owner account signs in with a code once its phone is verified; its password (the national id) is then dead.
+    // It is not counted as a failure: the legitimate holder must not be able to lock the code login by trying it.
+    if (candidate?.otpLoginOnly && candidate.phoneVerified && check.valid) {
+      throw new InvalidCredentialsError();
+    }
+
     if (!candidate || candidate.locked || !check.valid) {
       // Failures count against the account, but not while it is already locked (the lock must not be extendable).
       if (candidate && !candidate.locked) {

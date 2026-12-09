@@ -1,5 +1,6 @@
 import type { FastifyRequest } from 'fastify';
-import type { PermissionRef } from './permissions';
+import type { PermissionRef, RoleScope } from './permissions';
+import type { QueryAuthorizationScope } from './abilities/query-scope.types';
 
 /** An Iranian mobile number in E.164 form, e.g. `+989123456789`. The only phone format that is stored or compared. */
 export type E164Phone = `+989${string}`;
@@ -18,7 +19,20 @@ export interface PrincipalMembership {
 }
 
 /**
- * The authenticated caller, rebuilt from the database on every request so that role and membership changes
+ * One role the caller holds (a `user_role_assignments` row): either in one project, or on the whole system. At most
+ * one assignment exists per project and at most one without a project.
+ */
+export interface PrincipalRoleAssignment {
+  readonly scope: RoleScope;
+  /** The project the role is held in; null exactly for the system assignment. */
+  readonly projectId: string | null;
+  readonly role: RoleRef;
+  /** For a project assignment only permissions that may be held at project level; anything else is ignored (fail closed). */
+  readonly permissions: readonly PermissionRef[];
+}
+
+/**
+ * The authenticated caller, rebuilt from the database on every request so that role and assignment changes
  * apply immediately. Everything the authorization layer knows about the caller is in here.
  */
 export interface Principal {
@@ -35,10 +49,16 @@ export interface Principal {
     readonly secondaryPhone: E164Phone | null;
     readonly email: string | null;
   };
+  /**
+   * Every role the caller holds, the source of truth for authorization. The three fields below are views of it,
+   * derived once when the principal is built (see `deriveAssignmentViews`).
+   */
+  readonly assignments: readonly PrincipalRoleAssignment[];
+  /** The role of the system assignment, if any. */
   readonly systemRole: RoleRef | null;
   /** Granted on every project. */
   readonly systemPermissions: readonly PermissionRef[];
-  /** projectId -> the caller's role there. Memberships never mix: nothing here applies outside its own project. */
+  /** projectId -> the caller's role there. Assignments never mix: nothing here applies outside its own project. */
   readonly memberships: ReadonlyMap<string, PrincipalMembership>;
 }
 
@@ -55,6 +75,8 @@ export interface AuthenticatedRequest
   principal?: Principal;
   /** Set by the permissions guard on list routes: projects the caller may access, `null` = all. */
   projectScope?: string[] | null;
+  /** Full effective policy for list routes whose permissions include record-level conditions. */
+  queryAuthorizationScope?: QueryAuthorizationScope;
 }
 
 /** Attributes of a resource instance that authorization rules are evaluated against. */

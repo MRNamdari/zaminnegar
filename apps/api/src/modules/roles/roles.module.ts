@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { AuthModule } from '../auth/auth.module';
-import { ProjectMembersModule } from '../project-members/project-members.module';
-import { ProjectMembersPersistenceModule } from '../project-members/project-members-persistence.module';
+import { UserRoleAssignmentsModule } from '../user-role-assignments/user-role-assignments.module';
+import { UserRoleAssignmentsPersistenceModule } from '../user-role-assignments/user-role-assignments-persistence.module';
 import { RolesPersistenceModule } from './roles-persistence.module';
 import {
   PermissionsController,
@@ -17,8 +17,8 @@ import { RolePermissionService } from './services/role-permission.service';
   imports: [
     CqrsModule,
     AuthModule,
-    ProjectMembersModule,
-    ProjectMembersPersistenceModule,
+    UserRoleAssignmentsModule,
+    UserRoleAssignmentsPersistenceModule,
     RolesPersistenceModule,
   ],
   controllers: [

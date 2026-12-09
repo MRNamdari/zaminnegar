@@ -22,13 +22,13 @@ export class RegisterUserDto {
     maxLength: 32,
     example: 'farmer_ali',
     description:
-      'Lower case letters, digits and "_"; not only digits. Case-insensitive.',
+      'Lower case letters, digits and "_"; not only digits, unless it is exactly 10 digits. Case-insensitive.',
   })
   @Transform(lower)
   @IsString()
   @Matches(USERNAME_PATTERN, {
     message:
-      'username must be 3-32 characters of a-z, 0-9 and "_", and not only digits',
+      'username must be 3-32 characters of a-z, 0-9 and "_", and not only digits (exactly 10 digits are allowed)',
   })
   @Length(3,32)
   username!: string;

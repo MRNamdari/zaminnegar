@@ -21,6 +21,8 @@ export interface LoginCandidate {
   passwordHash: string | null;
   isActive: boolean;
   phoneVerified: boolean;
+  /** An account staff made for an owner record: code login only, see `User.otpLoginOnly`. */
+  otpLoginOnly: boolean;
   locked: boolean;
 }
 
@@ -46,6 +48,7 @@ export class UserRepository extends BaseRepository<User> {
       this.repository.manager,
       `SELECT id, username, phone, email, password_hash AS "passwordHash", is_active AS "isActive",
               (phone_verified_at IS NOT NULL) AS "phoneVerified",
+              otp_login_only AS "otpLoginOnly",
               (locked_until IS NOT NULL AND locked_until > now()) AS locked
        FROM users WHERE username = $1`,
       [username],
@@ -85,8 +88,8 @@ export class UserRepository extends BaseRepository<User> {
          AND u.phone_verified_at IS NOT NULL
          AND NOT EXISTS (
            SELECT 1
-           FROM project_members pm
-           WHERE pm.project_id = $1 AND pm.user_id = u.id
+           FROM user_role_assignments ura
+           WHERE ura.project_id = $1 AND ura.user_id = u.id
          )
        ORDER BY u.username`,
       [projectId],
@@ -132,6 +135,110 @@ export class UserRepository extends BaseRepository<User> {
     return manager
       .getRepository(User)
       .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  /** Locks the account with this username for the rest of the transaction; null when there is none. */
+  lockByUsername(
+    username: string,
+    manager: EntityManager,
+  ): Promise<User | null> {
+    return manager
+      .getRepository(User)
+      .findOne({ where: { username }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  /**
+   * Creates the account that signs in as an owner record: username = national id, the national id as the initial
+   * password, no verified phone yet and code login only. The second phone is staff-entered and counts as verified.
+   */
+  async insertOwnerAccount(
+    manager: EntityManager,
+    user: {
+      username: string;
+      phone: E164Phone | null;
+      secondaryPhone: E164Phone | null;
+      email: string | null;
+      passwordHash: string;
+      projectId: string;
+    },
+  ): Promise<{ id: string }> {
+    const created = await firstRow<{ id: string }>(
+      manager,
+      `INSERT INTO users (username, phone, secondary_phone, email, password_hash, otp_login_only, project_id)
+       VALUES ($1, $2, $3, $4, $5, true, $6) RETURNING id`,
+      [
+        user.username,
+        user.phone,
+        user.secondaryPhone,
+        user.email,
+        user.passwordHash,
+        user.projectId,
+      ],
+    );
+    if (!created) throw new Error('User was not stored');
+    return created;
+  }
+
+  /** Is the number held, as primary or second phone, by any account other than `exceptUserId`? */
+  async phoneInUse(
+    phone: E164Phone,
+    exceptUserId: string | null,
+    manager: EntityManager,
+  ): Promise<boolean> {
+    return (
+      (
+        await rows(
+          manager,
+          `SELECT 1 FROM users WHERE (phone = $1 OR secondary_phone = $1) AND ($2::uuid IS NULL OR id <> $2) LIMIT 1`,
+          [phone, exceptUserId],
+        )
+      ).length > 0
+    );
+  }
+
+  /** Counts the owner records that belong to the account, in every project. */
+  async countOwnerRecords(
+    userId: string,
+    manager: EntityManager,
+  ): Promise<number> {
+    const row = await firstRow<{ count: number }>(
+      manager,
+      `SELECT count(*)::int AS count FROM owners WHERE user_id = $1`,
+      [userId],
+    );
+    return row?.count ?? 0;
+  }
+
+  /** Projects where this account is linked to an owner record. */
+  async findOwnerProjectIds(
+    userId: string,
+    manager?: EntityManager,
+  ): Promise<string[]> {
+    const ownerRows = await rows<{ projectId: string }>(
+      manager ?? this.repository.manager,
+      `SELECT DISTINCT project_id AS "projectId"
+       FROM owners
+       WHERE user_id = $1
+       ORDER BY "projectId"`,
+      [userId],
+    );
+    return ownerRows.map(({ projectId }) => projectId);
+  }
+
+  /** Proves the phone of an owner account by the first successful code login. False when it was already proved. */
+  async markPhoneVerified(
+    userId: string,
+    phone: E164Phone,
+    manager: EntityManager,
+  ): Promise<boolean> {
+    return (
+      (await execute(
+        manager,
+        `UPDATE users SET phone_verified_at = now(), updated_at = now()
+         WHERE id = $1 AND phone = $2 AND otp_login_only AND phone_verified_at IS NULL`,
+        [userId, phone],
+      )) > 0
+    );
   }
 
   findPage(query: UserQueryDto): Promise<PaginatedResult<User>> {

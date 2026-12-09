@@ -83,6 +83,12 @@ export class PermissionsGuard implements CanActivate {
     }
 
     if (scope === 'query') {
+      const queryAuthorizationScope = this.policy.queryAuthorizationScope(
+        principal,
+        action,
+        resource,
+      );
+      request.queryAuthorizationScope = queryAuthorizationScope;
       const raw: unknown = request.query.projectId;
       if (raw === undefined) {
         request.projectScope = this.policy.accessibleProjectIds(
@@ -93,13 +99,21 @@ export class PermissionsGuard implements CanActivate {
         return true;
       }
       const projectId = this.requireUuid(raw);
-      this.policy.assertCan(
-        principal,
-        action,
-        resource,
-        projectAttributes(resource, projectId),
-      );
+      if (
+        queryAuthorizationScope.projectIds !== null &&
+        !queryAuthorizationScope.projectIds.includes(projectId)
+      )
+        this.policy.assertCan(
+          principal,
+          action,
+          resource,
+          projectAttributes(resource, projectId),
+        );
       request.projectScope = [projectId]; // narrowed to the one project that was just authorized
+      request.queryAuthorizationScope = {
+        ...queryAuthorizationScope,
+        projectIds: [projectId],
+      };
       return true;
     }
 

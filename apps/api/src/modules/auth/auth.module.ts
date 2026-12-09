@@ -9,11 +9,13 @@ import { AUTH_CONFIG, loadAccessConfig, type AuthConfig } from './auth.config';
 import { AuthCommandHandlers } from './commands';
 import { ActiveProjectController } from './controllers/active-project.controller';
 import { AuthController } from './controllers/auth.controller';
+import { OtpLoginController } from './controllers/otp-login.controller';
+import { LoginMethodsController } from './controllers/login-methods.controller';
 import { OtpChallenge } from './entities/otp-challenge.entity';
 import { Session } from './entities/session.entity';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { SessionAuthGuard } from './guards/session-auth.guard';
-import { ProjectMembersPersistenceModule } from '../project-members/project-members-persistence.module';
+import { UserRoleAssignmentsPersistenceModule } from '../user-role-assignments/user-role-assignments-persistence.module';
 import { RolesPersistenceModule } from '../roles/roles-persistence.module';
 import { UsersPersistenceModule } from '../users/users-persistence.module';
 import { OtpService } from './services/otp.service';
@@ -27,7 +29,7 @@ import { SimorghSmsGateway } from './sms/simorgh-sms.gateway';
 import { SmsGateway } from './sms/sms.gateway';
 
 /**
- * Authentication/session endpoints and shared authorization infrastructure. User, role and project-membership APIs
+ * Authentication/session endpoints and shared authorization infrastructure. User, role and role-assignment APIs
  * are registered in their own feature modules; this global module provides the session and permission guards.
  *
  * The delivery of SMS codes is chosen by SMS_DRIVER: `console` (default, development only) or `simorgh`.
@@ -39,9 +41,14 @@ import { SmsGateway } from './sms/sms.gateway';
     TypeOrmModule.forFeature([Session, OtpChallenge]),
     UsersPersistenceModule,
     RolesPersistenceModule,
-    ProjectMembersPersistenceModule,
+    UserRoleAssignmentsPersistenceModule,
   ],
-  controllers: [AuthController, ActiveProjectController],
+  controllers: [
+    AuthController,
+    OtpLoginController,
+    LoginMethodsController,
+    ActiveProjectController,
+  ],
   providers: [
     {
       provide: AUTH_CONFIG,

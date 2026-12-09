@@ -5,7 +5,7 @@ import type { Principal } from '../../auth/auth.types';
 import type { User } from '../entities/user.entity';
 import { Action, Resource } from '../../auth/permissions';
 import { RoleRepository } from '../../roles/repositories/role.repository';
-import { ProjectMembershipService } from '../../project-members/services/project-membership.service';
+import { UserRoleAssignmentService } from '../../user-role-assignments/services/user-role-assignment.service';
 
 /** Who may change which fields of an account: the owner, or a holder of the system-level `user:update`. */
 @Injectable()
@@ -13,7 +13,7 @@ export class UserEditAccessService {
   constructor(
     private readonly policy: AccessPolicyService,
     private readonly roles: RoleRepository,
-    private readonly membership: ProjectMembershipService,
+    private readonly assignmentRules: UserRoleAssignmentService,
   ) {}
 
   /** The coarse check, before anything is read: may the principal change these fields of this account? */
@@ -29,6 +29,6 @@ export class UserEditAccessService {
   async assertMayTouch(actor: Principal, target: User, manager: EntityManager): Promise<void> {
     if (actor.user.id === target.id || !target.systemRoleId) return;
     const role = await this.roles.findWithPermissions(target.systemRoleId, manager);
-    if (role) this.policy.assertCanGrantSystem(actor, this.membership.permissionsOf(role));
+    if (role) this.policy.assertCanGrantSystem(actor, this.assignmentRules.permissionsOf(role));
   }
 }

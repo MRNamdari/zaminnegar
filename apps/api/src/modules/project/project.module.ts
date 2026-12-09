@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ProjectMembersModule } from '../project-members/project-members.module';
+import { UserRoleAssignmentsModule } from '../user-role-assignments/user-role-assignments.module';
 import { ProjectCommandHandlers } from './commands';
 import { Project } from './entities/project.entity';
 import { ProjectQueryHandlers } from './queries';
@@ -13,7 +13,7 @@ import { ProjectController } from './project.controller';
   imports: [
     CqrsModule,
     TypeOrmModule.forFeature([Project]),
-    ProjectMembersModule,
+    UserRoleAssignmentsModule,
   ],
   providers: [ProjectRepository, ...ProjectCommandHandlers, ...ProjectQueryHandlers],
   exports: [ProjectRepository],

@@ -4,7 +4,7 @@ import { AccessPolicyService } from '../abilities/access-policy.service';
 import { ActiveProjectResponseDto } from '../dto/active-project-response.dto';
 import { NotAuthenticatedError } from '../errors/not-authenticated.error';
 import { Action, Resource } from '../permissions';
-import { ProjectMemberRepository } from '../../project-members/repositories/project-member.repository';
+import { UserRoleAssignmentRepository } from '../../user-role-assignments/repositories/user-role-assignment.repository';
 import { SessionService } from '../services/session.service';
 import { ProjectNotFoundError } from '../../project/errors/project-not-found.error';
 import { SetActiveProjectCommand } from './set-active-project.command';
@@ -15,7 +15,7 @@ export class SetActiveProjectHandler implements ICommandHandler<SetActiveProject
   constructor(
     private readonly dataSource: DataSource,
     private readonly policy: AccessPolicyService,
-    private readonly members: ProjectMemberRepository,
+    private readonly assignments: UserRoleAssignmentRepository,
     private readonly sessions: SessionService,
   ) {}
 
@@ -24,7 +24,7 @@ export class SetActiveProjectHandler implements ICommandHandler<SetActiveProject
     this.policy.assertCan(principal, Action.read, Resource.project, { id: projectId });
 
     await this.dataSource.transaction(async (manager) => {
-      if (!(await this.members.lockProject(projectId, manager))) throw new ProjectNotFoundError(projectId);
+      if (!(await this.assignments.lockProject(projectId, manager))) throw new ProjectNotFoundError(projectId);
       if (!(await this.sessions.setActiveProject(manager, principal.sessionId, projectId))) throw new NotAuthenticatedError();
     });
     return ActiveProjectResponseDto.of(projectId);
