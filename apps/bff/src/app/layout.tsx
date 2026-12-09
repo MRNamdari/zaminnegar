@@ -21,6 +21,7 @@ export const metadata: Metadata = {
     template: '%s | زمین‌نگار',
     default: 'زمین‌نگار', // a default is required when creating a template
   },
+  icons: {icon: 'map.svg'}
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
