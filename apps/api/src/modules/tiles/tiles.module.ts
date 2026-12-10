@@ -1,6 +1,8 @@
+
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
+
 import { GetTileHandler } from './queries/get-tile.handler';
 import {
   ELEVATION_TILE_PROVIDER,
@@ -14,6 +16,7 @@ import { ElevationTileProvider } from './provider/elevation-tile.provider';
 import { GetElevationTileHandler } from './queries/get-elevation-tile.handler';
 import { TilesController } from './tiles.controller';
 import { EsriTileProvider } from './provider/esri-tile.provider';
+import { TilesMergeService } from './tiles-merge.service';
 
 @Module({
   imports: [CqrsModule, HttpModule],
@@ -21,6 +24,7 @@ import { EsriTileProvider } from './provider/esri-tile.provider';
   providers: [
     GetTileHandler,
     GetElevationTileHandler,
+    TilesMergeService,
     ImageryTileStorage,
     ElevationTileStorage,
     EsriTileProvider,
