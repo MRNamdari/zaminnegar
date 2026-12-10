@@ -12,7 +12,7 @@ export default function DocumentsSubmitBar({
   onContinue,
 }: DocumentsSubmitBarProps) {
   return (
-    <footer className="flex flex-col-reverse items-stretch justify-between gap-3 rounded-2xl bg-background p-4 sm:flex-row sm:items-center sm:px-5">
+    <footer className="flex flex-col-reverse items-stretch justify-between gap-3 rounded-2xl bg-surface p-4 sm:flex-row sm:items-center sm:px-5">
       <button
         type="button"
         disabled={!canContinue}

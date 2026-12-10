@@ -67,7 +67,7 @@ export default function FileUploadField({
   });
 
   return (
-    <section className="flex min-w-0 flex-col rounded-2xl bg-background p-4 text-right shadow-sm sm:p-5">
+    <section className="flex min-w-0 flex-col rounded-2xl p-4 text-right shadow-sm sm:p-5">
       <header className="flex items-start justify-between gap-3">
         <div>
           {eyebrow && (
@@ -83,7 +83,7 @@ export default function FileUploadField({
 
       <div
         {...getRootProps({
-          className: `mt-3 flex min-h-40 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-3 text-center transition-colors ${
+          className: `mt-3 flex min-h-40 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed bg-background px-4 py-3 text-center transition-colors ${
             isDragActive
               ? 'border-action-primary bg-action-primary/10'
               : 'border-border-strong bg-surface'
