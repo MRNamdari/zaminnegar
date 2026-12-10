@@ -1,7 +1,10 @@
+
 import {
+  Body,
   Controller,
   Get,
   Param,
+  Post,
   Req,
   Res,
   UsePipes,
@@ -17,18 +20,54 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+
 import { GetTileQuery } from './queries/get-tile.query';
 import { GetElevationTileQuery } from './queries/get-elevation-tile.query';
 import { TileParamsDto } from './dto/tile-params.dto';
+import { MergeTilesDto } from './dto/merge-tiles.dto';
 import { TileResult } from './queries/get-tile.handler';
 import { getTileImageContentType } from './domain/tile-image';
+import { TilesMergeService } from './tiles-merge.service';
 import { Public } from '@/modules/auth/decorators/access.decorators';
 
 @ApiTags('Tiles')
 @Controller('tiles')
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 export class TilesController {
-  constructor(private readonly queryBus: QueryBus) {}
+  constructor(
+    private readonly queryBus: QueryBus,
+    private readonly tilesMergeService: TilesMergeService,
+  ) {}
+
+  @Public()
+  @Post('merge')
+  @ApiOperation({
+    summary: 'Merge satellite map tiles into a single PNG image',
+  })
+  @ApiProduces('image/png')
+  @ApiOkResponse({ description: 'Merged satellite image' })
+  async mergeTiles(
+    @Body() body: MergeTilesDto,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const buffer = await this.tilesMergeService.merge(
+      body.tiles,
+      request.headers,
+    );
+
+    await reply
+      .code(200)
+      .headers({
+        'Content-Type': 'image/png',
+        'Content-Length': String(buffer.length),
+        'Cache-Control': 'private, max-age=300',
+        'Content-Disposition': 'inline; filename="tiles-preview.png"',
+        'X-Content-Type-Options': 'nosniff',
+      })
+      .send(buffer);
+  }
+
   @Public()
   @Get(':z/:x/:y')
   @ApiOperation({
@@ -60,6 +99,7 @@ export class TilesController {
     const result = await this.queryBus.execute<GetTileQuery, TileResult>(
       new GetTileQuery(params.z, params.x, params.y, request.headers),
     );
+
     await this.send(result, request, reply);
   }
 
@@ -85,6 +125,7 @@ export class TilesController {
       GetElevationTileQuery,
       TileResult
     >(new GetElevationTileQuery(params.z, params.x, params.y));
+
     await this.send(result, request, reply);
   }
 
@@ -94,9 +135,13 @@ export class TilesController {
     reply: FastifyReply,
   ): Promise<void> {
     const contentType = getTileImageContentType(result.buffer);
-    if (!contentType)
+
+    if (!contentType) {
       throw new Error('Cached tile has an unsupported image format');
+    }
+
     const maxAge = 86400;
+
     reply.headers({
       'Content-Type': contentType,
       'Content-Length': String(result.buffer.length),
@@ -106,11 +151,14 @@ export class TilesController {
       'X-Tile-Cache': result.cache,
       'X-Content-Type-Options': 'nosniff',
     });
+
     if (request.headers['if-none-match'] === result.etag) {
       await reply.code(304).send();
       return;
     }
+
     const since = request.headers['if-modified-since'];
+
     if (
       since &&
       Number.isFinite(Date.parse(since)) &&
@@ -119,7 +167,7 @@ export class TilesController {
       await reply.code(304).send();
       return;
     }
-    // A Buffer is sent as is (never JSON-serialized); Content-Type was set above.
+
     await reply.code(200).send(result.buffer);
   }
 }
