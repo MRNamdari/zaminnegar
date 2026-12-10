@@ -29,6 +29,53 @@ import ThemeToggle from '../ThemeToggle';
 import { Dialog } from '@/app/_components/Dialog';
 import AuthTransitionScreen from '@/app/_components/auth/AuthTransitionScreen';
 import AccountUpdateForm from './account/AccountUpdateForm';
+import { AnimatePresence, motion } from 'motion/react';
+import type { Variants } from 'motion/react';
+
+const dropdownVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.96,
+    y: -8,
+    filter: 'blur(4px)',
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.22,
+      ease: [0.16, 1, 0.3, 1] as const,
+      staggerChildren: 0.055,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: -5,
+    filter: 'blur(3px)',
+    transition: {
+      duration: 0.15,
+      ease: 'easeIn',
+    },
+  },
+};
+
+const menuItemVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    x: 8,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.18,
+      ease: 'easeOut',
+    },
+  },
+};
 
 const pageTitles: Record<string, string> = {
   projects: 'پروژه‌ها',
@@ -90,9 +137,7 @@ export default function DashboardHeader() {
   const currentSegment = segments.at(-1);
 
   const detailType =
-    segments.length === 2 && isDetailType(segments[0])
-      ? segments[0]
-      : null;
+    segments.length === 2 && isDetailType(segments[0]) ? segments[0] : null;
   const detailId = detailType ? segments[1] : '';
 
   const blockDetailQuery = useQuery({
@@ -123,9 +168,7 @@ export default function DashboardHeader() {
   const detailQueryError = activeDetailQuery?.error ?? null;
 
   const pageTitle =
-    detailTitle ??
-    pageTitles[detailType ?? currentSegment ?? ''] ??
-    'صفحه';
+    detailTitle ?? pageTitles[detailType ?? currentSegment ?? ''] ?? 'صفحه';
 
   const showBreadcrumb = pathname !== '/projects';
 
@@ -238,9 +281,7 @@ export default function DashboardHeader() {
     setIsAccountDialogOpen(false);
 
     if (result.data.phoneChallenge || result.data.secondaryPhoneChallenge) {
-      toast.success(
-        'اطلاعات ذخیره شد؛ کد تأیید شماره تلفن برایتان ارسال شد.',
-      );
+      toast.success('اطلاعات ذخیره شد؛ کد تأیید شماره تلفن برایتان ارسال شد.');
     } else {
       toast.success('اطلاعات حساب کاربری با موفقیت ویرایش شد');
     }
@@ -248,7 +289,10 @@ export default function DashboardHeader() {
 
   const handleRequestPhoneUpdate = async (value: UpdateUserProfileDto) => {
     if (!data) {
-      return { success: false as const, message: 'اطلاعات حساب کاربری در دسترس نیست.' };
+      return {
+        success: false as const,
+        message: 'اطلاعات حساب کاربری در دسترس نیست.',
+      };
     }
 
     return updateProfileMutation.mutateAsync({
@@ -275,9 +319,7 @@ export default function DashboardHeader() {
     }
   };
 
-  const handleConfirmComplete = async (
-    profilePatch: UpdateUserProfileDto,
-  ) => {
+  const handleConfirmComplete = async (profilePatch: UpdateUserProfileDto) => {
     if (Object.keys(profilePatch).length > 0) {
       await handleUpdateProfile(profilePatch);
       return;
@@ -315,50 +357,65 @@ export default function DashboardHeader() {
             />
           </button>
 
-          {isProfileMenuOpen && (
-            <div
-              role="menu"
-              dir="rtl"
-              className="absolute left-0 top-full z-50 mt-2 min-w-52 overflow-hidden rounded-xl border border-border bg-background p-1.5 shadow-xl"
-            >
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setIsProfileMenuOpen(false);
-                  setIsProjectDialogOpen(true);
-                }}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm transition hover:bg-surface-muted"
+          <AnimatePresence>
+            {isProfileMenuOpen && (
+              <motion.div
+                role="menu"
+                dir="rtl"
+                variants={dropdownVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                style={{ transformOrigin: 'top left' }}
+                className="absolute left-0 top-full z-50 mt-2 min-w-52 overflow-hidden rounded-xl border border-border bg-background p-1.5 shadow-xl"
               >
-                <FolderOpen size={18} />
-                <span>تعویض پروژه</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setIsProfileMenuOpen(false);
-                  setIsAccountDialogOpen(true);
-                }}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm transition hover:bg-surface-muted"
-              >
-                <UserRoundCog size={18} />
-                <span>حساب کاربری</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                disabled={logoutMutation.isPending}
-                onClick={() => void handleLogout()}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm text-action-error transition hover:bg-action-error/10 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <LogOut size={18} />
-                <span>
-                  {logoutMutation.isPending ? 'در حال خروج...' : 'خروج'}
-                </span>
-              </button>
-            </div>
-          )}
+                {[
+                  {
+                    label: 'تعویض پروژه',
+                    icon: FolderOpen,
+                    onClick: () => {
+                      setIsProfileMenuOpen(false);
+                      setIsProjectDialogOpen(true);
+                    },
+                  },
+                  {
+                    label: 'حساب کاربری',
+                    icon: UserRoundCog,
+                    onClick: () => {
+                      setIsProfileMenuOpen(false);
+                      setIsAccountDialogOpen(true);
+                    },
+                  },
+                ].map(({ label, icon: Icon, onClick }) => (
+                  <motion.button
+                    key={label}
+                    type="button"
+                    role="menuitem"
+                    variants={menuItemVariants}
+                    onClick={onClick}
+                    className="flex w-full cursor-pointer font-semibold items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm transition hover:bg-surface-muted"
+                  >
+                    <Icon size={18} />
+                    <span>{label}</span>
+                  </motion.button>
+                ))}
+
+                <motion.button
+                  type="button"
+                  role="menuitem"
+                  variants={menuItemVariants}
+                  disabled={logoutMutation.isPending}
+                  onClick={() => void handleLogout()}
+                  className="flex w-full cursor-pointer font-semibold items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm text-action-error transition hover:bg-action-error/10 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <LogOut size={18} />
+                  <span>
+                    {logoutMutation.isPending ? 'در حال خروج...' : 'خروج'}
+                  </span>
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <button>
@@ -392,9 +449,7 @@ export default function DashboardHeader() {
                   {pageTitles[detailType]}
                 </a>
                 <span>/</span>
-                <span className="text-foreground font-medium">
-                  {pageTitle}
-                </span>
+                <span className="text-foreground font-medium">{pageTitle}</span>
               </>
             ) : (
               <span className="text-foreground font-medium">{pageTitle}</span>
