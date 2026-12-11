@@ -1,3 +1,5 @@
+import type { Principal } from '../auth/auth.types';
+import type { QueryScope } from '../auth/access/query-scope';
 import {
   Body,
   Controller,
@@ -22,12 +24,7 @@ import {
 import { ApiPaginatedResponse } from '../../common/decorators/api-paginated-response.decorator';
 import { PaginatedResponseDto } from '../../common/dto/paginated-response.dto';
 import { PaginatedResult } from '../../common/utils/paginate';
-import {
-  ActiveProjectId,
-  ApiSessionAuth,
-  ProjectScope,
-  RequirePermission,
-} from '../auth/decorators/access.decorators';
+import { ActiveProjectId, ApiSessionAuth, AccessScope, RequirePermission, CurrentPrincipal } from '../auth/decorators/access.decorators';
 import { ApiErrorResponse } from '../auth/decorators/api-error-responses.decorator';
 import { Action, Resource } from '../auth/permissions';
 import { ParcelResponseDto } from '../parcel/dto/parcel-response.dto';
@@ -87,12 +84,12 @@ export class RegionController {
   @ApiPaginatedResponse(RegionResponseDto)
   async list(
     @Query() query: RegionQueryDto,
-    @ProjectScope() projectScope: string[] | null,
+    @AccessScope() scope: QueryScope,
   ): Promise<PaginatedResponseDto<RegionResponseDto>> {
     const result = await this.queryBus.execute<
       ListRegionsQuery,
       PaginatedResult<Region>
-    >(new ListRegionsQuery(query, projectScope));
+    >(new ListRegionsQuery(query, scope));
     return PaginatedResponseDto.of(result, RegionResponseDto.from);
   }
 
@@ -117,9 +114,10 @@ export class RegionController {
   @ApiOkResponse({ type: RegionDetailResponseDto })
   async getDetail(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentPrincipal() actor: Principal,
   ): Promise<RegionDetailResponseDto> {
     const entity = await this.queryBus.execute<GetRegionDetailQuery, Region>(
-      new GetRegionDetailQuery(id),
+      new GetRegionDetailQuery(id, actor),
     );
     return RegionDetailResponseDto.from(entity);
   }
@@ -155,9 +153,10 @@ export class RegionController {
   @ApiOkResponse({ type: ParcelResponseDto, isArray: true })
   async listParcels(
     @Param('id', ParseUUIDPipe) id: string,
+    @AccessScope() scope: QueryScope,
   ): Promise<ParcelResponseDto[]> {
     const region = await this.queryBus.execute<ListRegionParcelsQuery, Region>(
-      new ListRegionParcelsQuery(id),
+      new ListRegionParcelsQuery(id, scope),
     );
     return (region.parcels ?? []).map(ParcelResponseDto.from);
   }
@@ -168,9 +167,10 @@ export class RegionController {
   @ApiOkResponse({ type: BlockResponseDto, isArray: true })
   async listBlocks(
     @Param('id', ParseUUIDPipe) id: string,
+    @AccessScope() scope: QueryScope,
   ): Promise<BlockResponseDto[]> {
     const region = await this.queryBus.execute<ListRegionBlocksQuery, Region>(
-      new ListRegionBlocksQuery(id),
+      new ListRegionBlocksQuery(id, scope),
     );
     return (region.blocks ?? []).map(BlockResponseDto.from);
   }

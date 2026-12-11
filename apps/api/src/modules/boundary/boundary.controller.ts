@@ -11,6 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import type { QueryScope } from '../auth/access/query-scope';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
   ApiBearerAuth,
@@ -37,7 +38,7 @@ import { PaginatedResponseDto } from '@/common/dto/paginated-response.dto';
 import {
   ApiSessionAuth,
   RequirePermission,
-  ProjectScope,
+  AccessScope,
 } from '../auth/decorators/access.decorators';
 import { Resource, Action } from '../auth/permissions';
 import { GetBoundaryTilesResponseDto } from './dto/get-boundary-tiles-response.dto';
@@ -75,12 +76,12 @@ export class BoundaryController {
   @ApiPaginatedResponse(BoundaryResponseDto)
   async list(
     @Query() query: BoundaryQueryDto,
-    @ProjectScope() projectScope: string[] | null,
+    @AccessScope() scope: QueryScope,
   ): Promise<PaginatedResponseDto<BoundaryResponseDto>> {
     const result = await this.queryBus.execute<
       ListBoundariesQuery,
       PaginatedResult<Boundary>
-    >(new ListBoundariesQuery(query, projectScope));
+    >(new ListBoundariesQuery(query, scope));
     return PaginatedResponseDto.of(result, BoundaryResponseDto.from);
   }
 

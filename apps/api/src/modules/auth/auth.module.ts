@@ -20,7 +20,10 @@ import { RolesPersistenceModule } from '../roles/roles-persistence.module';
 import { UsersPersistenceModule } from '../users/users-persistence.module';
 import { OtpService } from './services/otp.service';
 import { PasswordService } from './services/password.service';
-import { ResourceLocator } from './services/resource-locator.service';
+import { RecordAccessService } from './access/record-access.service';
+import { QueryScopeService } from './access/query-scope';
+import { documentAccess } from './access/definitions/document.access';
+import { ResourceAccessRegistry } from './access/resource-access';
 import { SessionCookieService } from './services/session-cookie.service';
 import { SessionService } from './services/session.service';
 import { SuperadminBootstrapService } from './services/superadmin-bootstrap.service';
@@ -77,7 +80,9 @@ import { SmsGateway } from './sms/sms.gateway';
     OtpService,
     SessionService,
     SessionCookieService,
-    ResourceLocator,
+    ResourceAccessRegistry,
+    RecordAccessService,
+    QueryScopeService,
     AbilityFactory,
     AccessPolicyService,
     SuperadminBootstrapService,
@@ -89,9 +94,16 @@ import { SmsGateway } from './sms/sms.gateway';
   exports: [
     AUTH_CONFIG,
     AccessPolicyService,
+    ResourceAccessRegistry,
+    RecordAccessService,
+    QueryScopeService,
     OtpService,
     PasswordService,
     SessionService,
   ],
 })
-export class AuthModule {}
+export class AuthModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(documentAccess); // until the document module exists
+  }
+}

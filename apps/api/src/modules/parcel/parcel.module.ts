@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { parcelAccess, ownershipAccess } from './parcel.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -15,7 +17,6 @@ import { ParcelOwnership } from './entities/parcel-ownership.entity';
 import { Parcel } from './entities/parcel.entity';
 import { ParcelQueryHandlers } from './queries';
 import { ParcelOwnershipRepository } from './repositories/parcel-ownership.repository';
-import { ParcelQueryScopeAdapter } from './repositories/parcel-query-scope.adapter';
 import { ParcelRepository } from './repositories/parcel.repository';
 import { ParcelController } from './parcel.controller';
 
@@ -35,7 +36,6 @@ import { ParcelController } from './parcel.controller';
   ],
   providers: [
     ParcelRepository,
-    ParcelQueryScopeAdapter,
     ParcelOwnershipRepository,
     OwnerRepository,
     BlockRepository,
@@ -46,4 +46,8 @@ import { ParcelController } from './parcel.controller';
   ],
   exports: [ParcelRepository, ParcelOwnershipRepository],
 })
-export class ParcelModule {}
+export class ParcelModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(parcelAccess, ownershipAccess);
+  }
+}

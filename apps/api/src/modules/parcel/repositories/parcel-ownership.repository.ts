@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 import { ParcelOwnership } from '../entities/parcel-ownership.entity';
 
 /** Composite primary key (parcelId, ownerId), so this does not extend BaseRepository. */
@@ -9,6 +10,7 @@ export class ParcelOwnershipRepository {
   constructor(
     @InjectRepository(ParcelOwnership)
     private readonly repository: Repository<ParcelOwnership>,
+    private readonly scopes: QueryScopeService,
   ) {}
 
   private repo(manager?: EntityManager): Repository<ParcelOwnership> {
@@ -87,16 +89,18 @@ export class ParcelOwnershipRepository {
     await this.repo(manager).delete({ ownerId });
   }
 
-  /** Ownerships of a parcel with each `owner` relation loaded (parcel profile view). */
+  /** The ownerships of a parcel that `scope` allows, each with its `owner` relation loaded (parcel profile view). */
   findByParcelWithOwner(
     parcelId: string,
+    scope: QueryScope,
     manager?: EntityManager,
   ): Promise<ParcelOwnership[]> {
-    return this.repo(manager).find({
-      where: { parcelId },
-      relations: { owner: true },
-      order: { createdAt: 'ASC' },
-    });
+    const qb = this.repo(manager)
+      .createQueryBuilder('ownership')
+      .leftJoinAndSelect('ownership.owner', 'owner')
+      .where('ownership.parcelId = :parcelId', { parcelId })
+      .orderBy('ownership.createdAt', 'ASC');
+    return this.scopes.apply(qb, scope, 'ownership').getMany();
   }
 
   /** Ownerships of an owner with each `parcel` relation loaded (highlight all parcels of an owner). */
@@ -116,15 +120,19 @@ export class ParcelOwnershipRepository {
     });
   }
 
+  /** The ownerships of an owner that `scope` allows, each with its `parcel` (and its boundary) loaded. */
   findByOwnerWithParcel(
     ownerId: string,
+    scope: QueryScope,
     manager?: EntityManager,
   ): Promise<ParcelOwnership[]> {
-    return this.repo(manager).find({
-      where: { ownerId },
-      relations: { parcel: {boundary: true} },
-      order: { createdAt: 'ASC' },
-    });
+    const qb = this.repo(manager)
+      .createQueryBuilder('ownership')
+      .leftJoinAndSelect('ownership.parcel', 'parcel')
+      .leftJoinAndSelect('parcel.boundary', 'boundary')
+      .where('ownership.ownerId = :ownerId', { ownerId })
+      .orderBy('ownership.createdAt', 'ASC');
+    return this.scopes.apply(qb, scope, 'ownership').getMany();
   }
 
 }

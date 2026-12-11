@@ -1,3 +1,5 @@
+import type { Principal } from '../auth/auth.types';
+import type { QueryScope } from '../auth/access/query-scope';
 import {
   Body,
   Controller,
@@ -19,12 +21,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  ActiveProjectId,
-  ApiSessionAuth,
-  ProjectScope,
-  RequirePermission,
-} from '../auth/decorators/access.decorators';
+import { ActiveProjectId, ApiSessionAuth, AccessScope, RequirePermission } from '../auth/decorators/access.decorators';
 import { ApiErrorResponse } from '../auth/decorators/api-error-responses.decorator';
 import { Action, Resource } from '../auth/permissions';
 import { ApiPaginatedResponse } from '@/common/decorators/api-paginated-response.decorator';
@@ -74,12 +71,12 @@ export class OwnerController {
   @ApiPaginatedResponse(OwnerResponseDto)
   async list(
     @Query() query: OwnerQueryDto,
-    @ProjectScope() projectScope: string[] | null,
+    @AccessScope() scope: QueryScope,
   ): Promise<PaginatedResponseDto<OwnerResponseDto>> {
     const result = await this.queryBus.execute<
       ListOwnersQuery,
       PaginatedResult<Owner>
-    >(new ListOwnersQuery(query, projectScope));
+    >(new ListOwnersQuery(query, scope));
     return PaginatedResponseDto.of(result, OwnerResponseDto.from);
   }
 
@@ -128,11 +125,12 @@ export class OwnerController {
   @ApiOkResponse({ type: OwnershipWithParcelResponseDto, isArray: true })
   async listParcels(
     @Param('id', ParseUUIDPipe) id: string,
+    @AccessScope() scope: QueryScope,
   ): Promise<OwnershipWithParcelResponseDto[]> {
     const ownerships = await this.queryBus.execute<
       ListOwnerParcelsQuery,
       ParcelOwnership[]
-    >(new ListOwnerParcelsQuery(id));
+    >(new ListOwnerParcelsQuery(id, scope));
     return ownerships.map(OwnershipWithParcelResponseDto.from);
   }
 }

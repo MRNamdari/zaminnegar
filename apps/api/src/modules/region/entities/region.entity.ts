@@ -11,7 +11,7 @@ import {
   Unique,
   VirtualColumn,
 } from 'typeorm';
-import { TimestampedEntity } from '@/common/base/timestamped.entity';
+import { AuditedEntity } from '@/common/base/audited.entity';
 import { RegionStatus } from '@/common/enums/region-status.enum';
 import { IRegion } from '@/common/interfaces/region.interface';
 import { effectiveAreaSql } from '@/common/utils/effective-area';
@@ -21,9 +21,10 @@ import { Parcel } from '../../parcel/entities/parcel.entity';
 import { Project } from '../../project/entities/project.entity';
 
 @Entity({ name: 'regions' })
+@Index('ix_regions__created_by', ['createdById'])
 @Unique('uq_regions__project_id_name', ['projectId', 'name'])
 @Index('ix_regions__project_id_status', ['projectId', 'status'])
-export class Region extends TimestampedEntity implements IRegion {
+export class Region extends AuditedEntity implements IRegion {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_regions',

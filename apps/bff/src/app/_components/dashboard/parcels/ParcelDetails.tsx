@@ -134,7 +134,7 @@ export function ParcleDetails({ id }: ParcelDetailsProp) {
           {
             label: 'مالکان قطعه',
             icon: LayoutPanelLeft,
-            badge: ownerships.length,
+            badge: data.ownershipsCount,
           },
           { label: 'جزئیات قطعه', icon: VectorPolygon },
         ]}
@@ -239,7 +239,7 @@ function GeneralInfo({ data }: { data: ParcelDetailResponseDto }) {
 
             <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
               <span>مالک</span>
-              {faNum(data.ownerships.length)}
+              {faNum(data.ownershipsCount)}
             </strong>
           </motion.div>
 
@@ -309,7 +309,7 @@ function Owners({ ownership }: { ownership: OwnershipWithOwnerResponseDto[] }) {
         animate="visible"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
-        {/* owenr 1 */}
+        {/* owenrs */}
         {ownership.map((ownership) => (
           <motion.button
             variants={itemVariants}
@@ -322,8 +322,10 @@ function Owners({ ownership }: { ownership: OwnershipWithOwnerResponseDto[] }) {
                 {ownership.owner.name}
               </h3>
               <div className="flex shrink-0 font-normal flex-col items-center justify-center gap-2 rounded-xl bg-black-fixed px-4 py-2">
-                <div className='text-white'>درصد سهم</div>
-                <div className='text-action-primary font-medium text-lg'>{faNum(ownership.sharePct)}٪</div>
+                <div className="text-white">درصد سهم</div>
+                <div className="text-action-primary font-medium text-lg">
+                  {faNum(ownership.sharePct)}٪
+                </div>
               </div>
             </div>
           </motion.button>

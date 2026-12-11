@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
-import { TimestampedEntity } from '../../../common/base/timestamped.entity';
+import { AuditedEntity } from '../../../common/base/audited.entity';
 import { IBoundary } from '../../../common/interfaces/boundary.interface';
 import { IMultiPolygon } from '../../../common/interfaces/geometry.interface';
 import { Block } from '../../block/entities/block.entity';
@@ -18,10 +18,11 @@ import { Project } from '../../project/entities/project.entity';
 import { Region } from '../../region/entities/region.entity';
 
 @Entity({ name: 'boundaries' })
+@Index('ix_boundaries__created_by', ['createdById'])
 @Index('ix_boundaries__project_id', ['projectId'])
 @Check('ck_boundaries__computed_area_m2_non_negative', '"computed_area_m2" >= 0')
 @Check('ck_boundaries__manual_area_m2_non_negative', '"manual_area_m2" IS NULL OR "manual_area_m2" >= 0')
-export class Boundary extends TimestampedEntity implements IBoundary {
+export class Boundary extends AuditedEntity implements IBoundary {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_boundaries',

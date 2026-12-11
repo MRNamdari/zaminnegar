@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { userAccess } from './user.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { AuthModule } from '../auth/auth.module';
@@ -26,4 +28,8 @@ import { UsersPersistenceModule } from './users-persistence.module';
     UserEditAccessService,
   ],
 })
-export class UsersModule {}
+export class UsersModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(userAccess);
+  }
+}

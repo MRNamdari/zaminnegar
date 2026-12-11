@@ -1,3 +1,6 @@
+import { DataSource, type DataSourceOptions } from 'typeorm';
+import { AuditModule } from './modules/audit/audit.module';
+import { bindAuditContext } from './modules/audit/audit-context';
 import { Module } from '@nestjs/common';
 import { WorkflowsModule } from '@nestjs/workflows';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -30,6 +33,8 @@ import { TilesModule } from './modules/tiles/tiles.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
+      // Every connection the app uses learns who the request acts for (created_by, audit log).
+      dataSourceFactory: async (options) => bindAuditContext(await new DataSource(options as DataSourceOptions).initialize()),
       useFactory: (configService: ConfigService) => {
         const host = configService.getOrThrow('DATABASE_HOST');
         const port = configService.getOrThrow('DATABASE_PORT');
@@ -49,6 +54,7 @@ import { TilesModule } from './modules/tiles/tiles.module';
     }),
     AuthModule,
     GeometryModule,
+    AuditModule,
     ProjectModule,
     BoundaryModule,
     MapModule,

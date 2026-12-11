@@ -8,20 +8,21 @@ import {
   PrimaryColumn,
   Relation,
 } from 'typeorm';
-import { TimestampedEntity } from '@/common/base/timestamped.entity';
+import { AuditedEntity } from '@/common/base/audited.entity';
 import { IParcelOwnership } from '@/common/interfaces/parcel-ownership.interface';
 import { numericTransformer } from '@/database/transformers/numeric.transformer';
 import { Owner } from '@/modules/owner/entities/owner.entity';
 import { Parcel } from './parcel.entity';
 
 @Entity({ name: 'parcel_ownerships' })
+@Index('ix_parcel_ownerships__created_by', ['createdById'])
 @Index('ix_parcel_ownerships__owner_id', ['ownerId'])
 @Check(
   'ck_parcel_ownerships__share_pct_range',
   '"share_pct" > 0 AND "share_pct" <= 100',
 )
 export class ParcelOwnership
-  extends TimestampedEntity
+  extends AuditedEntity
   implements IParcelOwnership
 {
   @PrimaryColumn({

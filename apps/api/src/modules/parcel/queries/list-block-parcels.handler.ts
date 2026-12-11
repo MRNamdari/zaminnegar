@@ -15,9 +15,10 @@ export class ListBlockParcelsHandler implements IQueryHandler<
 
   async execute({
     blockId,
+    scope,
   }: ListBlockParcelsQuery): Promise<Block | null> {
     if (!(await this.blocks.findById(blockId)))
       throw new BlockNotFoundError(blockId);
-    return this.blocks.findByIdWithParcels(blockId);
+    return this.blocks.findByIdWithParcels(blockId, scope);
   }
-}
+}

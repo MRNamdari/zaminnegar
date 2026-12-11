@@ -1,9 +1,12 @@
 import { ParcelQueryDto } from '../dto/parcel-query.dto';
-import type { QueryAuthorizationScope } from '../../auth/abilities/query-scope.types';
+import type { Principal } from '../../auth/auth.types';
+import type { QueryScope } from '../../auth/access/query-scope';
 
 export class ListParcelsQuery {
   constructor(
     public readonly dto: ParcelQueryDto,
-    public readonly authorizationScope: QueryAuthorizationScope,
+    /** The parcels the caller may read. */
+    public readonly scope: QueryScope,
+    public readonly actor: Principal,
   ) {}
 }

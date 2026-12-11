@@ -8,7 +8,7 @@ import {
   PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
-import { TimestampedEntity } from '../../../common/base/timestamped.entity';
+import { AuditedEntity } from '../../../common/base/audited.entity';
 import { RoleScope } from '../../auth/permissions';
 import { Project } from '../../project/entities/project.entity';
 import { Role } from '../../roles/entities/role.entity';
@@ -21,6 +21,7 @@ import { User } from '../../users/entities/user.entity';
  * for a project assignment, is predefined or owned by this very project.
  */
 @Entity({ name: 'user_role_assignments' })
+@Index('ix_user_role_assignments__created_by', ['createdById'])
 @Index('ix_user_role_assignments__project_id', ['projectId'])
 @Index('ix_user_role_assignments__role_id', ['roleId'])
 @Index(
@@ -36,7 +37,7 @@ import { User } from '../../users/entities/user.entity';
   'ck_user_role_assignments__scope_matches_project',
   `("scope" = 'system' AND "project_id" IS NULL) OR ("scope" = 'project' AND "project_id" IS NOT NULL)`,
 )
-export class UserRoleAssignment extends TimestampedEntity {
+export class UserRoleAssignment extends AuditedEntity {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_user_role_assignments',

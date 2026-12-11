@@ -1,3 +1,5 @@
+import type { Principal } from '../auth/auth.types';
+import type { QueryScope } from '../auth/access/query-scope';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
@@ -24,7 +26,7 @@ import { Block } from './entities/block.entity';
 import { GetBlockDetailQuery } from './queries/get-block-detail.query';
 import { GetBlockQuery } from './queries/get-block.query';
 import { ListBlocksQuery } from './queries/list-blocks.query';
-import { ApiSessionAuth, RequirePermission, ActiveProjectId, ProjectScope } from '../auth/decorators/access.decorators';
+import { ApiSessionAuth, RequirePermission, ActiveProjectId, AccessScope, CurrentPrincipal } from '../auth/decorators/access.decorators';
 import { ApiErrorResponse } from '../auth/decorators/api-error-responses.decorator';
 import { Resource, Action } from '../auth/permissions';
 
@@ -59,10 +61,10 @@ export class BlockController {
   @ApiPaginatedResponse(BlockResponseDto)
   async list(
     @Query() query: BlockQueryDto,
-    @ProjectScope() projectScope: string[] | null,
+    @AccessScope() scope: QueryScope,
   ): Promise<PaginatedResponseDto<BlockResponseDto>> {
     const result = await this.queryBus.execute<ListBlocksQuery, PaginatedResult<Block>>(
-      new ListBlocksQuery(query, projectScope),
+      new ListBlocksQuery(query, scope),
     );
     return PaginatedResponseDto.of(result, BlockResponseDto.from);
   }
@@ -80,8 +82,11 @@ export class BlockController {
   @RequirePermission(Resource.block, Action.read)
   @ApiOperation({ summary: 'Get a block with project, region, boundary and parcels' })
   @ApiOkResponse({ type: BlockDetailResponseDto })
-  async getDetail(@Param('id', ParseUUIDPipe) id: string): Promise<BlockDetailResponseDto> {
-    const entity = await this.queryBus.execute<GetBlockDetailQuery, Block>(new GetBlockDetailQuery(id));
+  async getDetail(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentPrincipal() actor: Principal,
+  ): Promise<BlockDetailResponseDto> {
+    const entity = await this.queryBus.execute<GetBlockDetailQuery, Block>(new GetBlockDetailQuery(id, actor));
     return BlockDetailResponseDto.from(entity);
   }
 
@@ -107,8 +112,11 @@ export class BlockController {
   @RequirePermission(Resource.parcel, Action.read, { idOf: Resource.block })
   @ApiOperation({ summary: 'List the parcels a block contains' })
   @ApiOkResponse({ type: ParcelResponseDto, isArray: true })
-  async listParcels(@Param('id', ParseUUIDPipe) id: string): Promise<ParcelResponseDto[]> {
-    const block = await this.queryBus.execute<ListBlockParcelsQuery, Block>(new ListBlockParcelsQuery(id));
+  async listParcels(
+    @Param('id', ParseUUIDPipe) id: string,
+    @AccessScope() scope: QueryScope,
+  ): Promise<ParcelResponseDto[]> {
+    const block = await this.queryBus.execute<ListBlockParcelsQuery, Block>(new ListBlockParcelsQuery(id, scope));
     return (block.parcels ?? []).map(ParcelResponseDto.from);
   }
 }

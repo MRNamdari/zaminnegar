@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
 import { BaseRepository } from '../../../common/base/base.repository';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 import type { PermissionRef } from '../../auth/permissions';
 import { RoleScope } from '../../auth/permissions';
 import { RolePermission } from '../entities/role-permission.entity';
@@ -11,7 +12,10 @@ export type LockMode = 'pessimistic_read' | 'pessimistic_write';
 
 @Injectable()
 export class RoleRepository extends BaseRepository<Role> {
-  constructor(@InjectRepository(Role) repository: Repository<Role>) {
+  constructor(
+    @InjectRepository(Role) repository: Repository<Role>,
+    private readonly scopes: QueryScopeService,
+  ) {
     super(repository);
   }
 
@@ -37,12 +41,17 @@ export class RoleRepository extends BaseRepository<Role> {
   }
 
   /** The roles a project can assign: the shared predefined project roles plus its own custom roles. */
-  listForProject(projectId: string): Promise<Role[]> {
+  /**
+   * The predefined project roles, which belong to nobody, and the roles of the project that `scope` allows (a caller
+   * who may read only the roles they created sees those).
+   */
+  listForProject(projectId: string, scope: QueryScope): Promise<Role[]> {
+    const custom = this.scopes.condition(scope, 'role');
     return this.repository
       .createQueryBuilder('role')
       .leftJoinAndSelect('role.permissions', 'permission')
       .where('role.scope = :scope', { scope: RoleScope.project })
-      .andWhere('(role.projectId IS NULL OR role.projectId = :projectId)', { projectId })
+      .andWhere(`(role.projectId IS NULL OR (role.projectId = :projectId AND ${custom.sql}))`, { projectId, ...custom.params })
       .orderBy('role.isSystem', 'DESC')
       .addOrderBy('role.name', 'ASC')
       .getMany();
@@ -64,7 +73,7 @@ export class RoleRepository extends BaseRepository<Role> {
     const repo = manager.getRepository(RolePermission);
     await repo.delete({ roleId });
     if (permissions.length > 0) {
-      await repo.insert(permissions.map(({ resource, action }) => ({ roleId, resource, action })));
+      await repo.insert(permissions.map(({ resource, action, target }) => ({ roleId, resource, action, target })));
     }
   }
 }

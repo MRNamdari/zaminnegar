@@ -1,9 +1,9 @@
+import type { QueryScope } from '../../auth/access/query-scope';
 import { BlockQueryDto } from '../dto/block-query.dto';
 
 export class ListBlocksQuery {
   constructor(
     public readonly dto: BlockQueryDto,
-    /** Projects the caller may read; null = all. */
-    public readonly projectScope: string[] | null = null,
+    public readonly scope: QueryScope,
   ) {}
 }

@@ -22,10 +22,12 @@ import {
 import {
   ActiveProjectId,
   ApiSessionAuth,
-  AuthorizedQueryScope,
+  AccessScope,
+  CurrentPrincipal,
   RequirePermission,
 } from '../auth/decorators/access.decorators';
-import type { QueryAuthorizationScope } from '../auth/abilities/query-scope.types';
+import type { QueryScope } from '../auth/access/query-scope';
+import type { Principal } from '../auth/auth.types';
 import { ApiErrorResponse } from '../auth/decorators/api-error-responses.decorator';
 import { Action, Resource } from '../auth/permissions';
 import { ApiPaginatedResponse } from '@/common/decorators/api-paginated-response.decorator';
@@ -94,12 +96,13 @@ export class ParcelController {
   @ApiPaginatedResponse(ParcelResponseDto)
   async list(
     @Query() query: ParcelQueryDto,
-    @AuthorizedQueryScope() authorizationScope: QueryAuthorizationScope,
+    @AccessScope() scope: QueryScope,
+    @CurrentPrincipal() actor: Principal,
   ): Promise<PaginatedResponseDto<ParcelResponseDto>> {
     const result = await this.queryBus.execute<
       ListParcelsQuery,
       PaginatedResult<Parcel>
-    >(new ListParcelsQuery(query, authorizationScope));
+    >(new ListParcelsQuery(query, scope, actor));
     return PaginatedResponseDto.of(result, ParcelResponseDto.from);
   }
 
@@ -125,9 +128,10 @@ export class ParcelController {
   @ApiOkResponse({ type: ParcelDetailResponseDto })
   async getDetail(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentPrincipal() actor: Principal,
   ): Promise<ParcelDetailResponseDto> {
     const parcel = await this.queryBus.execute<GetParcelDetailQuery, Parcel>(
-      new GetParcelDetailQuery(id),
+      new GetParcelDetailQuery(id, actor),
     );
     return ParcelDetailResponseDto.from(parcel);
   }
@@ -165,11 +169,12 @@ export class ParcelController {
   @ApiOkResponse({ type: OwnershipWithOwnerResponseDto, isArray: true })
   async listOwners(
     @Param('id', ParseUUIDPipe) id: string,
+    @AccessScope() scope: QueryScope,
   ): Promise<OwnershipWithOwnerResponseDto[]> {
     const ownerships = await this.queryBus.execute<
       ListParcelOwnershipsQuery,
       ParcelOwnership[]
-    >(new ListParcelOwnershipsQuery(id));
+    >(new ListParcelOwnershipsQuery(id, scope));
     return ownerships.map(OwnershipWithOwnerResponseDto.from);
   }
 
@@ -182,11 +187,12 @@ export class ParcelController {
   async assignOwner(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AssignOwnerDto,
+    @CurrentPrincipal() actor: Principal,
   ): Promise<OwnershipResponseDto> {
     const ownership = await this.commandBus.execute<
       AssignOwnerCommand,
       ParcelOwnership
-    >(new AssignOwnerCommand(id, dto));
+    >(new AssignOwnerCommand(actor, id, dto));
     return OwnershipResponseDto.from(ownership);
   }
 
@@ -200,11 +206,12 @@ export class ParcelController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('ownerId', ParseUUIDPipe) ownerId: string,
     @Body() dto: UpdateOwnershipDto,
+    @CurrentPrincipal() actor: Principal,
   ): Promise<OwnershipResponseDto> {
     const ownership = await this.commandBus.execute<
       UpdateOwnershipCommand,
       ParcelOwnership
-    >(new UpdateOwnershipCommand(id, ownerId, dto));
+    >(new UpdateOwnershipCommand(actor, id, ownerId, dto));
     return OwnershipResponseDto.from(ownership);
   }
 
@@ -218,9 +225,10 @@ export class ParcelController {
   async removeOwner(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('ownerId', ParseUUIDPipe) ownerId: string,
+    @CurrentPrincipal() actor: Principal,
   ): Promise<void> {
     await this.commandBus.execute<RemoveOwnerCommand, void>(
-      new RemoveOwnerCommand(id, ownerId),
+      new RemoveOwnerCommand(actor, id, ownerId),
     );
   }
 }

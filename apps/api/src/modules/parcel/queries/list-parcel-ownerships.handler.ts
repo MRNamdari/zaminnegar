@@ -13,8 +13,8 @@ export class ListParcelOwnershipsHandler implements IQueryHandler<ListParcelOwne
     private readonly ownerships: ParcelOwnershipRepository,
   ) {}
 
-  async execute({ parcelId }: ListParcelOwnershipsQuery): Promise<ParcelOwnership[]> {
+  async execute({ parcelId, scope }: ListParcelOwnershipsQuery): Promise<ParcelOwnership[]> {
     if (!(await this.parcels.findById(parcelId))) throw new ParcelNotFoundError(parcelId);
-    return this.ownerships.findByParcelWithOwner(parcelId);
+    return this.ownerships.findByParcelWithOwner(parcelId, scope);
   }
 }

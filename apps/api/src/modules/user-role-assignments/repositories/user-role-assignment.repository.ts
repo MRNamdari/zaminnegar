@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { UserRoleAssignment } from '../entities/user-role-assignment.entity';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
+import { SystemRoleName } from '../../auth/permissions';
 import { execute, firstRow, rows } from '../../auth/utils/sql';
 
 /** A project assignment as the member endpoints show it: the user, their contact details and the role held. */
@@ -37,16 +39,33 @@ export class UserRoleAssignmentRepository {
   constructor(
     @InjectRepository(UserRoleAssignment)
     private readonly repository: Repository<UserRoleAssignment>,
+    private readonly scopes: QueryScopeService,
   ) {}
 
   // ---- project assignments ---------------------------------------------------------------------------------
 
-  listByProject(projectId: string): Promise<ProjectAssignmentRow[]> {
-    return rows<ProjectAssignmentRow>(
-      this.repository.manager,
-      `${PROJECT_ASSIGNMENT_SELECT} WHERE ura.project_id = $1 ORDER BY u.username`,
-      [projectId],
-    );
+  /** The assignments of a project that `scope` allows (a member who may read only their own sees one row). */
+  listByProject(projectId: string, scope: QueryScope): Promise<ProjectAssignmentRow[]> {
+    const query = this.repository
+      .createQueryBuilder('ura')
+      .innerJoin('users', 'u', 'u.id = ura.user_id')
+      .innerJoin('roles', 'r', 'r.id = ura.role_id')
+      .select([
+        'ura.project_id AS "projectId"',
+        'ura.user_id AS "userId"',
+        'u.username AS "username"',
+        'u.phone AS "phone"',
+        'u.email AS "email"',
+        'ura.role_id AS "roleId"',
+        'r.name AS "roleName"',
+        'r.display_name AS "roleDisplayName"',
+        'r.is_system AS "roleIsSystem"',
+        'ura.created_at AS "createdAt"',
+        'ura.updated_at AS "updatedAt"',
+      ])
+      .where('ura.project_id = :projectId', { projectId })
+      .orderBy('u.username');
+    return this.scopes.apply(query, scope, 'ura').getRawMany<ProjectAssignmentRow>();
   }
 
   findInProject(
@@ -171,14 +190,15 @@ export class UserRoleAssignmentRepository {
     );
   }
 
-  /** Does the user still hold any role, in any project or on the system? */
-  async holdsAnyRole(userId: string, manager: EntityManager): Promise<boolean> {
+  /** Does the user hold a role other than the system role `owner_account`, which every owner account has? */
+  async holdsRoleBesidesOwnerAccount(userId: string, manager: EntityManager): Promise<boolean> {
     return (
       (
         await rows(
           manager,
-          `SELECT 1 FROM user_role_assignments WHERE user_id = $1 LIMIT 1`,
-          [userId],
+          `SELECT 1 FROM user_role_assignments ura JOIN roles r ON r.id = ura.role_id
+           WHERE ura.user_id = $1 AND NOT (ura.project_id IS NULL AND r.name = $2) LIMIT 1`,
+          [userId, SystemRoleName.ownerAccount],
         )
       ).length > 0
     );

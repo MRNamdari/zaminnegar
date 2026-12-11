@@ -29,8 +29,8 @@ export class OwnerRole1796124000005 implements MigrationInterface {
       `INSERT INTO "roles" ("name", "description", "display_name", "scope", "is_system")
        VALUES ('owner', $1, $2, 'project', true) RETURNING "id"`,
       [
-        '┘à╪º┘ä┌⌐ ╪▓┘à█î┘å ╪»╪▒ █î┌⌐ ┘╛╪▒┘ê┌ÿ┘ç╪¢ ┘ü┘é╪╖ ╪¿┘ç ┘à╪»╪º╪▒┌⌐╪î ┘é╪╖╪╣┘çΓÇî┘ç╪º ┘ê ╪│┘ç┘àΓÇî┘ç╪º█î ┘à╪º┘ä┌⌐█î╪¬ ╪«┘ê╪» ╪»╪│╪¬╪▒╪│█î ╪»╪º╪▒╪»',
-        '┘à╪º┘ä┌⌐',
+        'مالک زمین در یک پروژه؛ فقط به مدارک، قطعه‌ها و سهم‌های مالکیت خود دسترسی دارد',
+        'مالک',
       ],
     )) as Array<{ id: string }>;
     await q.query(

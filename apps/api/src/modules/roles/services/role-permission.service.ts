@@ -11,7 +11,7 @@ export class RolePermissionService {
 
   /**
    * Checks a requested permission set against the global definitions and removes duplicates. Anything undefined, or
-   * defined as system-only, is rejected, so a project role can never carry a system permission.
+   * defined as system-only, is rejected, so a project role can never carry a system permission (`any` on a resource that has an own relation is one).
    */
   async resolveForProjectRole(manager: EntityManager, requested: readonly PermissionDto[]): Promise<PermissionRef[]> {
     const definitions = await this.permissions.findAll(manager);
@@ -19,10 +19,10 @@ export class RolePermissionService {
 
     const unique = new Map<string, PermissionRef>();
     const rejected: string[] = [];
-    for (const { resource, action } of requested) {
-      const key = permissionKey({ resource, action });
+    for (const { resource, action, target } of requested) {
+      const key = permissionKey({ resource, action, target });
       if (!grantable.has(key)) rejected.push(key);
-      else unique.set(key, { resource, action });
+      else unique.set(key, { resource, action, target });
     }
     if (rejected.length > 0) throw new PermissionNotGrantableError(rejected);
     return [...unique.values()];

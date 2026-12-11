@@ -1,6 +1,6 @@
 import type { FastifyRequest } from 'fastify';
 import type { PermissionRef, RoleScope } from './permissions';
-import type { QueryAuthorizationScope } from './abilities/query-scope.types';
+import type { QueryScope } from './access/query-scope';
 
 /** An Iranian mobile number in E.164 form, e.g. `+989123456789`. The only phone format that is stored or compared. */
 export type E164Phone = `+989${string}`;
@@ -73,11 +73,16 @@ export interface AuthenticatedRequest
     Body: unknown;
   }> {
   principal?: Principal;
-  /** Set by the permissions guard on list routes: projects the caller may access, `null` = all. */
-  projectScope?: string[] | null;
-  /** Full effective policy for list routes whose permissions include record-level conditions. */
-  queryAuthorizationScope?: QueryAuthorizationScope;
+  /**
+   * Set by the permissions guard on list routes and on routes that list the children of a record: which records of
+   * the route's resource the caller may reach (projects and own/others/any), ready to be applied to a query.
+   */
+  queryScope?: QueryScope;
 }
 
-/** Attributes of a resource instance that authorization rules are evaluated against. */
+/**
+ * Attributes of a resource instance that authorization rules are evaluated against: its project (`projectId`, or `id`
+ * for a project), `isOwn` (does the record relate to the caller?) and whatever else the resource's access definition
+ * declares.
+ */
 export type ResourceAttributes = Readonly<Record<string, unknown>>;

@@ -11,7 +11,7 @@ import {
   Unique,
   VirtualColumn,
 } from 'typeorm';
-import { TimestampedEntity } from '../../../common/base/timestamped.entity';
+import { AuditedEntity } from '../../../common/base/audited.entity';
 import { Project } from '../../project/entities/project.entity';
 import type { E164Phone } from '../../auth/auth.types';
 import { UserRoleAssignment } from '../../user-role-assignments/entities/user-role-assignment.entity';
@@ -21,6 +21,7 @@ import { UserRoleAssignment } from '../../user-role-assignments/entities/user-ro
  * deactivation is the "soft delete": the row, its role assignments and its history stay.
  */
 @Entity({ name: 'users' })
+@Index('ix_users__created_by', ['createdById'])
 @Unique('uq_users__username', ['username'])
 @Unique('uq_users__phone', ['phone'])
 @Index('ix_users__project_id', ['projectId'])
@@ -38,7 +39,7 @@ import { UserRoleAssignment } from '../../user-role-assignments/entities/user-ro
   'ck_users__phone_required_when_verified',
   `"phone_verified_at" IS NULL OR "phone" IS NOT NULL`,
 )
-export class User extends TimestampedEntity {
+export class User extends AuditedEntity {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_users',

@@ -12,6 +12,6 @@ export class PermissionRepository {
   }
 
   findAll(manager?: EntityManager): Promise<Permission[]> {
-    return this.repo(manager).find({ order: { resource: 'ASC', action: 'ASC' } });
+    return this.repo(manager).find({ order: { resource: 'ASC', action: 'ASC', target: 'ASC' } });
   }
 }

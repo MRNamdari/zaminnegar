@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { ownerAccess } from './owner.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -34,4 +36,8 @@ import { OwnerController } from './owner.controller';
   ],
   exports: [OwnerRepository],
 })
-export class OwnerModule {}
+export class OwnerModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(ownerAccess);
+  }
+}

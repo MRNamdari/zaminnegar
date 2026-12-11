@@ -9,7 +9,7 @@ import type {
   AuthenticatedRequest,
   Principal,
 } from '../auth.types';
-import type { QueryAuthorizationScope } from '../abilities/query-scope.types';
+import type { QueryScope } from '../access/query-scope';
 import { NoActiveProjectError } from '../errors/no-active-project.error';
 import { NotAuthenticatedError } from '../errors/not-authenticated.error';
 import { PermissionDeniedError } from '../errors/permission-denied.error';
@@ -38,11 +38,14 @@ export const AuthenticatedOnly = (): MethodDecorator & ClassDecorator =>
   applyDecorators(SetMetadata(AUTHENTICATED_ONLY_KEY, true));
 
 /**
- * How the guard finds the project the permission is checked against:
- *  - `param` (default): `idOf` (default: the permission's resource) record whose id is in route param `param` (default `id`)
- *  - `body`: `projectId` in the request body
- *  - `query`: optional `projectId` in the query string; use `@ProjectScope()` for project-only lists or
- *    `@AuthorizedQueryScope()` with a resource adapter for record-level lists
+ * How the guard finds what the permission is checked against:
+ *  - `param` (default): the record of `idOf` (default: the permission's resource) whose id is in route param `param`
+ *    (default `id`). Without `idOf` the permission is checked against that very record, its project and whether it
+ *    relates to the caller; a record the caller may not reach answers 404, like one that does not exist. With another
+ *    `idOf` the route lists or changes children of that record: the permission is checked in its project and the
+ *    request carries an `@AccessScope()` that limits the children to what the caller may reach.
+ *  - `body`: `projectId` in the request body (a record to be created)
+ *  - `query`: optional `projectId` in the query string; the request carries an `@AccessScope()` for the list
  *  - `active`: the session's active project (`PUT /auth/session/project`); 409 `NO_ACTIVE_PROJECT` when none is set
  *  - `system`: no project; the permission must be held at system level
  */
@@ -98,23 +101,11 @@ export const ActiveProjectId = createParamDecorator(
   },
 );
 
-/** Projects the caller may access on a `scope: 'query'` route; `null` = all, `[]` = none. */
-export const ProjectScope = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): string[] | null => {
-    const { projectScope } = context
-      .switchToHttp()
-      .getRequest<AuthenticatedRequest>();
-    return projectScope === undefined ? [] : projectScope;
-  },
-);
-
-/** Effective authorization rules for a list query with database-level record filtering. */
-export const AuthorizedQueryScope = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): QueryAuthorizationScope => {
-    const { queryAuthorizationScope } = context
-      .switchToHttp()
-      .getRequest<AuthenticatedRequest>();
-    if (!queryAuthorizationScope) throw new PermissionDeniedError();
-    return queryAuthorizationScope;
+/** Which records of the route's resource the caller may reach, to be applied to the route's query (`QueryScopeService`). */
+export const AccessScope = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): QueryScope => {
+    const { queryScope } = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (!queryScope) throw new PermissionDeniedError();
+    return queryScope;
   },
 );

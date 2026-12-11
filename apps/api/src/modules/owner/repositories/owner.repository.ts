@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
 import { BaseRepository } from '../../../common/base/base.repository';
-import { applyProjectScope } from '../../../common/utils/project-scope';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 import {
   escapeLike,
   PaginatedResult,
@@ -13,7 +13,10 @@ import { ParcelOwnership } from '../../parcel/entities/parcel-ownership.entity';
 
 @Injectable()
 export class OwnerRepository extends BaseRepository<Owner> {
-  constructor(@InjectRepository(Owner) repository: Repository<Owner>) {
+  constructor(
+    @InjectRepository(Owner) repository: Repository<Owner>,
+    private readonly scopes: QueryScopeService,
+  ) {
     super(repository);
   }
 
@@ -43,12 +46,12 @@ export class OwnerRepository extends BaseRepository<Owner> {
 
   async findPage(
     query: OwnerQueryDto,
-    projectScope: string[] | null = null,
+    scope: QueryScope,
   ): Promise<PaginatedResult<Owner>> {
     const qb = this.repository
       .createQueryBuilder('owner');
 
-    applyProjectScope(qb, 'owner.projectId', projectScope);
+    this.scopes.apply(qb, scope, 'owner');
     if (query.projectId)
       qb.andWhere('owner.projectId = :projectId', {
         projectId: query.projectId,

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, plainToInstance } from 'class-transformer';
-import { Action, Resource } from '../../auth/permissions';
+import { Action, Resource, Target } from '../../auth/permissions';
 import type { Permission } from '../entities/permission.entity';
 
 export class PermissionDefinitionResponseDto {
@@ -11,6 +11,10 @@ export class PermissionDefinitionResponseDto {
   @ApiProperty({ enum: Action, enumName: 'Action' })
   @Expose()
   action!: Action;
+
+  @ApiProperty({ enum: Target, enumName: 'Target' })
+  @Expose()
+  target!: Target;
 
   @ApiProperty()
   @Expose()

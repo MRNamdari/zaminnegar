@@ -1,6 +1,9 @@
 import { subject } from '@casl/ability';
 import { permittedFieldsOf } from '@casl/ability/extra';
 import { Injectable } from '@nestjs/common';
+import { grantsFor, grantsOf, grantsReach, holds, type AccessGrant } from '../access/grants';
+import type { QueryScope, ScopeGrant } from '../access/query-scope';
+import { ResourceAccessRegistry } from '../access/resource-access';
 import type { Principal, ResourceAttributes } from '../auth.types';
 import { FieldNotWritableError } from '../errors/field-not-writable.error';
 import { PermissionDeniedError } from '../errors/permission-denied.error';
@@ -9,17 +12,18 @@ import { Action, Resource, type PermissionRef } from '../permissions';
 import { ProjectNotFoundError } from '../../project/errors/project-not-found.error';
 import { AbilityFactory } from './ability.factory';
 import { ALL_FIELDS, type AppAbility } from './app-ability';
-import type {
-  QueryAuthorizationScope,
-  QueryScopeRule,
-} from './query-scope.types';
 
-/** Attributes that pin a record of `resource` to a project: a project is identified by `id`, everything else by `projectId`. */
+/**
+ * Attributes that pin a record of `resource` to a project (a project is identified by `id`, everything else by
+ * `projectId`) and say whether it relates to the caller. Without a record at hand (creating, listing) the relation is
+ * `others`: a record that does not exist yet cannot already relate to the caller.
+ */
 export const projectAttributes = (
   resource: Resource,
   projectId: string,
+  isOwn = false,
 ): ResourceAttributes =>
-  resource === Resource.project ? { id: projectId } : { projectId };
+  resource === Resource.project ? { id: projectId, isOwn } : { projectId, isOwn };
 
 /**
  * Authorization decisions for application code: guards, command and query handlers. All of them go through the one
@@ -29,8 +33,22 @@ export const projectAttributes = (
 @Injectable()
 export class AccessPolicyService {
   private readonly abilities = new WeakMap<Principal, AppAbility>();
+  private readonly grants = new WeakMap<Principal, AccessGrant[]>();
 
-  constructor(private readonly factory: AbilityFactory) {}
+  constructor(
+    private readonly factory: AbilityFactory,
+    private readonly registry: ResourceAccessRegistry,
+  ) {}
+
+  /** The grants of the principal, computed once per principal, i.e. once per request. */
+  grantsOf(principal: Principal): readonly AccessGrant[] {
+    let grants = this.grants.get(principal);
+    if (!grants) {
+      grants = grantsOf(principal);
+      this.grants.set(principal, grants);
+    }
+    return grants;
+  }
 
   /** Built once per principal, i.e. once per request. */
   abilityOf(principal: Principal): AppAbility {
@@ -51,8 +69,76 @@ export class AccessPolicyService {
   ): boolean {
     return this.abilityOf(principal).can(
       action,
-      subject(resource, { ...attributes }),
+      subject(resource, {
+        ...this.registry.relate(principal, resource, attributes),
+      }),
     );
+  }
+
+  /**
+   * The attributes of a record that is about to be created in `projectId`, for resources whose new records relate to
+   * the caller by definition (a region the caller creates is the caller's own, see `createdRelation`).
+   */
+  newRecordAttributes(resource: Resource, projectId: string): ResourceAttributes {
+    return projectAttributes(
+      resource,
+      projectId,
+      this.registry.get(resource)?.createdRelation === 'own',
+    );
+  }
+
+  /** May the principal create a record of `resource` in the project? Throws like `assertCan`. */
+  assertCanCreate(principal: Principal, resource: Resource, projectId: string): void {
+    this.assertCan(principal, Action.create, resource, this.newRecordAttributes(resource, projectId));
+  }
+
+  /**
+   * A coarse gate for requests about records not loaded yet: the project must be one of the caller's (else it does
+   * not exist for them) and a grant of `action` must reach it, whatever the target. Throws like `assertCan`.
+   */
+  assertGrantIn(principal: Principal, action: Action, resource: Resource, projectId: string): void {
+    if (!this.hasGrantIn(principal, action, resource, projectId))
+      this.assertCan(principal, action, resource, projectAttributes(resource, projectId));
+  }
+
+  /**
+   * Does the principal hold `action` on `resource` in this project on any target? A coarse gate: whether the
+   * particular record is reachable is decided separately, on its attributes or by a query scope.
+   */
+  hasGrantIn(
+    principal: Principal,
+    action: Action,
+    resource: Resource,
+    projectId: string,
+  ): boolean {
+    return grantsReach(
+      grantsFor(this.grantsOf(principal), action, resource),
+      projectId,
+    );
+  }
+
+  /**
+   * Which records of `resource` the principal may `action`, as data for a query. `onlyProjectIds` narrows the grants
+   * to those projects (the project of the parent record of a child list, or the one in the query string).
+   */
+  queryScope(
+    principal: Principal,
+    action: Action,
+    resource: Resource,
+    onlyProjectIds: readonly string[] | null = null,
+  ): QueryScope {
+    const grants: ScopeGrant[] = [];
+    for (const grant of grantsFor(this.grantsOf(principal), action, resource)) {
+      const projectIds =
+        onlyProjectIds === null
+          ? grant.projectIds
+          : grant.projectIds === null
+            ? onlyProjectIds
+            : onlyProjectIds.filter((id) => grant.projectIds?.includes(id));
+      if (projectIds !== null && projectIds.length === 0) continue;
+      grants.push({ target: grant.target, projectIds });
+    }
+    return { resource, action, userId: principal.user.id, grants };
   }
 
   /** Is the permission held at system level, i.e. for every project? Conditional (project) grants do not count. */
@@ -105,7 +191,9 @@ export class AccessPolicyService {
     const fields = permittedFieldsOf(
       this.abilityOf(principal),
       action,
-      subject(resource, { ...attributes }),
+      subject(resource, {
+        ...this.registry.relate(principal, resource, attributes),
+      }),
       {
         fieldsFrom: (rule) => rule.fields ?? [ALL_FIELDS],
       },
@@ -132,63 +220,6 @@ export class AccessPolicyService {
     if (denied.length > 0) throw new FieldNotWritableError(denied);
   }
 
-  /** The projects for which the principal has `action` on `resource`; `null` means all of them (a system-level grant). */
-  accessibleProjectIds(
-    principal: Principal,
-    action: Action,
-    resource: Resource,
-  ): string[] | null {
-    if (this.canSystem(principal, action, resource)) return null;
-    return [...principal.memberships.keys()].filter((projectId) =>
-      this.can(
-        principal,
-        action,
-        resource,
-        projectAttributes(resource, projectId),
-      ),
-    );
-  }
-
-  /**
-   * Builds the effective rules for a database-backed list query. Project IDs are resolved from the conditions on
-   * the ability rules, while resource-specific adapters translate record conditions into SQL.
-   */
-  queryAuthorizationScope(
-    principal: Principal,
-    action: Action,
-    resource: Resource,
-  ): QueryAuthorizationScope {
-    const rules = this.abilityOf(principal)
-      .rulesFor(action, resource)
-      .map(
-        (rule): QueryScopeRule => ({
-          conditions: rule.conditions,
-          inverted: rule.inverted,
-        }),
-      );
-    const isProjectUnrestricted = rules.some(
-      ({ conditions, inverted }) =>
-        !inverted && this.ruleIsUnscoped(conditions, resource),
-    );
-    const projectIds = isProjectUnrestricted
-      ? null
-      : [...principal.memberships.keys()].filter((projectId) =>
-          rules.some(
-            ({ conditions, inverted }) =>
-              !inverted &&
-              this.ruleMatchesProject(conditions, resource, projectId),
-          ),
-        );
-
-    return {
-      principalId: principal.user.id,
-      resource,
-      action,
-      projectIds,
-      rules,
-    };
-  }
-
   /**
    * No privilege escalation inside a project: the principal may hand out, change or take away only permissions it
    * holds in that project itself. Applied to the role being assigned, to a custom role's old and new permissions,
@@ -199,15 +230,18 @@ export class AccessPolicyService {
     projectId: string,
     permissions: readonly PermissionRef[],
   ): void {
-    const allowed = permissions.every(({ resource, action }) =>
-      this.can(
-        principal,
-        action,
-        resource,
-        projectAttributes(resource, projectId),
-      ),
-    );
-    if (!allowed) throw new PrivilegeEscalationError();
+    if (!this.canGrant(principal, projectId, permissions))
+      throw new PrivilegeEscalationError();
+  }
+
+  /** Does the principal hold every one of `permissions` in the project (a grant of `any` covers `own` and `others`)? */
+  canGrant(
+    principal: Principal,
+    projectId: string,
+    permissions: readonly PermissionRef[],
+  ): boolean {
+    const grants = this.grantsOf(principal);
+    return permissions.every((permission) => holds(grants, permission, projectId));
   }
 
   /** Same rule for system roles: the principal must hold every permission of the role at system level. */
@@ -215,13 +249,9 @@ export class AccessPolicyService {
     principal: Principal,
     permissions: readonly PermissionRef[],
   ): void {
-    if (
-      !permissions.every(({ resource, action }) =>
-        this.canSystem(principal, action, resource),
-      )
-    ) {
+    const grants = this.grantsOf(principal);
+    if (!permissions.every((permission) => holds(grants, permission, null)))
       throw new PrivilegeEscalationError();
-    }
   }
 
   private projectIdOf(
@@ -231,35 +261,5 @@ export class AccessPolicyService {
     const candidate =
       resource === Resource.project ? attributes.id : attributes.projectId;
     return typeof candidate === 'string' ? candidate : null;
-  }
-
-  private ruleIsUnscoped(
-    conditions: QueryScopeRule['conditions'],
-    resource: Resource,
-  ): boolean {
-    if (!conditions) return true;
-    const projectField = resource === Resource.project ? 'id' : 'projectId';
-    return !Object.prototype.hasOwnProperty.call(conditions, projectField);
-  }
-
-  private ruleMatchesProject(
-    conditions: QueryScopeRule['conditions'],
-    resource: Resource,
-    projectId: string,
-  ): boolean {
-    if (!conditions) return true;
-    const projectField = resource === Resource.project ? 'id' : 'projectId';
-    const condition = conditions[projectField];
-    if (condition === undefined) return true;
-    if (condition === projectId) return true;
-    if (
-      typeof condition === 'object' &&
-      condition !== null &&
-      '$in' in condition &&
-      Array.isArray(condition.$in)
-    ) {
-      return condition.$in.includes(projectId);
-    }
-    return false;
   }
 }

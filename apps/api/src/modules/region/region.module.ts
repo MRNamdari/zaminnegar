@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { regionAccess } from './region.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -16,4 +18,8 @@ import { RegionController } from './region.controller';
   providers: [RegionRepository, ProjectRepository, ...RegionCommandHandlers, ...RegionQueryHandlers],
   exports: [RegionRepository],
 })
-export class RegionModule {}
+export class RegionModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(regionAccess);
+  }
+}

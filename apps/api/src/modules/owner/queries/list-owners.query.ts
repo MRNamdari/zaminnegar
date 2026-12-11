@@ -1,9 +1,9 @@
+import type { QueryScope } from '../../auth/access/query-scope';
 import { OwnerQueryDto } from '../dto/owner-query.dto';
 
 export class ListOwnersQuery {
   constructor(
     public readonly dto: OwnerQueryDto,
-    /** Projects the caller may read; null = all. */
-    public readonly projectScope: string[] | null = null,
+    public readonly scope: QueryScope,
   ) {}
 }

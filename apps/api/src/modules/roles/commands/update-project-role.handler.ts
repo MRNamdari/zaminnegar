@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
-import { AccessPolicyService, projectAttributes } from '../../auth/abilities/access-policy.service';
+import { AccessPolicyService } from '../../auth/abilities/access-policy.service';
 import type { Role } from '../entities/role.entity';
 import { RoleNameTakenError } from '../../auth/errors/role-name-taken.error';
 import { RoleNotFoundError } from '../../auth/errors/role-not-found.error';
@@ -25,8 +25,8 @@ export class UpdateProjectRoleHandler implements ICommandHandler<UpdateProjectRo
   ) {}
 
   async execute({ actor, projectId, roleId, dto }: UpdateProjectRoleCommand): Promise<Role> {
-    // Resource-level check: the role must be an instance of *this* project.
-    this.policy.assertCan(actor, Action.update, Resource.role, projectAttributes(Resource.role, projectId));
+    // Coarse gate before anything is loaded; the record itself (who created it) is checked once it is.
+    this.policy.assertGrantIn(actor, Action.update, Resource.role, projectId);
 
     return this.dataSource.transaction(async (manager) => {
       if (!(await this.assignments.lockProject(projectId, manager))) throw new ProjectNotFoundError(projectId);
@@ -34,6 +34,7 @@ export class UpdateProjectRoleHandler implements ICommandHandler<UpdateProjectRo
       const role = await this.roles.lockById(roleId, 'pessimistic_write', manager);
       if (!role || (role.projectId !== null && role.projectId !== projectId)) throw new RoleNotFoundError(roleId);
       if (role.isSystem || role.projectId === null) throw new SystemRoleImmutableError(role.name);
+      this.policy.assertCan(actor, Action.update, Resource.role, { projectId, createdById: role.createdById });
 
       const current = this.assignmentRules.permissionsOf((await this.roles.findWithPermissions(roleId, manager)) ?? role);
       const next = dto.permissions ? await this.rolePermissions.resolveForProjectRole(manager, dto.permissions) : current;

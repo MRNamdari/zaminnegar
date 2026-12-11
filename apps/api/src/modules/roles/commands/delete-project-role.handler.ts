@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
-import { AccessPolicyService, projectAttributes } from '../../auth/abilities/access-policy.service';
+import { AccessPolicyService } from '../../auth/abilities/access-policy.service';
 import { RoleInUseError } from '../../auth/errors/role-in-use.error';
 import { RoleNotFoundError } from '../../auth/errors/role-not-found.error';
 import { SystemRoleImmutableError } from '../../auth/errors/system-role-immutable.error';
@@ -21,13 +21,14 @@ export class DeleteProjectRoleHandler implements ICommandHandler<DeleteProjectRo
   ) {}
 
   async execute({ actor, projectId, roleId }: DeleteProjectRoleCommand): Promise<void> {
-    this.policy.assertCan(actor, Action.delete, Resource.role, projectAttributes(Resource.role, projectId));
+    this.policy.assertGrantIn(actor, Action.delete, Resource.role, projectId);
 
     await this.dataSource.transaction(async (manager) => {
       // The exclusive row lock serializes with role assignment, which takes a shared lock on the same row.
       const role = await this.roles.lockById(roleId, 'pessimistic_write', manager);
       if (!role || (role.projectId !== null && role.projectId !== projectId)) throw new RoleNotFoundError(roleId);
       if (role.isSystem || role.projectId === null) throw new SystemRoleImmutableError(role.name);
+      this.policy.assertCan(actor, Action.delete, Resource.role, { projectId, createdById: role.createdById });
 
       const permissions = this.assignmentRules.permissionsOf((await this.roles.findWithPermissions(roleId, manager)) ?? role);
       this.policy.assertCanGrant(actor, projectId, permissions);

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { applyProjectScope } from '../../../common/utils/project-scope';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 import { Block } from '../../block/entities/block.entity';
 import { Parcel } from '../../parcel/entities/parcel.entity';
 import { Region } from '../../region/entities/region.entity';
@@ -13,29 +13,31 @@ export class MapRepository {
     @InjectRepository(Region) private readonly regions: Repository<Region>,
     @InjectRepository(Block) private readonly blocks: Repository<Block>,
     @InjectRepository(Parcel) private readonly parcels: Repository<Parcel>,
+    private readonly scopes: QueryScopeService,
   ) {}
 
+  /** The features of a project that the scopes allow, per level. */
   async findFeatures(
     projectId: string,
-    projectScope: string[] | null,
+    scopes: { regions: QueryScope; blocks: QueryScope; parcels: QueryScope },
   ): Promise<{ regions: Region[]; blocks: Block[]; parcels: Parcel[] }> {
     const regions = this.regions
       .createQueryBuilder('region')
       .innerJoinAndSelect('region.boundary', 'boundary')
       .where('region.projectId = :projectId', { projectId });
-    applyProjectScope(regions, 'region.projectId', projectScope);
+    this.scopes.apply(regions, scopes.regions, 'region');
 
     const blocks = this.blocks
       .createQueryBuilder('block')
       .innerJoinAndSelect('block.boundary', 'boundary')
       .where('block.projectId = :projectId', { projectId });
-    applyProjectScope(blocks, 'block.projectId', projectScope);
+    this.scopes.apply(blocks, scopes.blocks, 'block');
 
     const parcels = this.parcels
       .createQueryBuilder('parcel')
       .innerJoinAndSelect('parcel.boundary', 'boundary')
       .where('parcel.projectId = :projectId', { projectId });
-    applyProjectScope(parcels, 'parcel.projectId', projectScope);
+    this.scopes.apply(parcels, scopes.parcels, 'parcel');
 
     const [regionRows, blockRows, parcelRows] = await Promise.all([
       regions

@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { boundaryAccess } from './boundary.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -16,4 +18,8 @@ import { BoundaryController } from './boundary.controller';
   providers: [BoundaryRepository, ProjectRepository, ...BoundaryCommandHandlers, ...BoundaryQueryHandlers],
   exports: [BoundaryRepository],
 })
-export class BoundaryModule {}
+export class BoundaryModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(boundaryAccess);
+  }
+}

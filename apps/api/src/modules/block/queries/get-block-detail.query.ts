@@ -1,3 +1,8 @@
+import type { Principal } from '../../auth/auth.types';
+
 export class GetBlockDetailQuery {
-  constructor(public readonly id: string) {}
+  constructor(
+    public readonly id: string,
+    public readonly actor: Principal,
+  ) {}
 }

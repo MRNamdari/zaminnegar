@@ -1,4 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { AccessPolicyService, projectAttributes } from '../../auth/abilities/access-policy.service';
+import { Action, Resource } from '../../auth/permissions';
+import { OwnerRepository } from '@/modules/owner/repositories/owner.repository';
 import { DataSource } from 'typeorm';
 import { OwnershipNotFoundError } from '../errors/ownership-not-found.error';
 import { ParcelNotFoundError } from '../errors/parcel-not-found.error';
@@ -15,12 +18,21 @@ export class RemoveOwnerHandler implements ICommandHandler<
     private readonly dataSource: DataSource,
     private readonly parcels: ParcelRepository,
     private readonly ownerships: ParcelOwnershipRepository,
+    private readonly owners: OwnerRepository,
+    private readonly policy: AccessPolicyService,
   ) {}
 
-  async execute({ parcelId, ownerId }: RemoveOwnerCommand): Promise<void> {
+  async execute({ actor, parcelId, ownerId }: RemoveOwnerCommand): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
-      if (!(await this.parcels.findByIdForUpdate(parcelId, manager)))
-        throw new ParcelNotFoundError(parcelId);
+      const parcel = await this.parcels.findByIdForUpdate(parcelId, manager);
+      if (!parcel) throw new ParcelNotFoundError(parcelId);
+      const owner = await this.owners.findById(ownerId, manager);
+      this.policy.assertCan(
+        actor,
+        Action.delete,
+        Resource.ownership,
+        projectAttributes(Resource.ownership, parcel.projectId, owner?.userId === actor.user.id),
+      );
       if (!(await this.ownerships.remove(parcelId, ownerId, manager))) {
         throw new OwnershipNotFoundError(parcelId, ownerId);
       }

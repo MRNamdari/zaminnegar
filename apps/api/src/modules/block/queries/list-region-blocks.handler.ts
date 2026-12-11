@@ -11,9 +11,9 @@ export class ListRegionBlocksHandler implements IQueryHandler<
 > {
   constructor(private readonly regions: RegionRepository) {}
 
-  async execute({ regionId }: ListRegionBlocksQuery): Promise<Region | null> {
+  async execute({ regionId, scope }: ListRegionBlocksQuery): Promise<Region | null> {
     if (!(await this.regions.findById(regionId)))
       throw new RegionNotFoundError(regionId);
-    return this.regions.findByIdWithBlocks(regionId);
+    return this.regions.findByIdWithBlocks(regionId, scope);
   }
 }

@@ -49,6 +49,7 @@ interface SessionRow {
 interface PermissionRow {
   resource: string;
   action: string;
+  target: string;
 }
 interface AssignmentRow extends PermissionRow {
   scope: RoleScope;
@@ -138,11 +139,11 @@ export class SessionService {
     const assignmentRows = await rows<AssignmentRow>(
       this.dataSource,
       `SELECT ura.scope, ura.project_id, r.id AS role_id, r.name AS role_name, r.display_name AS role_display_name,
-              r.is_system AS role_is_system, rp.resource, rp.action
+              r.is_system AS role_is_system, rp.resource, rp.action, rp.target
        FROM user_role_assignments ura
        JOIN roles r ON r.id = ura.role_id AND r.scope = ura.scope
        LEFT JOIN role_permissions rp ON rp.role_id = r.id AND (ura.scope = 'system' OR EXISTS (
-         SELECT 1 FROM permissions p WHERE p.resource = rp.resource AND p.action = rp.action AND p.project_assignable))
+         SELECT 1 FROM permissions p WHERE p.resource = rp.resource AND p.action = rp.action AND p.target = rp.target AND p.project_assignable))
        WHERE ura.user_id = $1`,
       [row.user_id],
     );
@@ -249,8 +250,8 @@ export class SessionService {
     const seen = new Set<string>();
     const result: PermissionRef[] = [];
     for (const row of source) {
-      const permission = parsePermission(row.resource, row.action);
-      const key = `${row.resource}:${row.action}`;
+      const permission = parsePermission(row.resource, row.action, row.target);
+      const key = `${row.resource}:${row.action}:${row.target}`;
       if (permission && !seen.has(key)) {
         seen.add(key);
         result.push(permission);
@@ -284,7 +285,7 @@ export class SessionService {
         },
         rows: [],
       };
-      if (row.resource !== null && row.action !== null) entry.rows.push(row);
+      if (row.resource !== null && row.action !== null && row.target !== null) entry.rows.push(row);
       grouped.set(key, entry);
     }
     return [...grouped.values()].map(({ scope, projectId, role, rows: permissionRows }) => ({

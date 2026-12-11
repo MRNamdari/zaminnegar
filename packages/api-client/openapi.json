@@ -736,6 +736,122 @@
         ]
       }
     },
+    "/audit-logs": {
+      "get": {
+        "description": "Newest first. Which entries you see follows your `audit:read` permission: `any` (system roles) all of them, `others` those of other users in your projects, `own` the changes you made. Entries of records that belong to no project (accounts) are visible to system roles only.",
+        "operationId": "AuditController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "description": "Only changes to records of this project",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "tableName",
+            "required": false,
+            "in": "query",
+            "description": "The table of the record, for example `parcels`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "required": false,
+            "in": "query",
+            "description": "The id of the record (with `tableName`, its whole history)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "description": "Only changes made by this user",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AuditAction"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Changes made at or after this time",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Changes made before this time",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the changes users made to records",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
     "/projects": {
       "post": {
         "operationId": "ProjectController_create",
@@ -5073,7 +5189,8 @@
           "document",
           "member",
           "role",
-          "user"
+          "user",
+          "audit"
         ]
       },
       "Action": {
@@ -5086,6 +5203,15 @@
           "invite",
           "manage"
         ]
+      },
+      "Target": {
+        "type": "string",
+        "enum": [
+          "own",
+          "others",
+          "any"
+        ],
+        "description": "Which records: those that relate to the caller (`own`), those that do not (`others`), or all (`any`)"
       },
       "PermissionDto": {
         "type": "object",
@@ -5103,11 +5229,20 @@
                 "$ref": "#/components/schemas/Action"
               }
             ]
+          },
+          "target": {
+            "description": "Which records: those that relate to the caller (`own`), those that do not (`others`), or all (`any`)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Target"
+              }
+            ]
           }
         },
         "required": [
           "resource",
-          "action"
+          "action",
+          "target"
         ]
       },
       "CurrentRoleAssignmentDto": {
@@ -5373,6 +5508,41 @@
           "projectId"
         ]
       },
+      "AuditAction": {
+        "type": "string",
+        "enum": [
+          "create",
+          "update",
+          "delete"
+        ]
+      },
+      "PaginatedResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of matches across all pages"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
       "CreateProjectDto": {
         "type": "object",
         "properties": {
@@ -5435,33 +5605,6 @@
           "regionsCount",
           "blocksCount",
           "parcelsCount"
-        ]
-      },
-      "PaginatedResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "total": {
-            "type": "number",
-            "description": "Total number of matches across all pages"
-          },
-          "page": {
-            "type": "number"
-          },
-          "limit": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "page",
-          "limit"
         ]
       },
       "UpdateProjectDto": {
@@ -7199,7 +7342,7 @@
           },
           "ownershipsCount": {
             "type": "integer",
-            "description": "Number of owners holding a share. Only present in list responses"
+            "description": "Number of owners holding a share"
           },
           "boundary": {
             "nullable": true,
@@ -7243,6 +7386,7 @@
           "regionOccupancyPct",
           "createdAt",
           "updatedAt",
+          "ownershipsCount",
           "boundary",
           "project",
           "region",
@@ -7765,6 +7909,13 @@
               }
             ]
           },
+          "target": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Target"
+              }
+            ]
+          },
           "description": {
             "type": "string"
           },
@@ -7776,6 +7927,7 @@
         "required": [
           "resource",
           "action",
+          "target",
           "description",
           "projectAssignable"
         ]

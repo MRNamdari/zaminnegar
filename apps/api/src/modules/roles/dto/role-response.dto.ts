@@ -49,7 +49,7 @@ export class RoleResponseDto {
   static from(role: Role): RoleResponseDto {
     return plainToInstance(
       RoleResponseDto,
-      { ...role, permissions: (role.permissions ?? []).map(({ resource, action }) => ({ resource, action })) },
+      { ...role, permissions: (role.permissions ?? []).map(({ resource, action, target }) => ({ resource, action, target })) },
       { excludeExtraneousValues: true },
     );
   }

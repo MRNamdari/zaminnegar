@@ -15,9 +15,10 @@ export class ListRegionParcelsHandler implements IQueryHandler<
 
   async execute({
     regionId,
+    scope,
   }: ListRegionParcelsQuery): Promise<Region | null> {
     if (!(await this.regions.findById(regionId)))
       throw new RegionNotFoundError(regionId);
-    return this.regions.findByIdWithParcels(regionId);
+    return this.regions.findByIdWithParcels(regionId, scope);
   }
-}
+}

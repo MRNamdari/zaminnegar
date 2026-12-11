@@ -1,4 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { AccessPolicyService, projectAttributes } from '../../auth/abilities/access-policy.service';
+import { Action, Resource } from '../../auth/permissions';
 import { DataSource } from 'typeorm';
 import { ProjectMismatchError } from '@/common/errors/project-mismatch.error';
 import { exceedsFullOwnership, remainingShare } from '@/common/utils/share';
@@ -22,9 +24,10 @@ export class AssignOwnerHandler implements ICommandHandler<
     private readonly parcels: ParcelRepository,
     private readonly owners: OwnerRepository,
     private readonly ownerships: ParcelOwnershipRepository,
+    private readonly policy: AccessPolicyService,
   ) {}
 
-  execute({ parcelId, dto }: AssignOwnerCommand): Promise<ParcelOwnership> {
+  execute({ actor, parcelId, dto }: AssignOwnerCommand): Promise<ParcelOwnership> {
     return this.dataSource.transaction(async (manager) => {
       // The row lock serializes concurrent share changes on the same parcel.
       const parcel = await this.parcels.findByIdForUpdate(parcelId, manager);
@@ -34,6 +37,13 @@ export class AssignOwnerHandler implements ICommandHandler<
       if (!owner) throw new OwnerNotFoundError(dto.ownerId);
       if (owner.projectId !== parcel.projectId)
         throw new ProjectMismatchError('owner', owner.id);
+      // Whether the share relates to the caller depends on the owner it is for, so it is checked here, not at the edge.
+      this.policy.assertCan(
+        actor,
+        Action.create,
+        Resource.ownership,
+        projectAttributes(Resource.ownership, parcel.projectId, owner.userId === actor.user.id),
+      );
 
       if (await this.ownerships.find(parcelId, dto.ownerId, manager)) {
         throw new OwnerAlreadyAssignedError(parcelId, dto.ownerId);

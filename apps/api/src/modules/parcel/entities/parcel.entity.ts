@@ -12,7 +12,7 @@ import {
   Unique,
   VirtualColumn,
 } from 'typeorm';
-import { TimestampedEntity } from '@/common/base/timestamped.entity';
+import { AuditedEntity } from '@/common/base/audited.entity';
 import { ParcelStatus } from '@/common/enums/parcel-status.enum';
 import { IParcel } from '@/common/interfaces/parcel.interface';
 import { effectiveAreaSql } from '@/common/utils/effective-area';
@@ -24,6 +24,7 @@ import { Region } from '@/modules/region/entities/region.entity';
 import { ParcelOwnership } from './parcel-ownership.entity';
 
 @Entity({ name: 'parcels' })
+@Index('ix_parcels__created_by', ['createdById'])
 @Unique('uq_parcels__project_id_name', ['projectId', 'name'])
 @Index('ix_parcels__project_id_status', ['projectId', 'status'])
 @Index('ix_parcels__region_id', ['regionId'])
@@ -40,7 +41,7 @@ import { ParcelOwnership } from './parcel-ownership.entity';
   'ck_parcels__block_occupancy_pct_iff_block_id',
   '("block_id" IS NULL) = ("block_occupancy_pct" IS NULL)',
 )
-export class Parcel extends TimestampedEntity implements IParcel {
+export class Parcel extends AuditedEntity implements IParcel {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_parcels',

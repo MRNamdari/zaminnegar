@@ -1,5 +1,6 @@
 import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { AccessPolicyService } from '@/modules/auth/abilities/access-policy.service';
+import { RecordAccessService } from '@/modules/auth/access/record-access.service';
 import { Action } from '@/modules/auth/permissions';
 import { DeleteBlockCommand } from '@/modules/block/commands/delete-block.command';
 import { DeleteParcelCommand } from '@/modules/parcel/commands/delete-parcel.command';
@@ -18,12 +19,14 @@ export class DeleteMapFeatureHandler implements ICommandHandler<
     private readonly commands: CommandBus,
     private readonly map: MapRepository,
     private readonly auth: AccessPolicyService,
+    private readonly records: RecordAccessService,
   ) {}
 
   async execute({ id, principal }: DeleteMapFeatureCommand): Promise<void> {
     const { level } = await locateAuthorized(
       this.map,
       this.auth,
+      this.records,
       principal,
       id,
       Action.delete,

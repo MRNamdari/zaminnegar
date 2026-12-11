@@ -50,7 +50,7 @@ export class CreateMapFeatureHandler implements ICommandHandler<
       principal,
       Action.create,
       resource,
-      projectAttributes(resource, projectId),
+      this.auth.newRecordAttributes(resource, projectId),
     );
 
     const { id } = await this.create(dto, projectId);

@@ -94,9 +94,14 @@ export namespace Schemas {
     | "document"
     | "member"
     | "role"
-    | "user";
+    | "user"
+    | "audit";
   export type Action = "create" | "read" | "update" | "delete" | "invite" | "manage";
-  export type PermissionDto = { resource: Resource; action: Action };
+  /**
+   * Which records: those that relate to the caller (`own`), those that do not (`others`), or all (`any`)
+   */
+  export type Target = "own" | "others" | "any";
+  export type PermissionDto = { resource: Resource; action: Action; target: Target };
   export type CurrentRoleAssignmentDto = {
     scope: RoleScope;
     /**
@@ -181,6 +186,16 @@ export namespace Schemas {
     projectId: string;
   };
   export type ActiveProjectResponseDto = { projectId: string };
+  export type AuditAction = "create" | "update" | "delete";
+  export type PaginatedResponseDto = {
+    items: Array<Record<string, unknown>>;
+    /**
+     * Total number of matches across all pages
+     */
+    total: number;
+    page: number;
+    limit: number;
+  };
   export type CreateProjectDto = { name: string; description?: string };
   export type ProjectResponseDto = {
     id: string;
@@ -621,9 +636,9 @@ export namespace Schemas {
     createdAt: Date;
     updatedAt: Date;
     /**
-     * Number of owners holding a share. Only present in list responses
+     * Number of owners holding a share
      */
-    ownershipsCount?: number;
+    ownershipsCount: number;
     boundary: (BoundaryResponseDto & (Record<string, unknown> | null)) | null;
     project: ProjectResponseDto;
     region: RegionResponseDto;
@@ -784,6 +799,7 @@ export namespace Schemas {
   export type PermissionDefinitionResponseDto = {
     resource: Resource;
     action: Action;
+    target: Target;
     description: string;
     /**
      * False when only a system role may hold the permission
@@ -1020,6 +1036,29 @@ export namespace Endpoints {
       403: Schemas.ErrorResponseDto;
       404: Schemas.ErrorResponseDto;
     };
+  };
+  /**
+   * Newest first. Which entries you see follows your `audit:read` permission: `any` (system roles) all of them, `others` those of other users in your projects, `own` the changes you made. Entries of records that belong to no project (accounts) are visible to system roles only.
+   */
+  export type get_AuditController_list = {
+    method: "GET";
+    path: "/audit-logs";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{
+        page: number;
+        limit: number;
+        projectId: string;
+        tableName: string;
+        recordId: string;
+        actorId: string;
+        action: Schemas.AuditAction;
+        from: Date;
+        to: Date;
+      }>;
+    };
+    responses: { 200: Schemas.PaginatedResponseDto };
   };
   export type post_ProjectController_create = {
     method: "POST";
@@ -1948,6 +1987,7 @@ export type EndpointByMethod = {
   };
   get: {
     "/auth/me": Endpoints.get_AuthController_me;
+    "/audit-logs": Endpoints.get_AuditController_list;
     "/projects": Endpoints.get_ProjectController_list;
     "/projects/{id}": Endpoints.get_ProjectController_get;
     "/project/members": Endpoints.get_UserRoleAssignmentsController_list;

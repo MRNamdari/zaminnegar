@@ -123,7 +123,7 @@ export class UserRoleAssignmentService {
 
   permissionsOf(role: Role): PermissionRef[] {
     return (role.permissions ?? []).flatMap(
-      (p) => parsePermission(p.resource, p.action) ?? [],
+      (p) => parsePermission(p.resource, p.action, p.target) ?? [],
     );
   }
 

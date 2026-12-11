@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { BaseRepository } from '../../../common/base/base.repository';
-import { applyProjectScope } from '../../../common/utils/project-scope';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 import {
   escapeLike,
   paginate,
@@ -13,7 +13,10 @@ import { Project } from '../entities/project.entity';
 
 @Injectable()
 export class ProjectRepository extends BaseRepository<Project> {
-  constructor(@InjectRepository(Project) repository: Repository<Project>) {
+  constructor(
+    @InjectRepository(Project) repository: Repository<Project>,
+    private readonly scopes: QueryScopeService,
+  ) {
     super(repository);
   }
 
@@ -23,7 +26,7 @@ export class ProjectRepository extends BaseRepository<Project> {
 
   findPage(
     query: ProjectQueryDto,
-    projectScope: string[] | null = null,
+    scope: QueryScope,
   ): Promise<PaginatedResult<Project>> {
     const qb = this.repository
       .createQueryBuilder('project')
@@ -39,7 +42,7 @@ export class ProjectRepository extends BaseRepository<Project> {
       .leftJoin('project.owners', 'owner')
       .addSelect('owner')
       .loadRelationCountAndMap('project.ownersCount', 'project.owners');
-    applyProjectScope(qb, 'project.id', projectScope);
+    this.scopes.apply(qb, scope, 'project');
     if (query.search) {
       qb.andWhere(`project.name ILIKE :search ESCAPE '\\'`, {
         search: `%${escapeLike(query.search)}%`,

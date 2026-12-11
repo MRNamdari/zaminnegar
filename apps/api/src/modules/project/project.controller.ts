@@ -1,3 +1,4 @@
+import type { QueryScope } from '../auth/access/query-scope';
 import {
   Body,
   Controller,
@@ -22,7 +23,7 @@ import {
 import {
   ApiSessionAuth,
   CurrentPrincipal,
-  ProjectScope,
+  AccessScope,
   RequirePermission,
 } from '../auth/decorators/access.decorators';
 import type { Principal } from '../auth/auth.types';
@@ -70,12 +71,12 @@ export class ProjectController {
   @ApiPaginatedResponse(ProjectResponseDto)
   async list(
     @Query() query: ProjectQueryDto,
-    @ProjectScope() projectScope: string[] | null,
+    @AccessScope() scope: QueryScope,
   ): Promise<PaginatedResponseDto<ProjectResponseDto>> {
     const result = await this.queryBus.execute<
       ListProjectsQuery,
       PaginatedResult<Project>
-    >(new ListProjectsQuery(query, projectScope));
+    >(new ListProjectsQuery(query, scope));
     return PaginatedResponseDto.of(result, ProjectResponseDto.from);
   }
 

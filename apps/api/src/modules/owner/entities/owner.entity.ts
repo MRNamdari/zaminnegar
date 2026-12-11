@@ -9,7 +9,7 @@ import {
   Relation,
   VirtualColumn,
 } from 'typeorm';
-import { TimestampedEntity } from '@/common/base/timestamped.entity';
+import { AuditedEntity } from '@/common/base/audited.entity';
 import { IOwner } from '@/common/interfaces/owner.interface';
 import { ParcelOwnership } from '@/modules/parcel/entities/parcel-ownership.entity';
 import { Project } from '@/modules/project/entities/project.entity';
@@ -18,6 +18,7 @@ import { OwnerType } from '@/common/enums/owner-type.enum';
 import { User } from '@/modules/users/entities/user.entity';
 
 @Entity({ name: 'owners' })
+@Index('ix_owners__created_by', ['createdById'])
 @Index('ix_owners__project_id', ['projectId'])
 @Index('ix_owners__project_id_name', ['projectId', 'name'])
 @Index('ix_owners__user_id', ['userId'])
@@ -30,7 +31,7 @@ import { User } from '@/modules/users/entities/user.entity';
  * read-only columns that select from `users`. A person that owns land in several projects has one account and one
  * owner record per project.
  */
-export class Owner extends TimestampedEntity implements IOwner {
+export class Owner extends AuditedEntity implements IOwner {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_owners',

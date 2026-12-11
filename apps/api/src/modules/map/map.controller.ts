@@ -23,7 +23,6 @@ import {
   ApiSessionAuth,
   AuthenticatedOnly,
   CurrentPrincipal,
-  ProjectScope,
   RequirePermission,
 } from '../auth/decorators/access.decorators';
 import { ApiErrorResponse } from '../auth/decorators/api-error-responses.decorator';
@@ -54,11 +53,10 @@ export class MapController {
   @ApiOkResponse({ type: MapFeaturesResponseDto })
   getFeatures(
     @Query() query: MapFeaturesQueryDto,
-    @ProjectScope() projectScope: string[] | null,
     @CurrentPrincipal() principal: Principal,
   ): Promise<MapFeaturesResponseDto> {
     return this.queryBus.execute(
-      new GetMapFeaturesQuery(query, projectScope, principal),
+      new GetMapFeaturesQuery(query, principal),
     );
   }
 

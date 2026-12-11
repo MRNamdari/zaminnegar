@@ -3,7 +3,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Boundary } from '../boundary/entities/boundary.entity';
 import { BoundaryRepository } from '../boundary/repositories/boundary.repository';
 import { Parcel } from '../parcel/entities/parcel.entity';
-import { ParcelQueryScopeAdapter } from '../parcel/repositories/parcel-query-scope.adapter';
 import { ParcelRepository } from '../parcel/repositories/parcel.repository';
 import { BoundaryGeometryService } from './services/boundary-geometry.service';
 import { SpatialRulesService } from './services/spatial-rules.service';
@@ -14,7 +13,6 @@ import { SpatialRulesService } from './services/spatial-rules.service';
   providers: [
     BoundaryRepository,
     ParcelRepository,
-    ParcelQueryScopeAdapter,
     SpatialRulesService,
     BoundaryGeometryService,
   ],

@@ -1,5 +1,5 @@
 import { Entity, JoinColumn, ManyToOne, PrimaryColumn, Relation } from 'typeorm';
-import { Action, Resource } from '../../auth/permissions';
+import { Action, Resource, Target } from '../../auth/permissions';
 import { Permission } from './permission.entity';
 import { Role } from './role.entity';
 
@@ -13,6 +13,15 @@ export class RolePermission {
 
   @PrimaryColumn({ type: 'varchar', length: 50, name: 'action', primaryKeyConstraintName: 'pk_role_permissions' })
   action!: Action;
+
+  @PrimaryColumn({
+    type: 'enum',
+    enum: Target,
+    enumName: 'permission_target',
+    name: 'target',
+    primaryKeyConstraintName: 'pk_role_permissions',
+  })
+  target!: Target;
 
   @ManyToOne(() => Role, (role) => role.permissions, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({
@@ -32,6 +41,11 @@ export class RolePermission {
     {
       name: 'action',
       referencedColumnName: 'action',
+      foreignKeyConstraintName: 'fk_role_permissions__resource_action__permissions',
+    },
+    {
+      name: 'target',
+      referencedColumnName: 'target',
       foreignKeyConstraintName: 'fk_role_permissions__resource_action__permissions',
     },
   ])

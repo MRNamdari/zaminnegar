@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { DataSource } from 'typeorm';
-import { AccessPolicyService, projectAttributes } from '../../auth/abilities/access-policy.service';
+import { AccessPolicyService } from '../../auth/abilities/access-policy.service';
 import type { Role } from '../entities/role.entity';
 import { RoleNameTakenError } from '../../auth/errors/role-name-taken.error';
 import { Action, Resource, RoleScope } from '../../auth/permissions';
@@ -21,7 +21,7 @@ export class CreateProjectRoleHandler implements ICommandHandler<CreateProjectRo
   ) {}
 
   async execute({ actor, projectId, dto }: CreateProjectRoleCommand): Promise<Role> {
-    this.policy.assertCan(actor, Action.create, Resource.role, projectAttributes(Resource.role, projectId));
+    this.policy.assertCanCreate(actor, Resource.role, projectId);
 
     return this.dataSource.transaction(async (manager) => {
       if (!(await this.assignments.lockProject(projectId, manager))) throw new ProjectNotFoundError(projectId);

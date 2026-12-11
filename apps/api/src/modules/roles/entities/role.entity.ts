@@ -1,5 +1,5 @@
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Relation } from 'typeorm';
-import { TimestampedEntity } from '../../../common/base/timestamped.entity';
+import { AuditedEntity } from '../../../common/base/audited.entity';
 import { Project } from '../../project/entities/project.entity';
 import { RoleScope } from '../../auth/permissions';
 import { RolePermission } from './role-permission.entity';
@@ -9,11 +9,12 @@ import { RolePermission } from './role-permission.entity';
  * one project (`project_id`) and are deleted with it, so a project's roles can never leak into another project.
  */
 @Entity({ name: 'roles' })
+@Index('ix_roles__created_by', ['createdById'])
 @Index('uq_roles__name_predefined', ['name'], { unique: true, where: '"project_id" IS NULL' })
 @Index('uq_roles__project_id_name', ['projectId', 'name'], { unique: true, where: '"project_id" IS NOT NULL' })
 @Index('ix_roles__project_id', ['projectId'])
 @Check('ck_roles__custom_roles_are_project_scoped', `"project_id" IS NULL OR ("scope" = 'project' AND NOT "is_system")`)
-export class Role extends TimestampedEntity {
+export class Role extends AuditedEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id', primaryKeyConstraintName: 'pk_roles' })
   id!: string;
 

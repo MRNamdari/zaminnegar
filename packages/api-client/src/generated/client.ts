@@ -136,13 +136,19 @@ export const Resource = z.enum([
   "member",
   "role",
   "user",
+  "audit",
 ]);
 
 export type Action = __TypedOpenapi.Schemas.Action;
 export const Action = z.enum(["create", "read", "update", "delete", "invite", "manage"]);
 
+export type Target = __TypedOpenapi.Schemas.Target;
+export const Target = z
+  .enum(["own", "others", "any"])
+  .describe("Which records: those that relate to the caller (`own`), those that do not (`others`), or all (`any`)");
+
 export type PermissionDto = __TypedOpenapi.Schemas.PermissionDto;
-export const PermissionDto = z.strictObject({ resource: Resource, action: Action });
+export const PermissionDto = z.strictObject({ resource: Resource, action: Action, target: Target });
 
 export type CurrentRoleAssignmentDto = __TypedOpenapi.Schemas.CurrentRoleAssignmentDto;
 export const CurrentRoleAssignmentDto = z.strictObject({
@@ -230,6 +236,17 @@ export const SetActiveProjectDto = z.strictObject({
 
 export type ActiveProjectResponseDto = __TypedOpenapi.Schemas.ActiveProjectResponseDto;
 export const ActiveProjectResponseDto = z.strictObject({ projectId: z.uuid() });
+
+export type AuditAction = __TypedOpenapi.Schemas.AuditAction;
+export const AuditAction = z.enum(["create", "update", "delete"]);
+
+export type PaginatedResponseDto = __TypedOpenapi.Schemas.PaginatedResponseDto;
+export const PaginatedResponseDto = z.strictObject({
+  items: z.array(z.record(z.string(), z.unknown())),
+  total: z.number().describe("Total number of matches across all pages"),
+  page: z.number(),
+  limit: z.number(),
+});
 
 export type CreateProjectDto = __TypedOpenapi.Schemas.CreateProjectDto;
 export const CreateProjectDto = z.strictObject({
@@ -872,11 +889,7 @@ export const ParcelDetailResponseDto = z.strictObject({
     if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
     return d;
   }),
-  ownershipsCount: z
-    .number()
-    .int()
-    .describe("Number of owners holding a share. Only present in list responses")
-    .optional(),
+  ownershipsCount: z.number().int().describe("Number of owners holding a share"),
   boundary: BoundaryResponseDto.and(z.record(z.string(), z.unknown()).nullable()).nullable(),
   project: ProjectResponseDto,
   region: RegionResponseDto,
@@ -1121,6 +1134,7 @@ export type PermissionDefinitionResponseDto = __TypedOpenapi.Schemas.PermissionD
 export const PermissionDefinitionResponseDto = z.strictObject({
   resource: Resource,
   action: Action,
+  target: Target,
   description: z.string(),
   projectAssignable: z.boolean().describe("False when only a system role may hold the permission"),
 });
@@ -1402,6 +1416,39 @@ export const put_ActiveProjectController_setActiveProject = {
     403: ErrorResponseDto,
     404: ErrorResponseDto,
   },
+};
+
+export type get_AuditController_list = __TypedOpenapi.Endpoints.get_AuditController_list;
+export const get_AuditController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/audit-logs"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z
+      .strictObject({
+        page: z.coerce.number().min(1).default(1),
+        limit: z.coerce.number().min(1).max(100).default(20),
+        projectId: z.uuid(),
+        tableName: z.string(),
+        recordId: z.string(),
+        actorId: z.uuid(),
+        action: AuditAction,
+        from: z.iso.datetime().transform((s) => {
+          const d = new Date(s);
+          if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+          return d;
+        }),
+        to: z.iso.datetime().transform((s) => {
+          const d = new Date(s);
+          if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+          return d;
+        }),
+      })
+      .partial()
+      .optional(),
+  },
+  responses: { 200: PaginatedResponseDto },
 };
 
 export type post_ProjectController_create = __TypedOpenapi.Endpoints.post_ProjectController_create;
@@ -2422,6 +2469,7 @@ export const EndpointByMethod = {
   },
   get: {
     "/auth/me": get_AuthController_me,
+    "/audit-logs": get_AuditController_list,
     "/projects": get_ProjectController_list,
     "/projects/{id}": get_ProjectController_get,
     "/project/members": get_UserRoleAssignmentsController_list,
@@ -2528,6 +2576,19 @@ export type EndpointParameterStyles = Partial<
 /** OpenAPI parameter styles used by the built-in encoders. */
 export const endpointParameterStyles = {
   get: {
+    "/audit-logs": {
+      query: {
+        page: { style: "form", explode: true, allowReserved: false },
+        limit: { style: "form", explode: true, allowReserved: false },
+        projectId: { style: "form", explode: true, allowReserved: false },
+        tableName: { style: "form", explode: true, allowReserved: false },
+        recordId: { style: "form", explode: true, allowReserved: false },
+        actorId: { style: "form", explode: true, allowReserved: false },
+        action: { style: "form", explode: true, allowReserved: false },
+        from: { style: "form", explode: true, allowReserved: false },
+        to: { style: "form", explode: true, allowReserved: false },
+      },
+    },
     "/projects": {
       query: {
         page: { style: "form", explode: true, allowReserved: false },

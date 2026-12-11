@@ -6,11 +6,14 @@ import { Boundary } from '../entities/boundary.entity';
 import { BaseRepository } from '@/common/base/base.repository';
 import { BoundaryUsage, FeatureKind } from '@/common/interfaces/boundary-usage.interface';
 import { PaginatedResult, escapeLike, paginate } from '@/common/utils/paginate';
-import { applyProjectScope } from '@/common/utils/project-scope';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 
 @Injectable()
 export class BoundaryRepository extends BaseRepository<Boundary> {
-  constructor(@InjectRepository(Boundary) repository: Repository<Boundary>) {
+  constructor(
+    @InjectRepository(Boundary) repository: Repository<Boundary>,
+    private readonly scopes: QueryScopeService,
+  ) {
     super(repository);
   }
 
@@ -23,9 +26,9 @@ export class BoundaryRepository extends BaseRepository<Boundary> {
     return (await this.findById(saved.id, manager)) as Boundary;
   }
 
-  findPage(query: BoundaryQueryDto, projectScope: string[] | null = null): Promise<PaginatedResult<Boundary>> {
+  findPage(query: BoundaryQueryDto, scope: QueryScope): Promise<PaginatedResult<Boundary>> {
     const qb = this.repository.createQueryBuilder('boundary');
-    applyProjectScope(qb, 'boundary.projectId', projectScope);
+    this.scopes.apply(qb, scope, 'boundary');
     if (query.projectId) qb.andWhere('boundary.projectId = :projectId', { projectId: query.projectId });
     if (query.search) {
       qb.andWhere(`boundary.name ILIKE :search ESCAPE '\\'`, { search: `%${escapeLike(query.search)}%` });

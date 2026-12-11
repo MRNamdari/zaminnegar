@@ -3,6 +3,7 @@ import { BlockStatus } from '@/common/enums/block-status.enum';
 import { ParcelStatus } from '@/common/enums/parcel-status.enum';
 import { RegionStatus } from '@/common/enums/region-status.enum';
 import { AccessPolicyService } from '@/modules/auth/abilities/access-policy.service';
+import { RecordAccessService } from '@/modules/auth/access/record-access.service';
 import { Action } from '@/modules/auth/permissions';
 import { UpdateBlockCommand } from '@/modules/block/commands/update-block.command';
 import { Block } from '@/modules/block/entities/block.entity';
@@ -28,6 +29,7 @@ export class UpdateMapFeatureHandler implements ICommandHandler<
     private readonly commands: CommandBus,
     private readonly map: MapRepository,
     private readonly auth: AccessPolicyService,
+    private readonly records: RecordAccessService,
   ) {}
 
   async execute({
@@ -38,6 +40,7 @@ export class UpdateMapFeatureHandler implements ICommandHandler<
     const { level } = await locateAuthorized(
       this.map,
       this.auth,
+      this.records,
       principal,
       id,
       Action.update,

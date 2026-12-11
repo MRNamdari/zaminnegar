@@ -1,21 +1,15 @@
 import { createMongoAbility, type MongoQuery } from '@casl/ability';
 import { Injectable } from '@nestjs/common';
-import type { Principal, PrincipalRoleAssignment } from '../auth.types';
+import { ResourceAccessRegistry } from '../access/resource-access';
+import { grantsOf, type AccessGrant } from '../access/grants';
+import type { Principal } from '../auth.types';
+import { Resource, RoleScope, Target } from '../permissions';
 import {
-  Action,
-  permissionKey,
-  ProjectRoleName,
-  Resource,
-  RoleScope,
-  type PermissionRef,
-} from '../permissions';
-import {
-  ownerRecordConditions,
   PROJECT_FIELD_POLICY,
   SYSTEM_FIELD_POLICY,
-  USER_PROFILE_FIELDS,
   type AppAbility,
   type AppRule,
+  type FieldPolicy,
 } from './app-ability';
 
 /** Conditions that pin a rule to a set of projects. For a `project` record the project is the record itself. */
@@ -29,115 +23,58 @@ export function projectConditions(
 }
 
 /**
- * The single place that turns a principal into authorization rules.
+ * The single place that turns a principal into authorization rules, one rule per grant (see `grantsOf`):
  *
- *   system level   unconditional rules: the system assignment applies to every project (and to system-only resources)
- *   project level  every rule is pinned to the projects of the assignments that grant it, so a role held in one
- *                  project says nothing about any other
- *   owner role     the predefined `owner` role is project level too, but each of its rules is narrowed to the
- *                  holder's own records (see `ownerRecordConditions`)
- *   own records    built in, not stored: everyone may read their own account, edit its profile fields (not its
- *                  status or system role), read their own role assignment and leave a project
+ *   project  a grant held in projects is pinned to those projects; a system-level grant applies everywhere
+ *   target   `own` matches records with `isOwn: true`, `others` records with `isOwn: false`, `any` both
+ *   state    the definition of a resource may narrow `own` grants further (own documents are editable until approved)
  *
- * Nothing here is derived from request input.
+ * Nothing here is derived from request input, and there are no built-in rules: what everyone may do with their
+ * own account or membership is granted by the stored permissions of the system role `user`.
  */
 @Injectable()
 export class AbilityFactory {
+  constructor(private readonly registry: ResourceAccessRegistry) {}
+
   build(principal: Principal): AppAbility {
-    const rules: AppRule[] = [];
-    const userId = principal.user.id;
-
-    // action -> projects where the same permission is held, so each permission becomes one rule
-    const byPermission = new Map<
-      string,
-      { permission: PermissionRef; projectIds: string[] }
-    >();
-    for (const assignment of principal.assignments) {
-      if (assignment.scope === RoleScope.system) {
-        for (const permission of assignment.permissions) {
-          rules.push(this.rule(permission, null, SYSTEM_FIELD_POLICY));
-        }
-        continue;
-      }
-      if (assignment.projectId === null) continue; // a project assignment without a project is malformed: grants nothing
-
-      if (this.isOwnerRole(assignment)) {
-        rules.push(...this.ownerRules(assignment, assignment.projectId, userId));
-        continue;
-      }
-      for (const permission of assignment.permissions) {
-        const key = permissionKey(permission);
-        const entry = byPermission.get(key) ?? { permission, projectIds: [] };
-        entry.projectIds.push(assignment.projectId);
-        byPermission.set(key, entry);
-      }
-    }
-    for (const { permission, projectIds } of byPermission.values()) {
-      rules.push(this.rule(permission, projectIds, PROJECT_FIELD_POLICY));
-    }
-
-    rules.push(
-      {
-        action: Action.read,
-        subject: Resource.user,
-        conditions: { id: userId },
-      },
-      {
-        action: Action.update,
-        subject: Resource.user,
-        fields: [...USER_PROFILE_FIELDS],
-        conditions: { id: userId },
-      },
-      { action: Action.read, subject: Resource.member, conditions: { userId } },
-      {
-        action: Action.delete,
-        subject: Resource.member,
-        conditions: { userId },
-      },
+    const systemGrants = new Set(
+      principal.assignments
+        .filter((assignment) => assignment.scope === RoleScope.system)
+        .flatMap((assignment) =>
+          assignment.permissions.map(
+            (p) => `${p.resource}:${p.action}:${p.target}`,
+          ),
+        ),
     );
-
+    const rules = grantsOf(principal).map((grant) =>
+      this.rule(
+        grant,
+        grant.projectIds === null &&
+          systemGrants.has(`${grant.resource}:${grant.action}:${grant.target}`)
+          ? SYSTEM_FIELD_POLICY
+          : PROJECT_FIELD_POLICY,
+      ),
+    );
     return createMongoAbility<AppAbility>(rules);
   }
 
-  private isOwnerRole({ role }: PrincipalRoleAssignment): boolean {
-    return role.name === ProjectRoleName.owner && role.isSystem;
-  }
+  private rule(grant: AccessGrant, fieldPolicy: FieldPolicy): AppRule {
+    const { resource, action, target, projectIds } = grant;
+    const conditions: Record<string, unknown> = {};
+    if (projectIds) Object.assign(conditions, projectConditions(resource, projectIds));
+    if (target === Target.own) conditions.isOwn = true;
+    if (target === Target.others) conditions.isOwn = false;
+    if (target === Target.own)
+      Object.assign(conditions, this.registry.get(resource)?.ownConditions?.[action]);
 
-  /** The rules of the `owner` role in one project: the role's permissions, each narrowed to the holder's own records. */
-  private ownerRules(
-    assignment: PrincipalRoleAssignment,
-    projectId: string,
-    userId: string,
-  ): AppRule[] {
-    return assignment.permissions.flatMap((permission): AppRule[] => {
-      const own = ownerRecordConditions(permission, userId);
-      if (!own) return [];
-      return [
-        {
-          action: permission.action,
-          subject: permission.resource,
-          conditions: {
-            ...projectConditions(permission.resource, [projectId]),
-            ...own,
-          },
-        },
-      ];
-    });
-  }
-
-  private rule(
-    { resource, action }: PermissionRef,
-    projectIds: readonly string[] | null,
-    fieldPolicy: Readonly<Record<string, readonly string[]>>,
-  ): AppRule {
-    const fields = fieldPolicy[permissionKey({ resource, action })];
+    const fields =
+      fieldPolicy[`${resource}:${action}:${target}`] ??
+      fieldPolicy[`${resource}:${action}`];
     return {
       action,
       subject: resource,
       ...(fields ? { fields: [...fields] } : {}),
-      ...(projectIds
-        ? { conditions: projectConditions(resource, projectIds) }
-        : {}),
+      ...(Object.keys(conditions).length > 0 ? { conditions: conditions as MongoQuery } : {}),
     };
   }
 }

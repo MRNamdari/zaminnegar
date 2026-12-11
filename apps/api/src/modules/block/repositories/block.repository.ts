@@ -7,13 +7,16 @@ import {
   paginate,
   PaginatedResult,
 } from '../../../common/utils/paginate';
-import { applyProjectScope } from '../../../common/utils/project-scope';
+import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
 import { BlockQueryDto } from '../dto/block-query.dto';
 import { Block } from '../entities/block.entity';
 
 @Injectable()
 export class BlockRepository extends BaseRepository<Block> {
-  constructor(@InjectRepository(Block) repository: Repository<Block>) {
+  constructor(
+    @InjectRepository(Block) repository: Repository<Block>,
+    private readonly scopes: QueryScopeService,
+  ) {
     super(repository);
   }
 
@@ -34,34 +37,49 @@ export class BlockRepository extends BaseRepository<Block> {
       relations: { boundary: true },
     });
   }
+  /** A block with the parcels `parcelScope` allows (and their boundaries). */
   findByIdWithParcels(
     id: string,
+    parcelScope: QueryScope,
     manager?: EntityManager,
   ): Promise<Block | null> {
-    return this.repo(manager).findOne({
-      where: { id },
-      relations: { parcels: {boundary: true} },
-    });
+    const parcels = this.scopes.condition(parcelScope, 'parcel');
+    return this.repo(manager)
+      .createQueryBuilder('block')
+      .leftJoinAndSelect('block.parcels', 'parcel', parcels.sql, parcels.params)
+      .leftJoinAndSelect('parcel.boundary', 'boundary')
+      .where('block.id = :id', { id })
+      .getOne();
   }
 
-  /** Every relation of a block: project, region, boundary and parcels (ordered by name). */
-  findDetailById(id: string, manager?: EntityManager): Promise<Block | null> {
-    return this.repo(manager).findOne({
-      where: { id },
-      relations: { project: true, region: true, boundary: true, parcels: {boundary: true} },
-      order: { parcels: { name: 'ASC' } },
-    });
+  /** Every relation of a block: project, region, boundary and the parcels `parcelScope` allows (ordered by name). */
+  findDetailById(
+    id: string,
+    parcelScope: QueryScope,
+    manager?: EntityManager,
+  ): Promise<Block | null> {
+    const parcels = this.scopes.condition(parcelScope, 'parcel');
+    return this.repo(manager)
+      .createQueryBuilder('block')
+      .leftJoinAndSelect('block.project', 'project')
+      .leftJoinAndSelect('block.region', 'region')
+      .leftJoinAndSelect('block.boundary', 'boundary')
+      .leftJoinAndSelect('block.parcels', 'parcel', parcels.sql, parcels.params)
+      .leftJoinAndSelect('parcel.boundary', 'parcelBoundary')
+      .where('block.id = :id', { id })
+      .orderBy('parcel.name', 'ASC')
+      .getOne();
   }
 
   /** A page of blocks, each with its `region` joined and `parcelsCount` filled in. */
-  async findPage(query: BlockQueryDto, projectScope: string[] | null = null): Promise<PaginatedResult<Block>> {
+  async findPage(query: BlockQueryDto, scope: QueryScope): Promise<PaginatedResult<Block>> {
     const qb = this.repository
       .createQueryBuilder('block')
       .leftJoin('block.region', 'region')
       .addSelect('region')
       .loadRelationCountAndMap('block.parcelsCount', 'block.parcels');
 
-    applyProjectScope(qb, 'block.projectId', projectScope);
+    this.scopes.apply(qb, scope, 'block');
     if (query.projectId)
       qb.andWhere('block.projectId = :projectId', {
         projectId: query.projectId,

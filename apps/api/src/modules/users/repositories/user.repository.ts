@@ -1,3 +1,4 @@
+import { SystemRoleName } from '../../auth/permissions';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
@@ -176,6 +177,16 @@ export class UserRepository extends BaseRepository<User> {
       ],
     );
     if (!created) throw new Error('User was not stored');
+    // The self-service permissions (own account and membership); an owner account is not a general user, which
+    // would also let it create projects.
+    await execute(
+      manager,
+      `INSERT INTO user_role_assignments (user_id, role_id, scope)
+       SELECT $1, id, 'system' FROM roles
+       WHERE name = $2 AND scope = 'system' AND project_id IS NULL AND is_system
+       ON CONFLICT (user_id) WHERE project_id IS NULL DO NOTHING`,
+      [created.id, SystemRoleName.ownerAccount],
+    );
     return created;
   }
 

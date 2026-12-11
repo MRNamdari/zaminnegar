@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { roleAccess } from './role.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { AuthModule } from '../auth/auth.module';
@@ -32,4 +34,8 @@ import { RolePermissionService } from './services/role-permission.service';
     RolePermissionService,
   ],
 })
-export class RolesModule {}
+export class RolesModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(roleAccess);
+  }
+}

@@ -18,7 +18,7 @@
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts",
     "migration:show": "typeorm-ts-node-commonjs migration:show -d src/database/data-source.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --require ts-node/register --test \"src/**/*.spec.ts\""
+    "test": "node --require ts-node/register --require tsconfig-paths/register --test \"src/**/*.spec.ts\""
   },
   "dependencies": {
     "@casl/ability": "^7.1.3",

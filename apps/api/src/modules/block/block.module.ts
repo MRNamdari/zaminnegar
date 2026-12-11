@@ -1,3 +1,5 @@
+import { ResourceAccessRegistry } from '../auth/access/resource-access';
+import { blockAccess } from './block.access';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -18,4 +20,8 @@ import { BlockController } from './block.controller';
   providers: [BlockRepository, RegionRepository, ProjectRepository, ...BlockCommandHandlers, ...BlockQueryHandlers],
   exports: [BlockRepository],
 })
-export class BlockModule {}
+export class BlockModule {
+  constructor(registry: ResourceAccessRegistry) {
+    registry.register(blockAccess);
+  }
+}

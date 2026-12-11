@@ -1,100 +1,92 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { subject } from '@casl/ability';
-import type { Principal, PrincipalRoleAssignment, RoleRef } from '../auth.types';
-import { Action, ProjectRoleName, Resource, RoleScope } from '../permissions';
-import { deriveAssignmentViews } from '../utils/principal-views';
+import type { Principal } from '../auth.types';
+import { Action, ProjectRoleName, Resource, Target } from '../permissions';
+import { OTHER_USER, P1, P2, USER, perm, principal, projectRole, registry, systemRole } from '../testing/principal.fixture';
 import { AbilityFactory } from './ability.factory';
 
-const USER = 'user-1';
-const P1 = 'project-1';
-const P2 = 'project-2';
+const can = (p: Principal, action: Action, resource: Resource, attributes: Record<string, unknown>) =>
+  new AbilityFactory(registry()).build(p).can(action, subject(resource, { ...attributes }));
 
-const role = (name: string, isSystem = true): RoleRef => ({
-  id: `role-${name}`,
-  name,
-  displayName: null,
-  isSystem,
+describe('AbilityFactory targets', () => {
+  const parcelRead = (target: Target) => principal([projectRole(P1, 'r', [perm(Resource.parcel, Action.read, target)])]);
+
+  it('`own` reaches only records that relate to the caller, `others` only the rest, `any` both', () => {
+    const mine = { projectId: P1, isOwn: true };
+    const theirs = { projectId: P1, isOwn: false };
+    assert.ok(can(parcelRead(Target.own), Action.read, Resource.parcel, mine));
+    assert.ok(!can(parcelRead(Target.own), Action.read, Resource.parcel, theirs));
+    assert.ok(!can(parcelRead(Target.others), Action.read, Resource.parcel, mine));
+    assert.ok(can(parcelRead(Target.others), Action.read, Resource.parcel, theirs));
+    for (const attributes of [mine, theirs])
+      assert.ok(can(principal([systemRole('s', [perm(Resource.parcel, Action.read, Target.any)])]), Action.read, Resource.parcel, attributes));
+  });
+
+  it('pins project grants to their project and lets system grants apply everywhere', () => {
+    const own = parcelRead(Target.own);
+    assert.ok(!can(own, Action.read, Resource.parcel, { projectId: P2, isOwn: true }));
+    const system = principal([systemRole('s', [perm(Resource.parcel, Action.read, Target.own)])]);
+    assert.ok(can(system, Action.read, Resource.parcel, { projectId: P2, isOwn: true }));
+  });
+
+  it('fails closed when the relation of the record is not known', () => {
+    for (const target of [Target.own, Target.others])
+      assert.ok(!can(parcelRead(target), Action.read, Resource.parcel, { projectId: P1 }));
+  });
+
+  it('holding own and others together reaches every record of the project', () => {
+    const both = principal([projectRole(P1, 'r', [perm(Resource.parcel, Action.read, Target.own), perm(Resource.parcel, Action.read, Target.others)])]);
+    assert.ok(can(both, Action.read, Resource.parcel, { projectId: P1, isOwn: true }));
+    assert.ok(can(both, Action.read, Resource.parcel, { projectId: P1, isOwn: false }));
+  });
+
+  it('lets the manage wildcard cover every action on the target it names', () => {
+    const p = principal([projectRole(P1, 'r', [perm(Resource.region, Action.manage, Target.any)])]);
+    assert.ok(can(p, Action.delete, Resource.region, { projectId: P1 }));
+    assert.ok(!can(p, Action.delete, Resource.region, { projectId: P2 }));
+  });
 });
-
-function principal(assignments: PrincipalRoleAssignment[]): Principal {
-  return {
-    sessionId: 's',
-    activeProjectId: null,
-    user: { id: USER, username: 'u', phone: '+989123456789', secondaryPhone: null, email: null },
-    assignments,
-    ...deriveAssignmentViews(assignments),
-  };
-}
-
-const ownerAssignment = (projectId: string): PrincipalRoleAssignment => ({
-  scope: RoleScope.project,
-  projectId,
-  role: role(ProjectRoleName.owner),
-  permissions: [
-    { resource: Resource.parcel, action: Action.read },
-    { resource: Resource.ownership, action: Action.read },
-    { resource: Resource.document, action: Action.create },
-    { resource: Resource.document, action: Action.read },
-    { resource: Resource.document, action: Action.update },
-    { resource: Resource.document, action: Action.delete },
-    { resource: Resource.owner, action: Action.delete }, // not part of the owner contract: must grant nothing
-  ],
-});
-
-const can = (p: Principal, action: Action, resource: Resource, attrs: Record<string, unknown>) =>
-  new AbilityFactory().build(p).can(action, subject(resource, { ...attrs }));
 
 describe('AbilityFactory owner role', () => {
-  const p = principal([ownerAssignment(P1)]);
+  const ownerRole = projectRole(P1, ProjectRoleName.owner, [
+    perm(Resource.parcel, Action.read, Target.own),
+    perm(Resource.ownership, Action.read, Target.own),
+    perm(Resource.document, Action.create, Target.own),
+    perm(Resource.document, Action.read, Target.own),
+    perm(Resource.document, Action.update, Target.own),
+    perm(Resource.document, Action.delete, Target.own),
+  ]);
+  const owner = principal([ownerRole]);
 
-  it('reads only parcels and ownerships the holder owns, in the project of the role', () => {
-    assert.ok(can(p, Action.read, Resource.parcel, { projectId: P1, ownerUserIds: [USER, 'x'] }));
-    assert.ok(!can(p, Action.read, Resource.parcel, { projectId: P1, ownerUserIds: ['x'] }));
-    assert.ok(!can(p, Action.read, Resource.parcel, { projectId: P2, ownerUserIds: [USER] }));
-    assert.ok(can(p, Action.read, Resource.ownership, { projectId: P1, ownerUserId: USER }));
-    assert.ok(!can(p, Action.read, Resource.ownership, { projectId: P1, ownerUserId: 'x' }));
+  it('reads its own parcels and shares only, and cannot write them', () => {
+    assert.ok(can(owner, Action.read, Resource.parcel, { projectId: P1, isOwn: true }));
+    assert.ok(!can(owner, Action.read, Resource.parcel, { projectId: P1, isOwn: false }));
+    assert.ok(can(owner, Action.read, Resource.ownership, { projectId: P1, isOwn: true }));
+    assert.ok(!can(owner, Action.update, Resource.parcel, { projectId: P1, isOwn: true }));
   });
 
-  it('cannot write parcels or ownerships', () => {
-    assert.ok(!can(p, Action.update, Resource.parcel, { projectId: P1, ownerUserIds: [USER] }));
-    assert.ok(!can(p, Action.update, Resource.ownership, { projectId: P1, ownerUserId: USER }));
-  });
-
-  it('handles own documents freely until they are approved, then only reads them', () => {
-    const draft = { projectId: P1, ownerUserId: USER, status: 'draft' };
+  it('handles its own documents until they are approved, then only reads them', () => {
+    const draft = { projectId: P1, isOwn: true, status: 'draft' };
     const approved = { ...draft, status: 'approved' };
     for (const action of [Action.create, Action.read, Action.update, Action.delete])
-      assert.ok(can(p, action, Resource.document, draft), action);
-    assert.ok(can(p, Action.read, Resource.document, approved));
+      assert.ok(can(owner, action, Resource.document, draft), action);
+    assert.ok(can(owner, Action.read, Resource.document, approved));
     for (const action of [Action.create, Action.update, Action.delete])
-      assert.ok(!can(p, action, Resource.document, approved), action);
-    assert.ok(!can(p, Action.read, Resource.document, { ...draft, ownerUserId: 'x' }));
-  });
-
-  it('grants nothing for permissions outside the owner contract', () => {
-    assert.ok(!can(p, Action.delete, Resource.owner, { projectId: P1, userId: USER }));
+      assert.ok(!can(owner, action, Resource.document, approved), action);
+    assert.ok(!can(owner, Action.read, Resource.document, { ...draft, isOwn: false }));
   });
 });
 
-describe('AbilityFactory other roles', () => {
-  it('keeps project roles pinned to their project and system roles global', () => {
-    const p = principal([
-      { scope: RoleScope.project, projectId: P1, role: role('manager'), permissions: [{ resource: Resource.parcel, action: Action.read }] },
-      { scope: RoleScope.system, projectId: null, role: role('system_auditor'), permissions: [{ resource: Resource.user, action: Action.read }] },
-    ]);
-    assert.ok(can(p, Action.read, Resource.parcel, { projectId: P1 }));
-    assert.ok(!can(p, Action.read, Resource.parcel, { projectId: P2 }));
-    assert.ok(can(p, Action.read, Resource.user, { id: 'anyone' }));
-  });
+describe('AbilityFactory field policy', () => {
+  const fieldsOf = (p: Principal, action: Action, resource: Resource, attributes: Record<string, unknown>) =>
+    new AbilityFactory(registry()).build(p);
 
-  it('derives the convenience views from the assignments', () => {
-    const views = deriveAssignmentViews([
-      { scope: RoleScope.project, projectId: P1, role: role('manager'), permissions: [] },
-      { scope: RoleScope.system, projectId: null, role: role('user'), permissions: [{ resource: Resource.project, action: Action.create }] },
-    ]);
-    assert.equal(views.systemRole?.name, 'user');
-    assert.equal(views.systemPermissions.length, 1);
-    assert.equal(views.memberships.get(P1)?.role.name, 'manager');
+  it('limits the profile fields a user may change on their own account', () => {
+    const p = principal([systemRole('user', [perm(Resource.user, Action.update, Target.own)])]);
+    const ability = fieldsOf(p, Action.update, Resource.user, {});
+    assert.ok(ability.can(Action.update, subject(Resource.user, { id: USER, isOwn: true }), 'email'));
+    assert.ok(!ability.can(Action.update, subject(Resource.user, { id: USER, isOwn: true }), 'isActive'));
+    assert.ok(!ability.can(Action.update, subject(Resource.user, { id: OTHER_USER, isOwn: false })));
   });
 });

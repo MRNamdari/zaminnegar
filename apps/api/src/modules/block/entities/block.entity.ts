@@ -11,7 +11,7 @@ import {
   Unique,
   VirtualColumn,
 } from 'typeorm';
-import { TimestampedEntity } from '../../../common/base/timestamped.entity';
+import { AuditedEntity } from '../../../common/base/audited.entity';
 import { BlockStatus } from '../../../common/enums/block-status.enum';
 import { IBlock } from '../../../common/interfaces/block.interface';
 import { effectiveAreaSql } from '../../../common/utils/effective-area';
@@ -21,10 +21,11 @@ import { Project } from '../../project/entities/project.entity';
 import { Region } from '../../region/entities/region.entity';
 
 @Entity({ name: 'blocks' })
+@Index('ix_blocks__created_by', ['createdById'])
 @Unique('uq_blocks__region_id_name', ['regionId', 'name'])
 @Index('ix_blocks__project_id', ['projectId'])
 @Index('ix_blocks__region_id_status', ['regionId', 'status'])
-export class Block extends TimestampedEntity implements IBlock {
+export class Block extends AuditedEntity implements IBlock {
   @PrimaryGeneratedColumn('uuid', {
     name: 'id',
     primaryKeyConstraintName: 'pk_blocks',
