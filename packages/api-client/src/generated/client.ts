@@ -185,6 +185,11 @@ export const CurrentUserResponseDto = z.strictObject({
     .describe("The project chosen with PUT /auth/session/project; null until chosen")
     .nullable()
     .describe("The project chosen with PUT /auth/session/project; null until chosen"),
+  ownerId: z
+    .uuid()
+    .describe("The caller's owner record in the active project, if one exists")
+    .nullable()
+    .describe("The caller's owner record in the active project, if one exists"),
   assignments: z
     .array(CurrentRoleAssignmentDto)
     .describe(
@@ -2766,7 +2771,10 @@ export const endpointSecurityRequirements = {
     "/auth/login/otp/verify": [],
     "/auth/login/methods": [],
   },
-  get: { "/tiles/{z}/{x}/{y}": [], "/tiles/elevation/{z}/{x}/{y}": [] },
+  get: {
+    "/tiles/{z}/{x}/{y}": [],
+    "/tiles/elevation/{z}/{x}/{y}": [],
+  },
 } as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }> }>;
 // </EndpointSecurityRequirements>
 

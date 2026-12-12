@@ -38,6 +38,7 @@ export function principal(assignments: PrincipalRoleAssignment[], id = USER): Pr
   return {
     sessionId: 'session-1',
     activeProjectId: null,
+    ownerId: null,
     user: { id, username: 'u', phone: '+989123456789', secondaryPhone: null, email: null },
     assignments,
     ...deriveAssignmentViews(assignments),

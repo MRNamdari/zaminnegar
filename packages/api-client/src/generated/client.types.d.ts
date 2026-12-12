@@ -126,6 +126,10 @@ export namespace Schemas {
      */
     activeProjectId: string | null;
     /**
+     * The caller's owner record in the active project, if one exists
+     */
+    ownerId: string | null;
+    /**
      * Every role the caller holds, in projects and on the system. `systemRole`, `systemPermissions` and `memberships` are views of this list
      */
     assignments: Array<CurrentRoleAssignmentDto>;

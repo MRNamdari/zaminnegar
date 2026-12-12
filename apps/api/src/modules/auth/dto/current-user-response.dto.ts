@@ -39,6 +39,15 @@ export class CurrentUserResponseDto {
   activeProjectId!: string | null;
 
   @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: "The caller's owner record in the active project, if one exists",
+  })
+  @Expose()
+  ownerId!: string | null;
+
+  @ApiProperty({
     type: () => CurrentRoleAssignmentDto,
     isArray: true,
     description:
@@ -73,6 +82,7 @@ export class CurrentUserResponseDto {
       {
         ...principal.user,
         activeProjectId: principal.activeProjectId,
+        ownerId: principal.ownerId,
         assignments: principal.assignments,
         systemRole: principal.systemRole,
         systemPermissions: principal.systemPermissions,

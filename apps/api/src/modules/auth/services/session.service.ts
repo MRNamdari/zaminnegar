@@ -40,6 +40,7 @@ interface SessionRow {
   session_id: string;
   user_id: string;
   active_project_id: string | null;
+  owner_id: string | null;
   since_used: number;
   username: string;
   phone: E164Phone;
@@ -123,10 +124,12 @@ export class SessionService {
     const row = await firstRow<SessionRow>(
       this.dataSource,
       `SELECT s.id AS session_id, s.user_id, s.active_project_id,
+              o.id AS owner_id,
               EXTRACT(EPOCH FROM (now() - s.last_used_at))::float8 AS since_used,
               u.username, u.phone, u.secondary_phone, u.email
        FROM sessions s
        JOIN users u ON u.id = s.user_id
+       LEFT JOIN owners o ON o.project_id = s.active_project_id AND o.user_id = s.user_id
        WHERE (s.token_hash = $1
               OR (s.previous_token_hash = $1 AND s.rotated_at > now() - make_interval(secs => $2)))
          AND s.idle_expires_at > now() AND s.absolute_expires_at > now()
@@ -152,6 +155,7 @@ export class SessionService {
     const principal: Principal = {
       sessionId: row.session_id,
       activeProjectId: row.active_project_id,
+      ownerId: row.owner_id,
       user: {
         id: row.user_id,
         username: row.username,

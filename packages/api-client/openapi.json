@@ -5332,6 +5332,12 @@
             "nullable": true,
             "description": "The project chosen with PUT /auth/session/project; null until chosen"
           },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The caller's owner record in the active project, if one exists"
+          },
           "assignments": {
             "description": "Every role the caller holds, in projects and on the system. `systemRole`, `systemPermissions` and `memberships` are views of this list",
             "type": "array",
@@ -5369,6 +5375,7 @@
           "secondaryPhone",
           "email",
           "activeProjectId",
+          "ownerId",
           "assignments",
           "systemRole",
           "systemPermissions",

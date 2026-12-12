@@ -42,6 +42,8 @@ export interface Principal {
    * project to act in: every action is still authorized against the user's role in that project.
    */
   readonly activeProjectId: string | null;
+  /** The caller's owner record in the active project, if one exists. */
+  readonly ownerId: string | null;
   readonly user: {
     readonly id: string;
     readonly username: string;
