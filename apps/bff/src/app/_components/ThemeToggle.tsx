@@ -109,7 +109,7 @@ export default function ThemeToggle({
       )}
 
       {showLabel && (
-        <span className="text-sm font-medium">
+        <span className="text-sm font-medium hidden sm:block">
           {isDark ? 'حالت روشن' : 'حالت تاریک'}
         </span>
       )}

@@ -44,7 +44,7 @@ export default function Search({ onSearch }: SearchProps) {
           void form.handleSubmit();
         }}
       >
-        <div className="w-[85%]">
+        <div className="w-[60%] sm:w-[85%]">
           <form.AppForm>
             <form.AppField name="search">
               {(field) => <field.TextField placeholder="جستجو..." />}
@@ -52,7 +52,7 @@ export default function Search({ onSearch }: SearchProps) {
           </form.AppForm>
         </div>
 
-        <div className="w-[15%]">
+        <div className="w-[40%] sm:w-[15%]">
           <form.AppForm>
             <form.SubmitButton label="جستجو" icon={SearchIcon} />
           </form.AppForm>

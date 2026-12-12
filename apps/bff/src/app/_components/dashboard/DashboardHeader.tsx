@@ -344,7 +344,7 @@ export default function DashboardHeader() {
             className="bg-background flex items-center cursor-pointer gap-2 rounded-2xl p-4"
           >
             <UserRound size={20} />
-            <span className="font-medium text-sm">
+            <span className="font-medium text-sm hidden sm:block">
               {isPending
                 ? 'در حال دریافت...'
                 : isError
@@ -353,7 +353,7 @@ export default function DashboardHeader() {
             </span>
             <ChevronDown
               size={20}
-              className={`ml-2.5 transition-transform ${isProfileMenuOpen ? 'rotate-180' : ''}`}
+              className={`ml-2.5 transition-transform hidden sm:block ${isProfileMenuOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
