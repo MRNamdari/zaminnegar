@@ -162,7 +162,7 @@ export default function ParcelsTable({
           href={`/dashboard/parcels/${row.original.id}`}
           className="font-medium text-primary hover:underline"
         >
-          {row.original.name ?? 'مشاهده قطعه'}
+          <code>{row.original.name ?? 'مشاهده قطعه'}</code>
         </Link>
       ),
     },
@@ -175,7 +175,7 @@ export default function ParcelsTable({
           href={`/dashboard/regions/${row.original.regionId}`}
           className="font-medium text-primary hover:underline"
         >
-          {row.original.region?.name ?? 'مشاهده منطقه'}
+          <code>{row.original.region?.name ?? 'مشاهده منطقه'}</code>
         </Link>
       ),
     },
@@ -188,7 +188,7 @@ export default function ParcelsTable({
           href={`/dashboard/blocks/${row.original.blockId}`}
           className="font-medium text-primary hover:underline"
         >
-          {row.original.block?.name ?? 'مشاهده بلوک'}
+          <code>{row.original.block?.name ?? 'مشاهده بلوک'}</code>
         </Link>
       ),
     },

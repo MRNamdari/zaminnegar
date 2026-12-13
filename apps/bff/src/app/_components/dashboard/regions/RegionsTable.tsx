@@ -119,7 +119,7 @@ export default function RegionsTable({
           href={`/dashboard/regions/${row.original.id}`}
           className="font-medium text-primary hover:underline"
         >
-          {row.original.name}
+          <code>{row.original.name}</code>
         </Link>
       ),
     },

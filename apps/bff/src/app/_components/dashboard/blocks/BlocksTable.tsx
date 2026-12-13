@@ -118,7 +118,7 @@ export default function BlocksTable({
           href={`/dashboard/blocks/${row.original.id}`}
           className="font-medium text-primary hover:underline"
         >
-          {row.original.name}
+          <code>{row.original.name}</code>
         </Link>
       ),
     },
@@ -131,7 +131,7 @@ export default function BlocksTable({
           href={`/dashboard/regions/${row.original.regionId}`}
           className="font-medium text-primary hover:underline"
         >
-          {row.original.region?.name ?? 'مشاهده منطقه'}
+          <code>{row.original.region?.name ?? 'مشاهده منطقه'}</code>
         </Link>
       ),
     },
