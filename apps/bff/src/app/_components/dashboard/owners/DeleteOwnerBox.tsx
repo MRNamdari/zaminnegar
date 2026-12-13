@@ -29,7 +29,7 @@ export function DeleteOwnerBox({owner}: {owner: OwnerResponseDto}) {
     );
     if (op.isOk()) {
       toast.success('مالک با موفقیت حذف شد');
-      router.push('/owners');
+      router.push('/dashboard/owners');
       setIsOpen(false);
     }
     if (op.isErr()) {

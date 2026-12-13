@@ -141,7 +141,7 @@ export default function ParcelsTable({permission}: {permission: {update: boolean
       header: 'نام قطعه',
       cell: ({ row }) => (
         <Link
-          href={`/parcels/${row.original.id}`}
+          href={`/dashboard/parcels/${row.original.id}`}
           className="font-medium text-primary hover:underline"
         >
           {row.original.name ?? 'مشاهده قطعه'}
@@ -154,7 +154,7 @@ export default function ParcelsTable({permission}: {permission: {update: boolean
       header: 'منطقه',
       cell: ({ row }) => (
         <Link
-          href={`/regions/${row.original.regionId}`}
+          href={`/dashboard/regions/${row.original.regionId}`}
           className="font-medium text-primary hover:underline"
         >
           {row.original.region?.name ?? 'مشاهده منطقه'}
@@ -167,7 +167,7 @@ export default function ParcelsTable({permission}: {permission: {update: boolean
       header: 'بلوک',
       cell: ({ row }) => (
         <Link
-          href={`/blocks/${row.original.blockId}`}
+          href={`/dashboard/blocks/${row.original.blockId}`}
           className="font-medium text-primary hover:underline"
         >
           {row.original.block?.name ?? 'مشاهده بلوک'}

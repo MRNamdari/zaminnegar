@@ -27,7 +27,7 @@ export default async function Page() {
       {permissions.create &&
       <Link
         title="افزودن قطعه"
-        href={'/map?create=parcel'}
+        href={'/dashboard/map?create=parcel'}
         className="cursor-pointer p-4 rounded-full bg-action-primary fixed left-4 bottom-15 shadow-lg shadow-action-primary-hover/20"
       >
         <Plus className="text-black-fixed" />

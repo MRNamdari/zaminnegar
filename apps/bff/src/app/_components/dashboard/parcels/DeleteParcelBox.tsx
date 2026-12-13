@@ -29,7 +29,7 @@ export function DeleteParcelBox({parcel}: {parcel: ParcelDetailResponseDto}) {
     );
     if (op.isOk()) {
       toast.success('قطعه با موفقیت حذف شد');
-      router.push('/parcels');
+      router.push('/dashboard/parcels');
       setIsOpen(false);
     }
     if (op.isErr()) {

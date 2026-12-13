@@ -314,7 +314,9 @@ function Owners({ ownership }: { ownership: OwnershipWithOwnerResponseDto[] }) {
           <motion.button
             variants={itemVariants}
             key={ownership.ownerId}
-            onClick={() => router.push(`/owners/${ownership.ownerId}`)}
+            onClick={() =>
+              router.push(`/dashboard/owners/${ownership.ownerId}`)
+            }
             className="flex items-center justify-between gap-4 rounded-xl bg-surface hover:bg-surface-hover transition duration-300 cursor-pointer p-4"
           >
             <div className="flex min-w-0 w-full items-center justify-between">

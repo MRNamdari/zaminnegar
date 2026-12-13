@@ -6,6 +6,7 @@ import { SessionRenewal } from '../_components/providers/SessionRenewal';
 import { requireAuth } from '../_lib/auth/auth';
 import { requirePermission } from '../features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
+import { redirect } from 'next/navigation';
 
 export default async function AuthenticatedDashboard({
   children,
@@ -13,6 +14,9 @@ export default async function AuthenticatedDashboard({
   children: React.ReactNode;
 }) {
   const currentUser = await requireAuth();
+
+  // Redirect owners to their dedicated portal
+  if (currentUser.ownerId) redirect('/portal')
   /**
    * @todo currently there's no implementation for documents in backend
    */
@@ -22,49 +26,49 @@ export default async function AuthenticatedDashboard({
     {
       resource: 'projects',
       label: 'پروژه ها',
-      href: '/projects',
+      href: '/dashboard/projects',
       permission: [Resource.project, Action.read] as const,
     },
     {
       resource: 'map',
       label: 'نقشه',
-      href: '/map',
+      href: '/dashboard/map',
       permission: [Resource.boundary, Action.read] as const,
     },
     {
       resource: 'owners',
       label: 'مالکین',
-      href: '/owners',
+      href: '/dashboard/owners',
       permission: [Resource.owner, Action.read] as const,
     },
     {
       resource: 'regions',
       label: 'مناطق',
-      href: '/regions',
+      href: '/dashboard/regions',
       permission: [Resource.region, Action.read] as const,
     },
     {
       resource: 'blocks',
       label: 'بلوک‌ها',
-      href: '/blocks',
+      href: '/dashboard/blocks',
       permission: [Resource.block, Action.read] as const,
     },
     {
       resource: 'parcels',
       label: 'قطعات',
-      href: '/parcels',
+      href: '/dashboard/parcels',
       permission: [Resource.parcel, Action.read] as const,
     },
     {
       resource: 'access-management',
       label: 'نقش ها',
-      href: '/access-management',
+      href: '/dashboard/access-management',
       permission: [Resource.role, Action.read] as const,
     },
     {
       resource: 'documents',
       label: 'آپلود مدارک',
-      href: '/documents',
+      href: '/dashboard/documents',
       permission: [Resource.ownership, Action.read] as const,
     },
   ].filter(

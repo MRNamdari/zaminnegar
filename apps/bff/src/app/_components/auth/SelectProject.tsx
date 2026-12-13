@@ -22,6 +22,7 @@ import { useCreateProjectMutation } from '@/app/features/projects/mutation';
 import { api } from '@/app/_lib/api.client';
 
 interface SelectProjectProps {
+  variant?: 'dialog' | 'step';
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projects: Project[];
@@ -35,6 +36,7 @@ interface SelectProjectProps {
 }
 
 export default function SelectProject({
+  variant = 'dialog',
   open,
   onOpenChange,
   projects,
@@ -51,6 +53,8 @@ export default function SelectProject({
   const queryClient = useQueryClient();
   const createProjectMutation = useCreateProjectMutation();
   const hasProjects = projects.length > 0;
+  const canAddProject =
+    !showCreateProjectForm && !isLoading && !isError && !hasProjects;
   const projectsQuery = api.get('/projects').queryOptions;
 
   const handleCreateProject = async (value: CreateProjectDto) => {
@@ -83,18 +87,19 @@ export default function SelectProject({
     onOpenChange(isOpen);
   };
 
-  return (
-    <Dialog
-      className="max-h-150"
-      open={open}
-      onOpenChange={handleProjectDialogOpenChange}
-      title={showCreateProjectForm ? 'افزودن پروژه جدید' : 'پروژه‌های شما'}
-      description={
-        showCreateProjectForm
-          ? 'اطلاعات پروژه جدید را وارد کنید'
-          : 'برای ادامه، پروژه موردنظر خود را انتخاب کنید.'
-      }
+  const addProjectButton = (
+    <button
+      type="button"
+      onClick={() => setShowCreateProjectForm(true)}
+      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-action-primary p-4 font-medium text-dark transition duration-300 hover:bg-action-primary-hover"
     >
+      <Plus size={18} />
+      <span>افزودن پروژه</span>
+    </button>
+  );
+
+  const content = (
+    <>
       <DialogContentTransition
         transitionKey={
           showCreateProjectForm ? 'create-project' : 'select-project'
@@ -105,14 +110,12 @@ export default function SelectProject({
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           dir="rtl"
         >
-          {/* Loading */}
           {isLoading && (
             <p className="col-span-full py-8 text-center text-sm font-medium text-text">
               در حال دریافت پروژه‌ها...
             </p>
           )}
 
-          {/* Error */}
           {!isLoading && isError && (
             <div className="col-span-full flex flex-col items-center gap-3 py-8 text-center">
               <p className="font-medium text-red-500">
@@ -129,7 +132,6 @@ export default function SelectProject({
             </div>
           )}
 
-          {/* Empty State */}
           {!isLoading && !isError && !hasProjects && (
             <div className="col-span-full flex flex-col items-center gap-5 py-8">
               <p className="text-center font-medium text-text">
@@ -138,7 +140,6 @@ export default function SelectProject({
             </div>
           )}
 
-          {/* Project List */}
           {!isLoading &&
             !isError &&
             projects.map((project) => {
@@ -177,7 +178,6 @@ export default function SelectProject({
                     className="relative w-full cursor-pointer text-right disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <div className="flex items-center justify-between gap-4">
-                      {/* Select Arrow */}
                       <div
                         className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                           isActive
@@ -188,7 +188,6 @@ export default function SelectProject({
                         <ArrowLeft size={18} strokeWidth={2} />
                       </div>
 
-                      {/* Project Info */}
                       <div className="flex min-w-0 flex-1 flex-col gap-2">
                         <h3
                           className={`truncate text-base font-bold transition-colors ${
@@ -200,7 +199,6 @@ export default function SelectProject({
                           {project.name}
                         </h3>
                       </div>
-                      {/* Project Icon */}
                       <div
                         className={`flex size-12 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 ${
                           isActive
@@ -216,18 +214,12 @@ export default function SelectProject({
               );
             })}
         </div>
-        {!showCreateProjectForm && !isLoading && !isError && !hasProjects && (
-          <DialogFooter>
-            <button
-              type="button"
-              onClick={() => setShowCreateProjectForm(true)}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-action-primary p-4 font-medium text-dark transition duration-300 hover:bg-action-primary-hover"
-            >
-              <Plus size={18} />
-              <span>افزودن پروژه</span>
-            </button>
-          </DialogFooter>
-        )}
+        {canAddProject &&
+          (variant === 'step' ? (
+            <div className="mt-4">{addProjectButton}</div>
+          ) : (
+            <DialogFooter>{addProjectButton}</DialogFooter>
+          ))}
         {showCreateProjectForm && (
           <ProjectsCreateForm
             key={createFormKey}
@@ -236,6 +228,40 @@ export default function SelectProject({
           />
         )}
       </DialogContentTransition>
+    </>
+  );
+
+  if (variant === 'step') {
+    return (
+      <section className="mt-10 w-full" dir="rtl">
+        <header className="mb-6 text-right">
+          <h2 className="text-lg font-semibold text-foreground">
+            {showCreateProjectForm ? 'افزودن پروژه جدید' : 'پروژه‌های شما'}
+          </h2>
+          <p className="pt-2 text-sm leading-6 text-text">
+            {showCreateProjectForm
+              ? 'اطلاعات پروژه جدید را وارد کنید'
+              : 'برای ادامه، پروژه موردنظر خود را انتخاب کنید.'}
+          </p>
+        </header>
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <Dialog
+      className="max-h-150"
+      open={open}
+      onOpenChange={handleProjectDialogOpenChange}
+      title={showCreateProjectForm ? 'افزودن پروژه جدید' : 'پروژه‌های شما'}
+      description={
+        showCreateProjectForm
+          ? 'اطلاعات پروژه جدید را وارد کنید'
+          : 'برای ادامه، پروژه موردنظر خود را انتخاب کنید.'
+      }
+    >
+      {content}
     </Dialog>
   );
 }

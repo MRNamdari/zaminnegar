@@ -50,6 +50,6 @@ export async function requireGuest(): Promise<void> {
   const user = await getSession();
 
   if (user) {
-    redirect('/map');
+    redirect('/dashboard/map');
   }
 }

@@ -76,7 +76,7 @@ export function MapPageContent() {
           createLevel
         ];
         toast.error(`شروع رسم ${levelName} ممکن نشد`);
-        router.replace('/map');
+        router.replace('/dashboard/map');
       }
       return;
     }
@@ -92,7 +92,7 @@ export function MapPageContent() {
       toast.info(`مرز ${levelName} را روی نقشه رسم کنید`);
     }
 
-    router.replace('/map');
+    router.replace('/dashboard/map');
   }, [actions, activeLevel, isMapReady, router, searchParams]);
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function MapPageContent() {
     const selectResult = actions.selectFeature(requestedFeatureId);
     if (selectResult.isErr()) {
       toast.error('انتخاب بلوک روی نقشه ممکن نشد');
-      router.replace('/map');
+      router.replace('/dashboard/map');
       return;
     }
 
@@ -123,7 +123,7 @@ export function MapPageContent() {
     if (focusResult.isErr()) {
       toast.error('نمایش بلوک روی نقشه ممکن نشد');
     }
-    router.replace('/map');
+    router.replace('/dashboard/map');
   }, [actions, features.features, isMapReady, router, searchParams]);
 
   const selectedFeature = features.features.find(

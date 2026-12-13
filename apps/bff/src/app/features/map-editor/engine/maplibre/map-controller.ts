@@ -23,7 +23,7 @@ export interface MapController {
 const MINIMAP_ZOOM_OFFSET = 4;
 
 /** Served from `public/` by `scripts/copy-maplibre-worker.mjs`; see docs/ARCHITECTURE.md. */
-export const MAPLIBRE_WORKER_URL = 'maplibre-gl-worker.mjs';
+export const MAPLIBRE_WORKER_URL = '/maplibre-gl-worker.mjs';
 
 /** Owns the MapLibre instance (and the overview map). Nothing outside `engine/` touches MapLibre directly. */
 export function createMapController(

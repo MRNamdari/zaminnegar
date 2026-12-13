@@ -60,7 +60,7 @@ export default function PortalInfoDetails({
             {parcels.map((parcel) => (
               <motion.button
                 key={parcel.id}
-                onClick={() => router.push(`/parcels/${parcel.id}`)}
+                onClick={() => router.push(`/dashboard/parcels/${parcel.id}`)}
                 className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300"
               >
                 <h4 className="font-bold text-md text-white">{parcel.name}</h4>

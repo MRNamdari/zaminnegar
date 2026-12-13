@@ -228,7 +228,9 @@ function GeneralInfo({
                 </button>
                 {ownerships.slice(0, 3).map(({ parcel, sharePct }) => (
                   <button
-                    onClick={() => router.push(`/parcels/${parcel.id}`)}
+                    onClick={() =>
+                      router.push(`/dashboard/parcels/${parcel.id}`)
+                    }
                     className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300"
                   >
                     <h4 className="font-bold text-md text-white">
@@ -417,7 +419,7 @@ function Parcels({
           <motion.button
             variants={itemVariants}
             key={parcel.id}
-            onClick={() => router.push(`/parcels/${parcel.id}`)}
+            onClick={() => router.push(`/dashboard/parcels/${parcel.id}`)}
             className="flex items-center justify-between gap-4 rounded-xl bg-surface hover:bg-surface-hover transition duration-300 cursor-pointer p-4"
           >
             <div className="flex min-w-0 flex-col gap-3">

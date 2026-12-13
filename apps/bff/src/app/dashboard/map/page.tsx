@@ -5,7 +5,7 @@ import { AuthContextProvider } from '@/app/features/auth/auth-context';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
 
-export default async function MapPage({ searchParams }: PageProps<'/map'>) {
+export default async function MapPage({ searchParams }: PageProps<'/dashboard/map'>) {
   const currentUser = await requireAuth();
 
   const permissions = {

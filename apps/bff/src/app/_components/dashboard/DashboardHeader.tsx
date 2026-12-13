@@ -137,8 +137,12 @@ export default function DashboardHeader() {
   const currentSegment = segments.at(-1);
 
   const detailType =
-    segments.length === 2 && isDetailType(segments[0]) ? segments[0] : null;
-  const detailId = detailType ? segments[1] : '';
+    segments.length === 3 &&
+    segments[0] === 'dashboard' &&
+    isDetailType(segments[1])
+      ? segments[1]
+      : null;
+  const detailId = detailType ? segments[2] : '';
 
   const blockDetailQuery = useQuery({
     ...api.get('/blocks/{id}/detail', { path: { id: detailId } }).queryOptions,
@@ -170,7 +174,7 @@ export default function DashboardHeader() {
   const pageTitle =
     detailTitle ?? pageTitles[detailType ?? currentSegment ?? ''] ?? 'صفحه';
 
-  const showBreadcrumb = pathname !== '/projects';
+  const showBreadcrumb = pathname !== '/dashboard/projects';
 
   useEffect(() => {
     if (detailQueryError && detailType && detailId) {
@@ -207,7 +211,7 @@ export default function DashboardHeader() {
       setIsProjectDialogOpen(false);
       setIsProfileMenuOpen(false);
       await queryClient.invalidateQueries();
-      router.replace('/map');
+      router.replace('/dashboard/map');
       router.refresh();
     } catch (error) {
       toast.error(
@@ -432,7 +436,7 @@ export default function DashboardHeader() {
         {showBreadcrumb && (
           <div className="bread-crumb flex items-center gap-2 text-sm">
             <a
-              href="/projects"
+              href="/dashboard/projects"
               className="transition duration-300 text-text/50 hover:text-text"
             >
               پروژه‌ها
@@ -443,7 +447,7 @@ export default function DashboardHeader() {
             {detailType ? (
               <>
                 <a
-                  href={`/${detailType}`}
+                  href={`/dashboard/${detailType}`}
                   className="transition duration-300 text-text/50 hover:text-text"
                 >
                   {pageTitles[detailType]}

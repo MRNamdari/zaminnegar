@@ -99,7 +99,7 @@ export default function RegionsTable({permission}: {permission: {update: boolean
       header: 'نام منطقه',
       cell: ({ row }) => (
         <Link
-          href={`/regions/${row.original.id}`}
+          href={`/dashboard/regions/${row.original.id}`}
           className="font-medium text-primary hover:underline"
         >
           {row.original.name}

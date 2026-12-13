@@ -29,7 +29,7 @@ export function DeleteRegionBox({region}: {region: RegionDetailResponseDto}) {
     );
     if (op.isOk()) {
       toast.success('منطقه با موفقیت حذف شد');
-      router.push('/regions');
+      router.push('/dashboard/regions');
       setIsOpen(false);
     }
     if (op.isErr()) {

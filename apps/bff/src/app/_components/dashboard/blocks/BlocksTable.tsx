@@ -103,7 +103,7 @@ export default function BlocksTable({
       header: 'نام بلوک',
       cell: ({ row }) => (
         <Link
-          href={`/blocks/${row.original.id}`}
+          href={`/dashboard/blocks/${row.original.id}`}
           className="font-medium text-primary hover:underline"
         >
           {row.original.name}
@@ -116,7 +116,7 @@ export default function BlocksTable({
       header: 'منطقه',
       cell: ({ row }) => (
         <Link
-          href={`/regions/${row.original.regionId}`}
+          href={`/dashboard/regions/${row.original.regionId}`}
           className="font-medium text-primary hover:underline"
         >
           {row.original.region?.name ?? 'مشاهده منطقه'}

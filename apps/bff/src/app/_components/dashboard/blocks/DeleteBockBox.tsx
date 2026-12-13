@@ -29,7 +29,7 @@ export function DeleteBlockBox({blocks}: {blocks: BlockDetailResponseDto}) {
     );
     if (op.isOk()) {
       toast.success('بلوک با موفقیت حذف شد');
-      router.push('/blocks');
+      router.push('/dashboard/blocks');
       setIsOpen(false);
     }
     if (op.isErr()) {

@@ -272,7 +272,7 @@ export default function MembersTable({
               <button
                 type="button"
                 title="مدیریت نقش ها"
-                onClick={() => router.push('/access-management')}
+                onClick={() => router.push('/dashboard/access-management')}
                 className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
               >
                 <UserShield size={17} />

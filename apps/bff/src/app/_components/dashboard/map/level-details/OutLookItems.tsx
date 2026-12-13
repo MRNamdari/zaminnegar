@@ -77,7 +77,7 @@ export default function OutLookItems(props: OutLookItems) {
                   type="button"
                   aria-label={`مشاهده جزئیات مالک ${owner.name}`}
                   className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg transition hover:bg-map-orange/10"
-                  onClick={() => router.push(`/owners/${owner.id}`)}
+                  onClick={() => router.push(`/dashboard/owners/${owner.id}`)}
                 >
                   <SquareArrowUpLeftExit
                     size={25}
@@ -125,7 +125,7 @@ export default function OutLookItems(props: OutLookItems) {
                   type="button"
                   aria-label={`مشاهده جزئیات قطعه ${parcel.name}`}
                   className="cursor-pointer"
-                  onClick={() => router.push(`/parcels/${parcel.id}`)}
+                  onClick={() => router.push(`/dashboard/parcels/${parcel.id}`)}
                 >
                   <SquareArrowUpLeftExit
                     size={25}
@@ -173,7 +173,7 @@ export default function OutLookItems(props: OutLookItems) {
                   type="button"
                   aria-label={`مشاهده جزئیات بلوک ${block.name}`}
                   className="cursor-pointer"
-                  onClick={() => router.push(`/blocks/${block.id}`)}
+                  onClick={() => router.push(`/dashboard/blocks/${block.id}`)}
                 >
                   <SquareArrowUpLeftExit
                     size={25}

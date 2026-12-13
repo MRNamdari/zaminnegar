@@ -246,7 +246,7 @@ function Parcels({ parcels }: { parcels: ParcelResponseDto[] }) {
           <motion.button
             variants={itemVariants}
             key={parcel.id}
-            onClick={() => router.push(`/parcels/${parcel.id}`)}
+            onClick={() => router.push(`/dashboard/parcels/${parcel.id}`)}
             className="flex items-center justify-between gap-4 rounded-xl bg-surface hover:bg-surface-hover transition duration-300 cursor-pointer p-4"
           >
             <div className="flex min-w-0 flex-col gap-3">

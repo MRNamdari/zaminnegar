@@ -224,7 +224,7 @@ export default function OwnersTable({
             </span>
           ) : (
             <Link
-              href={`/owners/${row.original.id}`}
+              href={`/dashboard/owners/${row.original.id}`}
               className="font-medium text-primary hover:underline"
             >
               {getValue<string>()}

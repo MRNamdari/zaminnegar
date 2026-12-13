@@ -107,7 +107,7 @@ export default function ProjectsTable({permission}: {permission: {update: boolea
 
       await queryClient.invalidateQueries();
 
-      router.push('/map');
+      router.push('/dashboard/map');
       router.refresh();
     } catch (error) {
       console.error('خطا در انتخاب پروژه:', error);
@@ -225,7 +225,9 @@ export default function ProjectsTable({permission}: {permission: {update: boolea
             <button
               type="button"
               title="مدیریت اعضا"
-              onClick={() => router.push(`/projects/${project.id}/members`)}
+              onClick={() =>
+                router.push(`/dashboard/projects/${project.id}/members`)
+              }
               className="rounded-xl p-3 transition duration-300 flex items-center gap-3 font-normal text-sm cursor-pointer bg-surface-muted/60 hover:bg-surface-muted-hover/70"
             >
 

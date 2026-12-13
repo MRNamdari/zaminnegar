@@ -88,7 +88,7 @@ export default function DashboardHeader() {
       setIsProjectDialogOpen(false);
       setIsProfileMenuOpen(false);
       await queryClient.invalidateQueries();
-      router.replace('/map');
+      router.replace('/dashboard/map');
       router.refresh();
     } catch (error) {
       toast.error(
@@ -298,7 +298,7 @@ export default function DashboardHeader() {
       <div dir="rtl" className="flex flex-col justify-center">
           <div className="bread-crumb flex items-center gap-2 text-sm">
             <a
-              href="/projects"
+              href="/dashboard/projects"
               className="transition duration-300 text-text/50 hover:text-text"
             >
               پروژه‌ها

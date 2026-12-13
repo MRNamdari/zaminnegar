@@ -25,7 +25,7 @@ export default async function Page() {
       {permissions.create && (
         <Link
           title="افزودن بلوک"
-          href={'/map?create=block'}
+          href={'/dashboard/map?create=block'}
           className="cursor-pointer p-4 rounded-full bg-action-primary fixed left-4 bottom-15 shadow-lg shadow-action-primary-hover/20"
         >
           <Plus className="text-black-fixed" />
