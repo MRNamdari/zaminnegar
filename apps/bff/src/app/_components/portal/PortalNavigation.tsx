@@ -28,7 +28,7 @@ export default function PortalNavigation() {
 
     return (
         <div dir="rtl" className="w-full">
-            <div className="border-border border-b pb-5 flex items-center gap-5">
+            <div className="border-border border-b pb-5 flex items-center justify-between sm:justify-start sm:gap-5">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href;
                     const Icon = item.icon;
@@ -38,9 +38,11 @@ export default function PortalNavigation() {
                             key={item.href}
                             href={item.href}
                             className={`
-                                group p-4 rounded-xl whitespace-nowrap
+                                group p-3 rounded-xl whitespace-nowrap
                                 flex items-center gap-3 cursor-pointer
                                 transition duration-300
+                                flex-col-reverse text-sm
+                                sm:flex-row sm:text-lg
                                 ${
                                     isActive
                                         ? 'bg-black text-white'
