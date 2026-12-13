@@ -36,8 +36,8 @@ export default function PortalUploadDocuments() {
   };
 
   return (
-    <div dir="ltr" className="min-h-full p-3 sm:p-4">
-      <div className="mx-auto grid min-h-[calc(100dvh-10rem)] max-w-[1600px] grid-cols-1 gap-3 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
+    <div dir="ltr" className="min-h-full w-full pt-5">
+      <div className="grid min-h-[calc(100dvh-10rem)] w-full grid-cols-1 gap-3 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
         <RegistrationSteps />
 
         <main dir="rtl" className="flex min-w-0 flex-col gap-3">
