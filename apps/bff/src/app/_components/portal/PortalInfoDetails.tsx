@@ -1,20 +1,41 @@
-import { motion } from "motion/react";
-import { itemVariants } from "../animation-variants";
-import { CalendarDays, FingerprintPattern, Mail, Phone, TextInitial, UserRound } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { faNum, toPersianNumber } from "@/app/util";
-import { CurrentUserResponseDto } from "@zaminnegar/api-client";
+import { motion } from 'motion/react';
+import { itemVariants } from '../animation-variants';
+import {
+  CalendarDays,
+  FingerprintPattern,
+  Info,
+  Mail,
+  Phone,
+  TextInitial,
+  UserRound,
+  UserRoundPen,
+  UserRoundPlus,
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { faNum, toPersianNumber } from '@/app/util';
+import { OwnerResponseDto, ParcelResponseDto } from '@zaminnegar/api-client';
 
-const map = new Map([
+const typeMap = new Map([
+  ['owner', 'مالک'],
+  ['representative', 'نماینده'],
+  ['heir', 'وارث'],
+]);
+
+const statusMap = new Map([
   ['active', 'فعال'],
   ['inactive', 'غیر فعال'],
   ['pending', 'در انتظار تایید'],
 ]);
+export default function PortalInfoDetails({
+  owner,
+  parcels,
+}: {
+  owner: OwnerResponseDto;
+  parcels: ParcelResponseDto[];
+}) {
+  const router = useRouter();
 
-export default function PortalInfoDetails({data}: {data:CurrentUserResponseDto }) {
-    const router = useRouter();
-
-    return (
+  return (
     <motion.div
       animate="visible"
       role="tabpanel"
@@ -23,7 +44,7 @@ export default function PortalInfoDetails({data}: {data:CurrentUserResponseDto }
       {/* Area */}
       <motion.div
         variants={itemVariants}
-        className="left-box col-span-4 h-full"
+        className="left-box col-span-12 lg:col-span-4 h-full"
       >
         <div className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl">
           <div className="flex items-center gap-2 place-self-end">
@@ -35,102 +56,82 @@ export default function PortalInfoDetails({data}: {data:CurrentUserResponseDto }
             </span>
           </div>
 
-          <div className="w-full h-full grid grid-cols-2 gap-2 grid-rows-2">
-            {/* {ownerships.length > 4 ? (
-              <>
-                <button className="col-span-1 col-start-1 row-start-2 cursor-pointer flex items-center justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300">
-                  <h4 dir="rtl" className="font-semibold text-action-primary">
-                    مشاهده همه...
-                  </h4>
-                </button>
-                {ownerships.slice(0, 3).map(({ parcel, sharePct }) => (
-                  <button
-                    onClick={() => router.push(`/parcels/${parcel.id}`)}
-                    className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300"
-                  >
-                    <h4 className="font-bold text-md text-white">
-                      {parcel.name}
-                    </h4>
-                    <div className="font-normal text-sm text-action-primary flex items-center gap-1">
-                      <span>متر مربع</span>
-                      {toPersianNumber(parcel.areaM2)}
-                    </div>
-                    <div className="font-normal text-sm flex items-center gap-1">
-                      <span className="flex items-center">
-                        <span className="font-semibold text-action-primary pr-0.5">
-                          {faNum(sharePct)}٪{' '}
-                        </span>{' '}
-                        <span className="text-white">:درصد مالکیت</span>
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </>
-            ) : (
-              ownerships.map(({ parcel, sharePct }) => (
-                <button className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300">
-                  <h4 className="font-bold text-md text-white">{parcel.name}</h4>
-                  <div className="font-normal text-sm text-action-primary flex items-center gap-1">
-                    <span>متر مربع</span>
-                    {toPersianNumber(parcel.areaM2)}
-                  </div>
-                  <div className="font-normal text-sm flex items-center gap-1">
-                    <span className="flex items-center">
-                      <span className="font-semibold text-action-primary pr-0.5">
-                        {faNum(sharePct)}٪{' '}
-                      </span>{' '}
-                      <span className="text-white">:درصد مالکیت</span>
-                    </span>
-                  </div>
-                </button>
-              ))
-            )} */}
+          <div className="w-full grid grid-cols-1 xl:grid-cols-2 gap-2 grid-rows-2">
+            {parcels.map((parcel) => (
+              <motion.button
+                key={parcel.id}
+                onClick={() => router.push(`/parcels/${parcel.id}`)}
+                className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300"
+              >
+                <h4 className="font-bold text-md text-white">{parcel.name}</h4>
+                <div className="font-normal text-sm text-action-primary flex items-center gap-1">
+                  <span>متر مربع</span>
+                  {toPersianNumber(parcel.areaM2)}
+                </div>
+              </motion.button>
+            ))}
           </div>
 
           <div className="flex items-center gap-4 place-self-center">
             <span className="text-white font-normal text-lg">متر مربع</span>
-            <h3 className="text-4xl text-action-primary font-bold">
-              {data?.username}
+            <h3 className="text-lg text-action-primary font-bold xl:text-4xl">
+              {owner?.totalArea}
             </h3>
           </div>
         </div>
       </motion.div>
-      <div className="right-box col-span-8">
+
+      {/* General Info */}
+      <div className="right-box col-span-12 lg:col-span-8">
         <div className="flex flex-col gap-2 mb-3 text-right">
           <h2 className="font-bold text-2xl">مشخصات</h2>
           <p>اطلاعات شناسایی و محدوده من</p>
         </div>
 
-        <div className="grid grid-cols-3 grid-rows-2 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-3 lg:grid-cols-2 gap-4">
           <motion.div
             variants={itemVariants}
-            className="col-span-3 p-4 rounded-xl bg-surface col-start-1 row-start-1 flex flex-col justify-between font-normal"
+            className="col-span-1 xl:col-span-3 lg:col-span-2 col-start-1 row-start-1 p-4 rounded-xl bg-surface flex flex-col justify-between font-normal"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">شناسه یکتا</span>
               <TextInitial />
             </div>
-            {data?.id}
+            {owner?.id}
             <span className="break-all text-lg"></span>
           </motion.div>
 
           <motion.div
             variants={itemVariants}
-            className="col-start-2 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-1 row-start-2 xl:col-start-3 xl:row-start-2 lg:col-start-2 lg:row-start-2 p-4 rounded-xl bg-surface text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">نام</span>
+              <UserRound />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {faNum(owner?.name)}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-start-1 row-start-3 xl:col-start-2 xl:row-start-2 p-4 rounded-xl lg:col-start-1 lg:row-start-2 bg-surface text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">شماره تماس</span>
               <Phone />
             </div>
 
-            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
-              {faNum(data?.phone)}
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {faNum(owner?.phone)}
             </strong>
           </motion.div>
 
           <motion.div
             variants={itemVariants}
-            className="col-start-1 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-1 row-start-4 xl:col-start-1 xl:row-start-2 lg:col-start-2 lg:row-start-3 p-4 rounded-xl bg-surface text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">شماره تلفن دوم</span>
@@ -138,72 +139,93 @@ export default function PortalInfoDetails({data}: {data:CurrentUserResponseDto }
             </div>
 
             <div className="flex items-center justify-end mt-5">
-              <strong className="block font-bold text-xl">
-                {faNum(data?.phone)}
+              <strong className="block font-bold text-base xl:text-xl">
+                {faNum(owner?.secondPhoneNumber)}
               </strong>
             </div>
           </motion.div>
 
           <motion.div
             variants={itemVariants}
-            className="col-start-3 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-1 row-start-5 xl:col-start-3 xl:row-start-3 lg:col-start-1 lg:row-start-3 p-4 rounded-xl bg-surface text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
-              <span className="text-sm">نام</span>
-              <UserRound />
+              <span className="text-sm">نام پدر</span>
+              <UserRoundPlus />
             </div>
 
-            {/* <div className="flex items-center justify-between mt-5">
-              <span
-                aria-disabled={data.status === 'inactive'}
-                aria-invalid={data.status === 'pending'}
-                className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600 aria-disabled:bg-red-600/10 aria-disabled:text-red-600 aria-invalid:text-action-warning aria-invalid:bg-action-warning/10"
-              >
-                {map.get(data.status)}
-              </span>
-              <strong className="block font-bold text-xl">{data.name}</strong>
-            </div> */}
-          </motion.div>
-
-          <motion.div
-            variants={itemVariants}
-            className="col-start-1 p-4 rounded-xl bg-surface row-start-3 text-right"
-          >
-            <div className="flex items-center gap-2 font-normal place-self-end">
-              <span className="text-sm">تاریخ ثبت</span>
-              <CalendarDays />
-            </div>
-
-            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
-              {new Date(data?.username).toLocaleDateString('fa-IR')}
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base lg:text-base xl:text-xl">
+              {owner?.fatherName}
             </strong>
           </motion.div>
 
           <motion.div
             variants={itemVariants}
-            className="col-start-2 p-4 rounded-xl bg-surface row-start-3 text-right"
+            className="col-start-1 row-start-6 xl:col-start-2 xl:row-start-3 lg:col-start-2 lg:row-start-4 p-4 rounded-xl bg-surface text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">شناسه ملی</span>
               <FingerprintPattern />
             </div>
 
-            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
-              {faNum(data?.username)}
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {faNum(owner?.nationalId)}
             </strong>
           </motion.div>
 
           <motion.div
             variants={itemVariants}
-            className="col-start-3 p-4 rounded-xl bg-surface row-start-3 text-right"
+            className="col-start-1 row-start-7 xl:col-start-1 xl:row-start-3 lg:col-start-1 lg:row-start-4 p-4 rounded-xl bg-surface text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">تاریخ ثبت</span>
+              <CalendarDays />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {new Date(owner?.createdAt).toLocaleDateString('fa-IR')}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-start-1 row-start-8 xl:col-start-3 xl:row-start-4 lg:col-start-2 lg:row-start-5 p-4 rounded-xl bg-surface text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">ایمیل</span>
               <Mail />
             </div>
 
-            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
-              {data?.email}
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {faNum(owner?.email)}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-start-1 row-start-9 xl:col-start-2 xl:row-start-4 lg:col-start-1 lg:row-start-5 p-4 rounded-xl bg-surface text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">نوع</span>
+              <UserRoundPen />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {typeMap.get(owner.type)}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-start-1 row-start-10 xl:col-start-1 xl:row-start-4 lg:col-start-2 lg:row-start-6 p-4 rounded-xl bg-surface text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">وضعیت</span>
+              <Info />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+              {statusMap.get(owner.status)}
             </strong>
           </motion.div>
         </div>
