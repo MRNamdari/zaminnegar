@@ -297,12 +297,11 @@ export default function DashboardHeader() {
 
       <div dir="rtl" className="flex flex-col justify-center">
           <div className="bread-crumb flex items-center gap-2 text-sm">
-            <a
-              href="/dashboard/projects"
-              className="transition duration-300 text-text/50 hover:text-text"
+            <div
+              className="text-foreground font-medium"
             >
               پروژه‌ها
-            </a>
+            </div>
 
             <span>/</span>
                 <div
