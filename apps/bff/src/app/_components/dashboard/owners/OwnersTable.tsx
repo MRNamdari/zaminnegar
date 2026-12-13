@@ -19,6 +19,8 @@ import {
   BASIC_TABLE_FEATURES,
   type BasicTableFeatures,
 } from '../table/Table';
+import type { DashboardTableProps } from '../table/dashboard-table-props';
+import { useDashboardTableQueryState } from '../table/use-dashboard-table-query-state';
 
 import Search from '@/app/_components/dashboard/Search';
 import { Check, Pencil, Trash2 } from 'lucide-react';
@@ -38,23 +40,32 @@ import { faNum } from '@/app/util';
 // Component
 // ========================================
 
-export default function OwnersTable({
-  permission,
-  showSearch = true,
-  onRowClick,
-  selectedOwnerId,
-}: {
-  permission: {update: boolean, delete: boolean};
+interface OwnersTableProps
+  extends DashboardTableProps<{ update: boolean; delete: boolean }> {
   showSearch?: boolean;
   onRowClick?: (owner: Owner) => void;
   selectedOwnerId?: string | null;
-}) {
+}
+
+export default function OwnersTable({
+  permission,
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
+  showSearch = true,
+  onRowClick,
+  selectedOwnerId,
+}: OwnersTableProps) {
   const queryClient = useQueryClient();
+  const [{ page, limit, search }, setQueryParams] =
+    useDashboardTableQueryState({
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    });
   // ========================================
   // States
   // ========================================
-
-  const [search, setSearch] = useState('');
 
   const [selectedOwner, setSelectedOwner] = useState<Owner>();
 
@@ -62,15 +73,15 @@ export default function OwnersTable({
   const [editStep, setEditStep] = useState<0 | 1>(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const [page, setPage] = useState(1);
-
   // ========================================
   // Query
   // ========================================
 
   // Fetches the owners list from the API.
   // Replace this endpoint if your backend uses a different owners route.
-  const ownersQuery = api.get('/owners' , {query: {search , page}}).queryOptions;
+  const ownersQuery = api.get('/owners', {
+    query: { search, page, limit },
+  }).queryOptions;
 
   const {
     data: owners,
@@ -339,7 +350,15 @@ export default function OwnersTable({
 
   return (
     <div className="space-y-4">
-      {showSearch && <Search onSearch={setSearch} />}
+      {showSearch && (
+        <Search
+          key={search}
+          initialValue={search}
+          onSearch={(value) =>
+            void setQueryParams({ search: value, page: 1 })
+          }
+        />
+      )}
 
       {isError ? (
         <div className="py-10 text-center text-red-400">
@@ -350,9 +369,11 @@ export default function OwnersTable({
           table={table}
           isLoading={isPending}
           onRowClick={onRowClick}
-          onPageChange={setPage}
+          onPageChange={(nextPage) =>
+            void setQueryParams({ page: nextPage })
+          }
           pagination={{
-            limit: owners?.limit ?? 20,
+            limit: owners?.limit ?? limit,
             page,
             total: owners?.total ?? 0,
             itemLabel: 'مالک',

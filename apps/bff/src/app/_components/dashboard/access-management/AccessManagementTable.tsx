@@ -18,6 +18,8 @@ import {
   Table,
   type BasicTableFeatures,
 } from '@/app/_components/dashboard/table/Table';
+import type { DashboardTableProps } from '@/app/_components/dashboard/table/dashboard-table-props';
+import { useDashboardTableQueryState } from '@/app/_components/dashboard/table/use-dashboard-table-query-state';
 import {
   useCreateProjectRoleMutation,
   useDeleteProjectRoleMutation,
@@ -26,14 +28,12 @@ import {
 import RoleEditorDialog from './RoleEditorDialog';
 import { canGrantPermission, roleDisplayName } from './permission-display';
 
-interface AccessManagementTableProps {
-  permission: {
-    create: boolean;
-    update: boolean;
-    delete: boolean;
-    read: boolean;
-  };
-}
+type AccessManagementTableProps = DashboardTableProps<{
+  create: boolean;
+  update: boolean;
+  delete: boolean;
+  read: boolean;
+}>;
 
 interface RoleActionsProps {
   role: Role;
@@ -100,10 +100,18 @@ function RoleActions({
  * Lists project roles and provides permission-aware role management dialogs.
  */
 export default function AccessManagementTable({
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
   permission,
 }: AccessManagementTableProps) {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [{ page, limit, search }, setQueryParams] =
+    useDashboardTableQueryState({
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    });
   const [selectedRole, setSelectedRole] = useState<Role>();
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isEditorReadOnly, setIsEditorReadOnly] = useState(false);
@@ -168,6 +176,10 @@ export default function AccessManagementTable({
         .includes(query),
     );
   }, [roles, search]);
+  const pagedRoles = useMemo(
+    () => filteredRoles.slice((page - 1) * limit, page * limit),
+    [filteredRoles, limit, page],
+  );
 
   const openEditor = (role?: Role, readOnly = false) => {
     setSelectedRole(role);
@@ -285,7 +297,7 @@ export default function AccessManagementTable({
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredRoles,
+    data: pagedRoles,
   });
 
   const isPending = isCurrentUserPending || areRolesPending;
@@ -293,7 +305,11 @@ export default function AccessManagementTable({
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
+      <Search
+        key={search}
+        initialValue={search}
+        onSearch={(value) => void setQueryParams({ search: value, page: 1 })}
+      />
       {isCurrentUserError ? (
         <p className="py-10 text-center text-action-error">
           خطا در دریافت اطلاعات حساب کاربری
@@ -307,7 +323,19 @@ export default function AccessManagementTable({
           خطا در دریافت فهرست نقش‌های پروژه
         </p>
       ) : (
-        <Table table={table} isLoading={isPending} />
+        <Table
+          table={table}
+          isLoading={isPending}
+          onPageChange={(nextPage) =>
+            void setQueryParams({ page: nextPage })
+          }
+          pagination={{
+            page,
+            limit,
+            total: filteredRoles.length,
+            itemLabel: 'نقش',
+          }}
+        />
       )}
 
       {arePermissionsError && (

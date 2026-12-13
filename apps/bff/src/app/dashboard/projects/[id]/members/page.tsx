@@ -1,6 +1,7 @@
 import MembersTable from "@/app/_components/dashboard/members/MembersTable";
 import { getServerApi } from "@/app/_lib/api.server";
 import { requireAuth } from "@/app/_lib/auth/auth";
+import { dashboardTableSearchParamsCache } from "@/app/_lib/dashboard-table-search-params";
 import { requirePermission } from "@/app/features/auth/require-permission";
 import { Action, Resource } from "@zaminnegar/api/permissions";
 import { Metadata } from "next";
@@ -9,9 +10,14 @@ export const metadata:Metadata  = {
   title: 'لیست اعضا'
 }
 
-export default async function ProjectMembersPage({params}:{params: Promise<{id: string}>}) {
-
-    const {id} = await params;
+export default async function ProjectMembersPage({
+    params,
+    searchParams,
+}: PageProps<'/dashboard/projects/[id]/members'>) {
+    const [{id}, tableParams] = await Promise.all([
+        params,
+        dashboardTableSearchParamsCache.parse(searchParams),
+    ]);
     const data = await getServerApi().client.get('/project/members', {query: {projectId: id}})
 
     const currentUser = await requireAuth();
@@ -26,6 +32,7 @@ export default async function ProjectMembersPage({params}:{params: Promise<{id: 
         <div className="p-4 space-y-4 pb-20">
             <MembersTable
                 data={data}
+                {...tableParams}
                 projectId={id}
                 currentUserId={currentUser.id}
                 permission={permissions}

@@ -18,6 +18,8 @@ import {
   BASIC_TABLE_FEATURES,
   type BasicTableFeatures,
 } from '../table/Table';
+import type { DashboardTableProps } from '../table/dashboard-table-props';
+import { useDashboardTableQueryState } from '../table/use-dashboard-table-query-state';
 import {
   useDeleteRegionMutation,
   useUpdateRegionMutation,
@@ -26,16 +28,31 @@ import RegionsUpdateForm from './RegionsUpdateForm';
 import { faNum } from '@/app/util';
 import Link from 'next/link';
 
-export default function RegionsTable({permission}: {permission: {update: boolean, delete: boolean}}) {
+type RegionsTableProps = DashboardTableProps<{
+  update: boolean;
+  delete: boolean;
+}>;
+
+export default function RegionsTable({
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
+  permission,
+}: RegionsTableProps) {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [{ page, limit, search }, setQueryParams] =
+    useDashboardTableQueryState({
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    });
   const [selectedRegion, setSelectedRegion] = useState<Region>();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const [page, setPage] = useState(1);
-
-  const regionsQuery = api.get('/regions' , {query: {search , page}}).queryOptions;
+  const regionsQuery = api.get('/regions', {
+    query: { search, page, limit },
+  }).queryOptions;
   const { data: regions, isPending, isError } = useQuery(regionsQuery);
 
   const deleteRegionMutation = useDeleteRegionMutation();
@@ -198,7 +215,11 @@ export default function RegionsTable({permission}: {permission: {update: boolean
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
+      <Search
+        key={search}
+        initialValue={search}
+        onSearch={(value) => void setQueryParams({ search: value, page: 1 })}
+      />
 
       {isError ? (
         <div className="py-10 text-center text-red-400">
@@ -208,9 +229,11 @@ export default function RegionsTable({permission}: {permission: {update: boolean
         <Table
           table={table}
           isLoading={isPending}
-          onPageChange={setPage}
+          onPageChange={(nextPage) =>
+            void setQueryParams({ page: nextPage })
+          }
           pagination={{
-            limit: regions?.limit ?? 20,
+            limit: regions?.limit ?? limit,
             page,
             total: regions?.total ?? 0,
             itemLabel: 'منطقه',

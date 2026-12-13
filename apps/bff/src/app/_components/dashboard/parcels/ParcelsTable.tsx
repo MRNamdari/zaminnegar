@@ -18,6 +18,8 @@ import {
   BASIC_TABLE_FEATURES,
   type BasicTableFeatures,
 } from '../table/Table';
+import type { DashboardTableProps } from '../table/dashboard-table-props';
+import { useDashboardTableQueryState } from '../table/use-dashboard-table-query-state';
 import {
   useDeleteParcelMutation,
   useUpdateParcelMutation,
@@ -27,17 +29,33 @@ import type { ParcelOwnershipShare } from './ParcelOwnershipEditor';
 import { faNum } from '@/app/util';
 import Link from 'next/link';
 
-export default function ParcelsTable({permission}: {permission: {update: boolean, delete: boolean}}) {
+type ParcelsTableProps = DashboardTableProps<{
+  update: boolean;
+  delete: boolean;
+}>;
+
+export default function ParcelsTable({
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
+  permission,
+}: ParcelsTableProps) {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [{ page, limit, search }, setQueryParams] = useDashboardTableQueryState(
+    {
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    },
+  );
   const [selectedParcel, setSelectedParcel] = useState<Parcel>();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editStep, setEditStep] = useState<0 | 1>(0);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-  const [page, setPage] = useState(1);
-
-  const parcelsQuery = api.get('/parcels', {query: {search, page}}).queryOptions;
+  const parcelsQuery = api.get('/parcels', {
+    query: { search, page, limit },
+  }).queryOptions;
   const { data: parcels, isPending, isError } = useQuery(parcelsQuery);
 
   const deleteParcelMutation = useDeleteParcelMutation();
@@ -259,7 +277,11 @@ export default function ParcelsTable({permission}: {permission: {update: boolean
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
+      <Search
+        key={search}
+        initialValue={search}
+        onSearch={(value) => void setQueryParams({ search: value, page: 1 })}
+      />
 
       {isError ? (
         <div className="py-10 text-center text-red-400">
@@ -269,9 +291,9 @@ export default function ParcelsTable({permission}: {permission: {update: boolean
         <Table
           table={table}
           isLoading={isPending}
-          onPageChange={setPage}
+          onPageChange={(nextPage) => void setQueryParams({ page: nextPage })}
           pagination={{
-            limit: parcels?.limit ?? 20,
+            limit: parcels?.limit ?? limit,
             page,
             total: parcels?.total ?? 0,
             itemLabel: 'قطعه',

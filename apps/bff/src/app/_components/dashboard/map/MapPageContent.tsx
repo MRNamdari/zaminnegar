@@ -297,6 +297,9 @@ export function MapPageContent() {
                   {ownerPermissions.read && (
                   <OwnersTable
                     permission={ownerPermissions}
+                    page={1}
+                    limit={20}
+                    search=""
                     showSearch={false}
                     onRowClick={handleOwnerRowClick}
                     selectedOwnerId={ownerFilterId}

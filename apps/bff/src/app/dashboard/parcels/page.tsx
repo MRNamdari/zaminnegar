@@ -4,6 +4,7 @@ import ParcelsTable from '@/app/_components/dashboard/parcels/ParcelsTable';
 import Link from 'next/link'
 import { requireAuth } from '@/app/_lib/auth/auth';
 import { requirePermission } from '@/app/features/auth/require-permission';
+import { dashboardTableSearchParamsCache } from '@/app/_lib/dashboard-table-search-params';
 import { Action, Resource } from '@zaminnegar/api/permissions';
 import { Metadata } from 'next';
 
@@ -11,7 +12,11 @@ export const metadata:Metadata  = {
   title: 'قطعات'
 }
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: PageProps<'/dashboard/parcels'>) {
+  const tableParams =
+    await dashboardTableSearchParamsCache.parse(searchParams);
 
   const currentUser = await requireAuth();
   const permissions = {
@@ -22,7 +27,7 @@ export default async function Page() {
 
   return (
     <div className="p-4 space-y-4 pb-20">
-      <ParcelsTable permission={permissions} />
+      <ParcelsTable {...tableParams} permission={permissions} />
 
       {permissions.create &&
       <Link

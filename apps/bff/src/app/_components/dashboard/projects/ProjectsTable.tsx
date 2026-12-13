@@ -23,6 +23,8 @@ import {
   BASIC_TABLE_FEATURES,
   type BasicTableFeatures,
 } from '../table/Table';
+import type { DashboardTableProps } from '../table/dashboard-table-props';
+import { useDashboardTableQueryState } from '../table/use-dashboard-table-query-state';
 
 import Search from '@/app/_components/dashboard/Search';
 import { Dialog } from '../../Dialog';
@@ -35,7 +37,18 @@ import { faNum } from '@/app/util';
 // Component
 // ========================================
 
-export default function ProjectsTable({permission}: {permission: {update: boolean, delete: boolean, memberRead: boolean}}) {
+type ProjectsTableProps = DashboardTableProps<{
+  update: boolean;
+  delete: boolean;
+  memberRead: boolean;
+}>;
+
+export default function ProjectsTable({
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
+  permission,
+}: ProjectsTableProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -43,7 +56,12 @@ export default function ProjectsTable({permission}: {permission: {update: boolea
   // States
   // ========================================
 
-  const [search, setSearch] = useState('');
+  const [{ page, limit, search }, setQueryParams] =
+    useDashboardTableQueryState({
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    });
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -53,9 +71,9 @@ export default function ProjectsTable({permission}: {permission: {update: boolea
   // ========================================
   // Query
   // ========================================
-  const [page, setPage] = useState(1);
-
-  const projectsQuery = api.get('/projects' , {query: {search , page}}).queryOptions;
+  const projectsQuery = api.get('/projects', {
+    query: { search, page, limit },
+  }).queryOptions;
 
   const {
     data: projects,
@@ -279,7 +297,11 @@ export default function ProjectsTable({permission}: {permission: {update: boolea
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
+      <Search
+        key={search}
+        initialValue={search}
+        onSearch={(value) => void setQueryParams({ search: value, page: 1 })}
+      />
 
       {isError ? (
         <div className="py-10 text-center text-red-400">
@@ -289,9 +311,11 @@ export default function ProjectsTable({permission}: {permission: {update: boolea
         <Table
           table={table}
           isLoading={isPending}
-          onPageChange={setPage}
+          onPageChange={(nextPage) =>
+            void setQueryParams({ page: nextPage })
+          }
           pagination={{
-            limit: projects?.limit ?? 20,
+            limit: projects?.limit ?? limit,
             page,
             total: projects?.total ?? 0,
             itemLabel: 'پروژه',

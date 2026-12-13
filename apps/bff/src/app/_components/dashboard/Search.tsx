@@ -5,13 +5,14 @@ import { useAppForm } from '../form/hooks/form';
 import { easeInOut, motion } from 'motion/react';
 
 interface SearchProps {
+  initialValue?: string;
   onSearch: (value: string) => void;
 }
 
-export default function Search({ onSearch }: SearchProps) {
+export default function Search({ initialValue = '', onSearch }: SearchProps) {
   const form = useAppForm({
     defaultValues: {
-      search: '',
+      search: initialValue,
     },
     onSubmit: async ({ value }) => {
       onSearch(value.search.trim());

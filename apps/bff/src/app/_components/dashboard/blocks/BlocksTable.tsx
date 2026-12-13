@@ -19,6 +19,8 @@ import {
   BASIC_TABLE_FEATURES,
   type BasicTableFeatures,
 } from '../table/Table';
+import type { DashboardTableProps } from '../table/dashboard-table-props';
+import { useDashboardTableQueryState } from '../table/use-dashboard-table-query-state';
 import {
   useDeleteBlockMutation,
   useUpdateBlockMutation,
@@ -26,19 +28,29 @@ import {
 import BlocksUpdateForm from './BlocksUpdateForm';
 import { faNum } from '@/app/util';
 
+type BlocksTableProps = DashboardTableProps<{
+  update: boolean;
+  delete: boolean;
+}>;
+
 export default function BlocksTable({
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
   permission,
-}: {
-  permission: { update: boolean; delete: boolean };
-}) {
+}: BlocksTableProps) {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
+  const [{ page, limit, search }, setQueryParams] =
+    useDashboardTableQueryState({
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    });
   const [selectedBlock, setSelectedBlock] = useState<Block>();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [page, setPage] = useState(1);
   const blocksQuery = api.get('/blocks', {
-    query: { search, page },
+    query: { search, page, limit },
   }).queryOptions;
   const { data: blocks, isPending, isError } = useQuery(blocksQuery);
 
@@ -208,7 +220,11 @@ export default function BlocksTable({
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
+      <Search
+        key={search}
+        initialValue={search}
+        onSearch={(value) => void setQueryParams({ search: value, page: 1 })}
+      />
 
       {isError ? (
         <div className="py-10 text-center text-red-400">
@@ -218,9 +234,11 @@ export default function BlocksTable({
         <Table
           table={table}
           isLoading={isPending}
-          onPageChange={setPage}
+          onPageChange={(nextPage) =>
+            void setQueryParams({ page: nextPage })
+          }
           pagination={{
-            limit: blocks?.limit ?? 20,
+            limit: blocks?.limit ?? limit,
             page,
             total: blocks?.total ?? 0,
             itemLabel: 'بلوک',

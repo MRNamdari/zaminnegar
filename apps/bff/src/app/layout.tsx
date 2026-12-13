@@ -10,6 +10,7 @@ import './globals.css';
 import { ToastProvider } from '@/app/_components/providers/ToastProvider';
 import { GlobalScrollbarController } from '@/app/_components/providers/GlobalScrollbarController';
 import { QueryProviders } from './_lib/QueryProviders';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 const yekanX = LocalFont({
   src: '../../public/fonts/IRANYekanXVF.woff',
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Script src='/apply-prefered-color-scheme.js'></Script>
         </head>
         <body className="h-svh overflow-hidden bg-surface text-foreground">
-          {children}
+          <NuqsAdapter>{children}</NuqsAdapter>
           <GlobalScrollbarController />
           <ToastProvider />
         </body>

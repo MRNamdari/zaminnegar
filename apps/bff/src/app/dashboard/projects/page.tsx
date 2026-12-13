@@ -4,6 +4,7 @@ import ProjectsCreateDialog from '@/app/_components/dashboard/projects/ProjectsC
 import BoundaryTilesPreview from '@/app/_components/dashboard/projects/BoundaryTilesPreview';
 
 import { requireAuth } from '@/app/_lib/auth/auth';
+import { dashboardTableSearchParamsCache } from '@/app/_lib/dashboard-table-search-params';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
 import type { Metadata } from 'next';
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
   title: 'پروژه‌ها',
 };
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: PageProps<'/dashboard/projects'>) {
+  const tableParams =
+    await dashboardTableSearchParamsCache.parse(searchParams);
+
   const currentUser = await requireAuth();
 
   const permissions = {
@@ -43,7 +49,7 @@ export default async function Page() {
 
   return (
     <div className="space-y-4 p-4 pb-20">
-      <ProjectsTable permission={permissions} />
+      <ProjectsTable {...tableParams} permission={permissions} />
 
       {permissions.create && <ProjectsCreateDialog />}
 

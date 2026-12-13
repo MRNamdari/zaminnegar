@@ -18,6 +18,8 @@ import {
   Table,
   type BasicTableFeatures,
 } from '@/app/_components/dashboard/table/Table';
+import type { DashboardTableProps } from '@/app/_components/dashboard/table/dashboard-table-props';
+import { useDashboardTableQueryState } from '@/app/_components/dashboard/table/use-dashboard-table-query-state';
 import { useRouter } from 'next/navigation';
 import DialogPopup from '../../DeletePopup';
 import { Dialog } from '../../Dialog';
@@ -35,14 +37,14 @@ import MemberUpdateForm from './MemberUpdateForm';
 import MemberCreateDialog from './MemberCreateDialog';
 import MemberRegisterDialog from './MemberRegisterDialog';
 
-interface MembersTableProps {
-  data: Member[];
-  permission: {
+interface MembersTableProps
+  extends DashboardTableProps<{
     create: boolean;
     update: boolean;
     delete: boolean;
     roleRead: boolean;
-  };
+  }> {
+  data: Member[];
   projectId: string;
   currentUserId: string;
   onEditMember?: (member: Member) => void;
@@ -58,10 +60,18 @@ export default function MembersTable({
   permission,
   projectId,
   currentUserId,
+  page: initialPage,
+  limit: initialLimit,
+  search: initialSearch,
   onEditMember,
   onDeleteMember,
 }: MembersTableProps) {
-  const [search, setSearch] = useState('');
+  const [{ page, limit, search }, setQueryParams] =
+    useDashboardTableQueryState({
+      page: initialPage,
+      limit: initialLimit,
+      search: initialSearch,
+    });
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isSelectDialogOpen, setIsSelectDialogOpen] = useState(false);
   const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
@@ -83,6 +93,10 @@ export default function MembersTable({
           .some((value) => value.toLocaleLowerCase().includes(query)),
       ),
     [data, query],
+  );
+  const pagedMembers = useMemo(
+    () => filteredMembers.slice((page - 1) * limit, page * limit),
+    [filteredMembers, limit, page],
   );
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -311,13 +325,28 @@ export default function MembersTable({
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: filteredMembers,
+    data: pagedMembers,
   });
 
   return (
     <div className="space-y-4">
-      <Search onSearch={setSearch} />
-      <Table table={table} />
+      <Search
+        key={search}
+        initialValue={search}
+        onSearch={(value) => void setQueryParams({ search: value, page: 1 })}
+      />
+      <Table
+        table={table}
+        onPageChange={(nextPage) =>
+          void setQueryParams({ page: nextPage })
+        }
+        pagination={{
+          page,
+          limit,
+          total: filteredMembers.length,
+          itemLabel: 'عضو',
+        }}
+      />
 
       <div className="fixed bottom-15 left-4 z-40">
         {isAddMenuOpen && (
