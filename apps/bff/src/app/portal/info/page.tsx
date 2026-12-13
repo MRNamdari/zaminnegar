@@ -17,7 +17,7 @@ export default function Page() {
 
   return (
     <div className="p-3 w-full h-full">
-      <div className="p-5 bg-background w-full rounded-xl">
+      <div className="p-5 bg-background w-full h-auto xl:h-full rounded-xl">
         <PortalNavigation />
         {ownerLoading || isParcelsLoading ? "در حال بارگذاری..."
         : ownerError || isParcelsError ? "بارگذاری با خطا مواجه شد!"

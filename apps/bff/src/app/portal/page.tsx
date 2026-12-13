@@ -16,7 +16,7 @@ export default function Page() {
 
   return(
     <div className="p-3 w-full h-full">
-        <div className="p-5 bg-background w-full h-full rounded-xl">
+        <div className="p-5 bg-background w-full h-auto xl:h-full rounded-xl">
             <PortalNavigation/>
             {userLoading || parcelLoading ? "در حال بارگذاری..."
                     : userError || parcelError ? "بارگذاری با خطا مواجه شد!"
