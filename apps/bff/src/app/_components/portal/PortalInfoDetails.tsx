@@ -75,7 +75,7 @@ export default function PortalInfoDetails({
           <div className="flex items-center gap-4 place-self-center">
             <span className="text-white font-normal text-lg">متر مربع</span>
             <h3 className="text-lg text-action-primary font-bold xl:text-4xl">
-              {owner?.totalArea}
+              {toPersianNumber(Number(owner?.totalArea.toFixed(3)))}
             </h3>
           </div>
         </div>
