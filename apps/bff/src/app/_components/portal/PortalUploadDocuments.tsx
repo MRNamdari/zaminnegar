@@ -79,7 +79,7 @@ export default function PortalUploadDocuments() {
               eyebrow="مدرک دوم"
               title="نقشه UTM یا فایل محدوده"
               description="نقشه مختصات‌دار برای تشخیص دقیق مرزهای ملک"
-              acceptedFormats="ZIP، PDF، KML، KMZ"
+              acceptedFormats="ZIP، PDF، KML، KMZ, PNG"
               accept={mapAccept}
               icon={MapPinned}
               files={mapFiles}

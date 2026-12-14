@@ -9,7 +9,7 @@ const steps = [
   { title: 'بازبینی و ثبت', detail: 'تأیید نهایی' },
 ];
 
-const currentStep = 3;
+const currentStep = 1;
 
 export default function RegistrationSteps() {
   const progress = (currentStep / steps.length) * 100;

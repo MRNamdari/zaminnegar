@@ -103,7 +103,7 @@ export default function FileUploadField({
         <button
           type="button"
           onClick={open}
-          className="rounded-xl bg-black-fixed px-5 py-2 text-sm font-semibold text-white transition hover:bg-coal-fixed"
+          className="rounded-xl cursor-pointer bg-black-fixed px-5 py-2 text-sm font-semibold text-white transition hover:bg-coal-fixed"
         >
           انتخاب از دستگاه
         </button>
@@ -156,7 +156,7 @@ export default function FileUploadField({
                     currentFiles.filter((_, fileIndex) => fileIndex !== index),
                   )
                 }
-                className="shrink-0 rounded-lg p-2 text-text/60 transition hover:bg-action-error/10 hover:text-action-error"
+                className="shrink-0 cursor-pointer rounded-lg p-2 text-text/60 transition hover:bg-action-error/10 hover:text-action-error"
               >
                 <Trash2 size={16} />
               </button>
