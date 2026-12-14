@@ -1,11 +1,14 @@
 import PortalHeader from './portal/PortalHeader';
 import { SessionRenewal } from './providers/SessionRenewal';
+import { requireAuth } from '../_lib/auth/auth';
 
-export default function AuthenticatedPortal({
+export default async function AuthenticatedPortal({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireAuth();
+
   return (
     <>
       <SessionRenewal />
