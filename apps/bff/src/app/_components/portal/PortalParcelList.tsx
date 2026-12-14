@@ -26,8 +26,7 @@ export default function PortalParcelList({ parcels }: { parcels:OwnerShips[] }) 
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
         {/* Parcel 1 */}
-      {parcels.map(({parcel}) => {
-
+      {parcels.map(({parcel,sharePct}) => {
           return (
             <motion.button
               variants={itemVariants}
@@ -40,14 +39,19 @@ export default function PortalParcelList({ parcels }: { parcels:OwnerShips[] }) 
                   {parcel.name}
                 </h3>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap flex-col items-center gap-3">
                   <span className="text-sm">
                     {toPersianNumber(parcel.areaM2)} متر مربع
                   </span>
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
+                      {map.get(parcel.status)}
+                    </span>
 
-                  <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
-                    {map.get(parcel.status)}
-                  </span>
+                    <span className="flex items-center justify-center rounded-lg bg-black-fixed px-3 py-1 text-xs font-medium text-action-primary">
+                      سهم مالک {toPersianNumber(sharePct)}٪
+                    </span>
+                  </div>
                 </div>
               </div>
 
