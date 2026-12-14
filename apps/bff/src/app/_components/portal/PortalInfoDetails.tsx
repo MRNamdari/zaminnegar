@@ -57,19 +57,27 @@ export default function PortalInfoDetails({
           </div>
 
           <div className="w-full grid grid-cols-1 xl:grid-cols-2 gap-2 grid-rows-2">
-            {parcels.map((parcel) => (
-              <motion.button
-                key={parcel.id}
-                onClick={() => router.push(`/dashboard/parcels/${parcel.id}`)}
-                className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300"
-              >
-                <h4 className="font-bold text-md text-white">{parcel.name}</h4>
-                <div className="font-normal text-sm text-action-primary flex items-center gap-1">
-                  <span>متر مربع</span>
-                  {toPersianNumber(parcel.areaM2)}
-                </div>
-              </motion.button>
-            ))}
+            {parcels.map((parcel) => {
+              const sharePct =
+                parcel.ownerships?.find(
+                  (ownership) => ownership.ownerId === owner.id,
+                )?.sharePct ?? 0;
+              const ownedAreaM2 = (parcel.areaM2 * sharePct) / 100;
+
+              return (
+                <motion.button
+                  key={parcel.id}
+                  onClick={() => router.push(`/dashboard/parcels/${parcel.id}`)}
+                  className="col-span-1 cursor-pointer flex flex-col items-end gap-1 justify-center p-3 rounded-xl bg-coal-fixed/70 hover:bg-coal-fixed transition duration-300"
+                >
+                  <h4 className="font-bold text-md text-white">{parcel.name}</h4>
+                  <div className="font-normal text-sm text-action-primary flex items-center gap-1">
+                    <span>متر مربع</span>
+                    {toPersianNumber(Number(ownedAreaM2.toFixed(3)))}
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-4 place-self-center">
