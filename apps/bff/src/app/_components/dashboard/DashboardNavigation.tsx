@@ -35,7 +35,7 @@ const navigationItemsIcons = new Map([
 export default function DashboardNavigation({items}: {items: NavigationItem[]}) {
   const pathName = usePathname();
   return (
-    <aside className="bg-black-fixed row-span-2 h-full w-fit">
+    <aside className="bg-black-fixed w-fit sm:w-auto sm:min-w-28 sm:max-w-1 row-span-2 h-full">
       <div className='flex flex-col items-center mt-3 gap-2 border-b border-border mx-3 pb-3'>
         <MapIcon className="flex size-11 items-center justify-center rounded-3xl bg-action-primary p-3 stroke-action-secondary" />
         <h1 className="font-black text-white">زمین نگار</h1>
