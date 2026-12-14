@@ -22,7 +22,6 @@ import { OtpService } from './services/otp.service';
 import { PasswordService } from './services/password.service';
 import { RecordAccessService } from './access/record-access.service';
 import { QueryScopeService } from './access/query-scope';
-import { documentAccess } from './access/definitions/document.access';
 import { ResourceAccessRegistry } from './access/resource-access';
 import { SessionCookieService } from './services/session-cookie.service';
 import { SessionService } from './services/session.service';
@@ -102,8 +101,4 @@ import { SmsGateway } from './sms/sms.gateway';
     SessionService,
   ],
 })
-export class AuthModule {
-  constructor(registry: ResourceAccessRegistry) {
-    registry.register(documentAccess); // until the document module exists
-  }
-}
+export class AuthModule {}

@@ -26,6 +26,10 @@ export enum Action {
   delete = 'delete',
   /** Adds a user to a project. */
   invite = 'invite',
+  /** Decisions on a document by a project member (see the `document` resource). */
+  review = 'review',
+  approve = 'approve',
+  reject = 'reject',
   /** CASL's wildcard: every action on the resource, including ones added later. */
   manage = 'manage',
 }

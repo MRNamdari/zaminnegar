@@ -1,16 +1,18 @@
-import { DOCUMENT_APPROVED_STATUS } from '../../abilities/app-ability';
-import { Action, Resource } from '../../permissions';
-import type { ResourceAccessDefinition } from '../resource-access';
+import { DOCUMENT_APPROVED_STATUS } from '../auth/abilities/app-ability';
+import { Action, Resource } from '../auth/permissions';
+import type { ResourceAccessDefinition } from '../auth/access/resource-access';
 
 /**
- * Ownership documents (deeds, IDs, ...). The `document` entity does not exist yet; this is the contract it has to
- * meet, and it moves to the document module when that is written:
+ * Ownership documents (deeds, IDs, ...).
  *
- *   documents.project_id  the project
+ *   documents.project_id  the project (always the project of the parcel)
  *   documents.owner_id    the owner record (`owners.id`) the document belongs to; a document is `own` for the user
  *                         of that owner record
- *   documents.status      `approved` documents are read-only for their owner; any other status may also be
- *                         created, edited and deleted by the owner
+ *   documents.status      `approved` documents are read-only for their owner; in any other status the owner may
+ *                         also create, edit and delete them
+ *
+ * Project members decide on documents with `approve`, `reject` and `review`. Project roles hold those only on the
+ * `others` target (see the Documents migration), so nobody decides on a document that is their own.
  */
 export const documentAccess: ResourceAccessDefinition = {
   resource: Resource.document,

@@ -1,6 +1,5 @@
 import type { Principal, PrincipalRoleAssignment, RoleRef } from '../auth.types';
 import { ResourceAccessRegistry } from '../access/resource-access';
-import { documentAccess } from '../access/definitions/document.access';
 import { Action, Resource, RoleScope, Target, type PermissionRef } from '../permissions';
 import { deriveAssignmentViews } from '../utils/principal-views';
 import { blockAccessForTests } from './definitions';
@@ -47,6 +46,6 @@ export function principal(assignments: PrincipalRoleAssignment[], id = USER): Pr
 
 export function registry(): ResourceAccessRegistry {
   const registry = new ResourceAccessRegistry();
-  registry.register(documentAccess, ...blockAccessForTests);
+  registry.register(...blockAccessForTests);
   return registry;
 }

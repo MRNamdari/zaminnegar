@@ -31,6 +31,11 @@ export class OwnerRepository extends BaseRepository<Owner> {
       .getOne();
   }
 
+  /** The owner record the account has in the project (at most one), if any. */
+  findByUser(projectId: string, userId: string, manager?: EntityManager): Promise<Owner | null> {
+    return this.repo(manager).findOne({ where: { projectId, userId } });
+  }
+
   /** Does the account already have an owner record in the project? */
   async existsForUser(
     projectId: string,

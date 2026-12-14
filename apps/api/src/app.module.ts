@@ -23,6 +23,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import tilesConfig from './modules/tiles/config';
 import { TilesModule } from './modules/tiles/tiles.module';
+import { FileServerModule } from './modules/file-server';
+import { DocumentModule } from './modules/document/document.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -34,7 +36,10 @@ import { TilesModule } from './modules/tiles/tiles.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       // Every connection the app uses learns who the request acts for (created_by, audit log).
-      dataSourceFactory: async (options) => bindAuditContext(await new DataSource(options as DataSourceOptions).initialize()),
+      dataSourceFactory: async (options) =>
+        bindAuditContext(
+          await new DataSource(options as DataSourceOptions).initialize(),
+        ),
       useFactory: (configService: ConfigService) => {
         const host = configService.getOrThrow('DATABASE_HOST');
         const port = configService.getOrThrow('DATABASE_PORT');
@@ -67,6 +72,8 @@ import { TilesModule } from './modules/tiles/tiles.module';
     UserRoleAssignmentsModule,
     ScheduleModule.forRoot(),
     TilesModule,
+    FileServerModule,
+    DocumentModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DatabaseExceptionFilter }],
 })
