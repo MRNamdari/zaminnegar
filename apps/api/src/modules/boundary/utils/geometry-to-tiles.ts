@@ -1,5 +1,4 @@
-
-import { IMultiPolygon } from '../interfaces/geometry.interface';
+import { IMultiPolygon } from '../../../common/interfaces/geometry.interface';
 
 export interface TileCoordinate {
   z: number;
@@ -17,19 +16,11 @@ function longitudeToTileX(lon: number, zoom: number): number {
 function latitudeToTileY(lat: number, zoom: number): number {
   const n = 2 ** zoom;
 
-  const latitude = Math.max(
-    -MAX_LATITUDE,
-    Math.min(MAX_LATITUDE, lat),
-  );
+  const latitude = Math.max(-MAX_LATITUDE, Math.min(MAX_LATITUDE, lat));
 
   const radians = (latitude * Math.PI) / 180;
 
-  return Math.floor(
-    ((1 -
-      Math.asinh(Math.tan(radians)) / Math.PI) /
-      2) *
-      n,
-  );
+  return Math.floor(((1 - Math.asinh(Math.tan(radians)) / Math.PI) / 2) * n);
 }
 
 export function geometryToTiles(
