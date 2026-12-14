@@ -21,8 +21,25 @@ body {
   border-radius: 9999px;
   background-color: #2b2a2a;
   opacity: 0;
-  pointer-events: none;
+  pointer-events: auto;
+  user-select: none;
+  touch-action: none;
   transition: opacity 600ms ease;
+}
+.global-scroll-indicator:hover {
+  background-color: #555555;
+}
+
+html[data-theme='dark'] .global-scroll-indicator:hover {
+  background-color: #d6ff80;
+}
+
+.global-scroll-indicator.is-dragging {
+  background-color: #777777;
+}
+
+html[data-theme='dark'] .global-scroll-indicator.is-dragging {
+  background-color: #d6ff80;
 }
 
 body > .global-scroll-indicator {
@@ -43,7 +60,8 @@ html[data-theme='dark'] .global-scroll-indicator {
 
 .ui-dialog {
   opacity: 0;
-  transform: perspective(900px) translate3d(0, 1rem, 0) rotateX(12deg) scale(0.9);
+  transform: perspective(900px) translate3d(0, 1rem, 0) rotateX(12deg)
+    scale(0.9);
   transform-origin: center bottom;
   filter: blur(10px);
 
