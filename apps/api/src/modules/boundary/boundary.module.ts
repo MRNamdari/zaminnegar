@@ -11,11 +11,22 @@ import { Boundary } from './entities/boundary.entity';
 import { BoundaryQueryHandlers } from './queries';
 import { BoundaryRepository } from './repositories/boundary.repository';
 import { BoundaryController } from './boundary.controller';
+import { TilesModule } from '../tiles/tiles.module';
 
 @Module({
   controllers: [BoundaryController],
-  imports: [CqrsModule, TypeOrmModule.forFeature([Boundary, Project]), GeometryModule],
-  providers: [BoundaryRepository, ProjectRepository, ...BoundaryCommandHandlers, ...BoundaryQueryHandlers],
+  imports: [
+    CqrsModule,
+    TypeOrmModule.forFeature([Boundary, Project]),
+    GeometryModule,
+    TilesModule,
+  ],
+  providers: [
+    BoundaryRepository,
+    ProjectRepository,
+    ...BoundaryCommandHandlers,
+    ...BoundaryQueryHandlers,
+  ],
   exports: [BoundaryRepository],
 })
 export class BoundaryModule {

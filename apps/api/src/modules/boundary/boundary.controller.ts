@@ -10,6 +10,8 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  Res,
 } from '@nestjs/common';
 import type { QueryScope } from '../auth/access/query-scope';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
@@ -20,6 +22,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
 import { PaginatedResult } from '../../common/utils/paginate';
@@ -43,15 +46,19 @@ import {
 import { Resource, Action } from '../auth/permissions';
 import { GetBoundaryTilesResponseDto } from './dto/get-boundary-tiles-response.dto';
 import { GetBoundaryTilesQueryDto } from './dto/get-boundary-tiles-query.dto';
-import { geometryToTiles } from '@/common/utils/geometry-to-tiles';
+import { geometryToTiles } from '@/modules/boundary/utils/geometry-to-tiles';
+import { TilesMergeService } from '../tiles/tiles-merge.service';
+import { FastifyRequest, FastifyReply } from 'fastify';
+import { createBoundarySnapshotSvg } from './utils/boundary-snapshot';
 
 @ApiTags('boundaries')
 @ApiSessionAuth()
 @Controller('boundaries')
 export class BoundaryController {
-  constructor(
+  constructor(  
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly tilesMergeService: TilesMergeService,
   ) {}
 
   @Post()
@@ -86,38 +93,51 @@ export class BoundaryController {
   }
 
   @Get(':id/tiles/snapshot')
-  @ApiBearerAuth()
-  @ApiTags('Boundaries')
   @RequirePermission(Resource.boundary, Action.read)
   @ApiOperation({
-    summary: 'Get imagery tiles covering a boundary',
+    summary: 'Get boundary satellite snapshot with polygon overlay',
   })
   @ApiParam({
     name: 'id',
     type: String,
     format: 'uuid',
   })
+  @ApiProduces('image/svg+xml')
   @ApiOkResponse({
-    type: GetBoundaryTilesResponseDto,
+    description: 'SVG containing satellite imagery and boundary polygon',
   })
   async getBoundaryTiles(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: GetBoundaryTilesQueryDto,
-  ): Promise<GetBoundaryTilesResponseDto> {
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
     const boundary = await this.queryBus.execute<GetBoundaryQuery, Boundary>(
       new GetBoundaryQuery(id),
     );
 
     const tiles = geometryToTiles(boundary.geometry, query.zoom);
 
-    return {
-      boundaryId: id,
-      zoom: query.zoom,
-      tiles: tiles.map((tile) => ({
-        ...tile,
-        url: `/tiles/${tile.z}/${tile.x}/${tile.y}`,
-      })),
-    };
+    const image = await this.tilesMergeService.merge(tiles, request.headers);
+
+    const svg = await createBoundarySnapshotSvg(
+      image,
+      boundary.geometry.coordinates as [number, number][][][],
+      query.zoom,
+      tiles.map((tile) => tile.x),
+      tiles.map((tile) => tile.y),
+    );
+
+    await reply
+      .code(200)
+      .headers({
+        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Content-Length': String(svg.length),
+        'Cache-Control': 'private, max-age=300',
+        'Content-Disposition': 'inline; filename="boundary-snapshot.svg"',
+        'X-Content-Type-Options': 'nosniff',
+      })
+      .send(svg);
   }
 
   @Get(':id')

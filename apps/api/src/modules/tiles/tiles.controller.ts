@@ -40,35 +40,6 @@ export class TilesController {
   ) {}
 
   @Public()
-  @Post('merge')
-  @ApiOperation({
-    summary: 'Merge satellite map tiles into a single PNG image',
-  })
-  @ApiProduces('image/png')
-  @ApiOkResponse({ description: 'Merged satellite image' })
-  async mergeTiles(
-    @Body() body: MergeTilesDto,
-    @Req() request: FastifyRequest,
-    @Res() reply: FastifyReply,
-  ): Promise<void> {
-    const buffer = await this.tilesMergeService.merge(
-      body.tiles,
-      request.headers,
-    );
-
-    await reply
-      .code(200)
-      .headers({
-        'Content-Type': 'image/png',
-        'Content-Length': String(buffer.length),
-        'Cache-Control': 'private, max-age=300',
-        'Content-Disposition': 'inline; filename="tiles-preview.png"',
-        'X-Content-Type-Options': 'nosniff',
-      })
-      .send(buffer);
-  }
-
-  @Public()
   @Get(':z/:x/:y')
   @ApiOperation({
     summary: 'Get an Esri World Imagery map tile',

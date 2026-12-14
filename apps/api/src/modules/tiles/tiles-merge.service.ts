@@ -93,7 +93,10 @@ export class TilesMergeService {
         // Normalize tile dimensions before composing.
         const normalizedBuffer = await sharp(buffer)
           .resize(TILE_SIZE, TILE_SIZE)
-          .png()
+          .webp({
+            quality: 75,
+            effort: 6
+          })
           .toBuffer();
 
         compositeLayers.push({

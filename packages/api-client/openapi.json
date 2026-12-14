@@ -1711,6 +1711,53 @@
         ]
       }
     },
+    "/boundaries/{id}/tiles/snapshot": {
+      "get": {
+        "operationId": "BoundaryController_getBoundaryTiles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "zoom",
+            "required": false,
+            "in": "query",
+            "description": "Tile zoom level",
+            "schema": {
+              "minimum": 0,
+              "maximum": 19,
+              "default": 18,
+              "example": 18,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Satellite image"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get imagery tile covering a boundary",
+        "tags": [
+          "boundaries",
+          "Boundaries"
+        ]
+      }
+    },
     "/boundaries/{id}": {
       "get": {
         "operationId": "BoundaryController_get",
@@ -1815,6 +1862,104 @@
         "summary": "Delete a boundary",
         "tags": [
           "boundaries"
+        ]
+      }
+    },
+    "/tiles/{z}/{x}/{y}": {
+      "get": {
+        "description": "Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.",
+        "operationId": "TilesController_getTile",
+        "parameters": [
+          {
+            "name": "y",
+            "required": true,
+            "in": "path",
+            "description": "Esri tile column (third path coordinate)",
+            "schema": {
+              "example": 1539,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x",
+            "required": true,
+            "in": "path",
+            "description": "Esri tile row (second path coordinate)",
+            "schema": {
+              "example": 1205,
+              "type": "number"
+            }
+          },
+          {
+            "name": "z",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG or JPEG map tile"
+          },
+          "404": {
+            "description": "Tile does not exist"
+          }
+        },
+        "summary": "Get an Esri World Imagery map tile",
+        "tags": [
+          "Tiles"
+        ]
+      }
+    },
+    "/tiles/elevation/{z}/{x}/{y}": {
+      "get": {
+        "description": "Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).",
+        "operationId": "TilesController_getElevationTile",
+        "parameters": [
+          {
+            "name": "y",
+            "required": true,
+            "in": "path",
+            "description": "Tile row",
+            "schema": {
+              "example": 358,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x",
+            "required": true,
+            "in": "path",
+            "description": "Tile column",
+            "schema": {
+              "example": 536,
+              "type": "number"
+            }
+          },
+          {
+            "name": "z",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Terrarium PNG elevation tile"
+          },
+          "404": {
+            "description": "Tile does not exist"
+          }
+        },
+        "summary": "Get a Terrarium-encoded elevation tile",
+        "tags": [
+          "Tiles"
         ]
       }
     },
@@ -4774,104 +4919,6 @@
         "summary": "The predefined system roles and their permissions",
         "tags": [
           "roles"
-        ]
-      }
-    },
-    "/tiles/{z}/{x}/{y}": {
-      "get": {
-        "description": "Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.",
-        "operationId": "TilesController_getTile",
-        "parameters": [
-          {
-            "name": "y",
-            "required": true,
-            "in": "path",
-            "description": "Esri tile column (third path coordinate)",
-            "schema": {
-              "example": 1539,
-              "type": "number"
-            }
-          },
-          {
-            "name": "x",
-            "required": true,
-            "in": "path",
-            "description": "Esri tile row (second path coordinate)",
-            "schema": {
-              "example": 1205,
-              "type": "number"
-            }
-          },
-          {
-            "name": "z",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": 12,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "PNG or JPEG map tile"
-          },
-          "404": {
-            "description": "Tile does not exist"
-          }
-        },
-        "summary": "Get an Esri World Imagery map tile",
-        "tags": [
-          "Tiles"
-        ]
-      }
-    },
-    "/tiles/elevation/{z}/{x}/{y}": {
-      "get": {
-        "description": "Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).",
-        "operationId": "TilesController_getElevationTile",
-        "parameters": [
-          {
-            "name": "y",
-            "required": true,
-            "in": "path",
-            "description": "Tile row",
-            "schema": {
-              "example": 358,
-              "type": "number"
-            }
-          },
-          {
-            "name": "x",
-            "required": true,
-            "in": "path",
-            "description": "Tile column",
-            "schema": {
-              "example": 536,
-              "type": "number"
-            }
-          },
-          {
-            "name": "z",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "example": 10,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Terrarium PNG elevation tile"
-          },
-          "404": {
-            "description": "Tile does not exist"
-          }
-        },
-        "summary": "Get a Terrarium-encoded elevation tile",
-        "tags": [
-          "Tiles"
         ]
       }
     }

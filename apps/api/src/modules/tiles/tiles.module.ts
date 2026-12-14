@@ -1,4 +1,3 @@
-
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
@@ -34,5 +33,6 @@ import { TilesMergeService } from './tiles-merge.service';
     { provide: ELEVATION_TILE_STORAGE, useExisting: ElevationTileStorage },
     { provide: ELEVATION_TILE_PROVIDER, useExisting: ElevationTileProvider },
   ],
+  exports: [TilesMergeService],
 })
 export class TilesModule {}
