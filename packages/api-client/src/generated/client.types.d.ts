@@ -287,6 +287,24 @@ export namespace Schemas {
     createdAt: Date;
     updatedAt: Date;
   };
+  export type BoundarySnapshotResponseDto = {
+    /**
+     * Height of the snapshot image in pixels
+     */
+    height: number;
+    /**
+     * Width of the snapshot image in pixels
+     */
+    width: number;
+    /**
+     * Satellite snapshot image encoded as a base64 string
+     */
+    image: Blob;
+    /**
+     * SVG path data for the boundary overlay, in snapshot pixels
+     */
+    d: string;
+  };
   export type UpdateBoundaryDto = Partial<{
     name: string;
     /**
@@ -1232,6 +1250,9 @@ export namespace Endpoints {
     };
     responses: { 201: Schemas.BoundaryResponseDto };
   };
+  /**
+   * Returns a paginated list of boundaries. Results can be filtered by project and name.
+   */
   export type get_BoundaryController_list = {
     method: "GET";
     path: "/boundaries";
@@ -1242,6 +1263,9 @@ export namespace Endpoints {
     };
     responses: { 200: { items: Array<Schemas.BoundaryResponseDto>; total: number; page: number; limit: number } };
   };
+  /**
+   * Returns the merged satellite image and SVG path data for the boundary at the requested zoom level.
+   */
   export type get_BoundaryController_getBoundaryTiles = {
     method: "GET";
     path: "/boundaries/{id}/tiles/snapshot";
@@ -1251,8 +1275,11 @@ export namespace Endpoints {
       query?: Partial<{ zoom: number }>;
       path: { id: string };
     };
-    responses: { 200: unknown };
+    responses: { 200: Schemas.BoundarySnapshotResponseDto };
   };
+  /**
+   * Returns the boundary identified by the supplied UUID.
+   */
   export type get_BoundaryController_get = {
     method: "GET";
     path: "/boundaries/{id}";
@@ -1263,6 +1290,9 @@ export namespace Endpoints {
     };
     responses: { 200: Schemas.BoundaryResponseDto };
   };
+  /**
+   * Partially updates a boundary. The project association cannot be changed.
+   */
   export type patch_BoundaryController_update = {
     method: "PATCH";
     path: "/boundaries/{id}";
@@ -1275,6 +1305,9 @@ export namespace Endpoints {
     };
     responses: { 200: Schemas.BoundaryResponseDto };
   };
+  /**
+   * Permanently deletes the boundary identified by the supplied UUID.
+   */
   export type delete_BoundaryController_remove = {
     method: "DELETE";
     path: "/boundaries/{id}";

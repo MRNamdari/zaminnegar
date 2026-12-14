@@ -1602,7 +1602,7 @@
         },
         "responses": {
           "201": {
-            "description": "",
+            "description": "The created boundary",
             "content": {
               "application/json": {
                 "schema": {
@@ -1623,6 +1623,7 @@
         ]
       },
       "get": {
+        "description": "Returns a paginated list of boundaries. Results can be filtered by project and name.",
         "operationId": "BoundaryController_list",
         "parameters": [
           {
@@ -1713,12 +1714,14 @@
     },
     "/boundaries/{id}/tiles/snapshot": {
       "get": {
+        "description": "Returns the merged satellite image and SVG path data for the boundary at the requested zoom level.",
         "operationId": "BoundaryController_getBoundaryTiles",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "Boundary identifier",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -1740,7 +1743,14 @@
         ],
         "responses": {
           "200": {
-            "description": "SVG containing satellite imagery and boundary polygon"
+            "description": "The satellite snapshot image and boundary overlay path data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundarySnapshotResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1756,20 +1766,23 @@
     },
     "/boundaries/{id}": {
       "get": {
+        "description": "Returns the boundary identified by the supplied UUID.",
         "operationId": "BoundaryController_get",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "Boundary identifier",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "The requested boundary",
             "content": {
               "application/json": {
                 "schema": {
@@ -1784,19 +1797,22 @@
             "session": []
           }
         ],
-        "summary": "Get a boundary by id",
+        "summary": "Get a boundary by ID",
         "tags": [
           "boundaries"
         ]
       },
       "patch": {
+        "description": "Partially updates a boundary. The project association cannot be changed.",
         "operationId": "BoundaryController_update",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "Boundary identifier",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -1813,7 +1829,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "The updated boundary",
             "content": {
               "application/json": {
                 "schema": {
@@ -1834,13 +1850,16 @@
         ]
       },
       "delete": {
+        "description": "Permanently deletes the boundary identified by the supplied UUID.",
         "operationId": "BoundaryController_remove",
         "parameters": [
           {
             "name": "id",
             "required": true,
             "in": "path",
+            "description": "Boundary identifier",
             "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -5964,6 +5983,37 @@
           "areaM2",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "BoundarySnapshotResponseDto": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "integer",
+            "description": "Height of the snapshot image in pixels",
+            "example": 300
+          },
+          "width": {
+            "type": "integer",
+            "description": "Width of the snapshot image in pixels",
+            "example": 300
+          },
+          "image": {
+            "type": "string",
+            "format": "byte",
+            "description": "Satellite snapshot image encoded as a base64 string"
+          },
+          "d": {
+            "type": "string",
+            "description": "SVG path data for the boundary overlay, in snapshot pixels",
+            "example": "M 140.62 104.48 L 405.45 601.08 L 468.65 566.68 L 211.87 69.88 Z"
+          }
+        },
+        "required": [
+          "height",
+          "width",
+          "image",
+          "d"
         ]
       },
       "UpdateBoundaryDto": {

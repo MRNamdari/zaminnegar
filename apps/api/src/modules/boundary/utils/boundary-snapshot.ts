@@ -1,5 +1,6 @@
 
 import { BadRequestException } from '@nestjs/common';
+import { BoundarySnapshotResponseDto } from '../dto/boundary-snapshot-response.dto';
 
 const TILE_SIZE = 256;
 const MAX_MERCATOR_LAT = 85.0511287798066;
@@ -52,7 +53,7 @@ export function createBoundarySnapshotSvg(
   zoom: number,
   tileRows: number[],
   tileColumns: number[],
-): Buffer {
+): BoundarySnapshotResponseDto {
   if (!coordinates.length || !tileRows.length || !tileColumns.length) {
     throw new BadRequestException('Invalid boundary snapshot geometry');
   }
@@ -91,36 +92,10 @@ export function createBoundarySnapshotSvg(
 
   const base64Image = image.toString('base64');
 
-
-
-  const svg = `
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      xmlns:xlink="http://www.w3.org/1999/xlink"
-      width="${width}"
-      height="${height}"
-      viewBox="0 0 ${width} ${height}"
-    >
-      <image
-        x="0"
-        y="0"
-        width="${width}"
-        height="${height}"
-        href="data:image/webp;base64,${escapeAttribute(base64Image)}"
-      />
-
-      <path
-        d="${paths}"
-        fill="currentColor"
-        fill-opacity="0.18"
-        fill-rule="evenodd"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-      />
-    </svg>
-  `;
-
-  return Buffer.from(svg, 'utf8');
+    return {
+      height,
+      width,
+      image: escapeAttribute(base64Image),
+      d:paths
+    };
 }

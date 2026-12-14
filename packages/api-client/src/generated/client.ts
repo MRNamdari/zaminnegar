@@ -389,6 +389,16 @@ export const BoundaryResponseDto = z.strictObject({
   }),
 });
 
+export type BoundarySnapshotResponseDto = __TypedOpenapi.Schemas.BoundarySnapshotResponseDto;
+export const BoundarySnapshotResponseDto = z.strictObject({
+  height: z.number().int().describe("Height of the snapshot image in pixels"),
+  width: z.number().int().describe("Width of the snapshot image in pixels"),
+  image: z
+    .custom<Blob>((v) => typeof Blob !== "undefined" && v instanceof Blob)
+    .describe("Satellite snapshot image encoded as a base64 string"),
+  d: z.string().describe("SVG path data for the boundary overlay, in snapshot pixels"),
+});
+
 export type UpdateBoundaryDto = __TypedOpenapi.Schemas.UpdateBoundaryDto;
 export const UpdateBoundaryDto = z
   .strictObject({
@@ -1697,7 +1707,7 @@ export const get_BoundaryController_getBoundaryTiles = {
       .optional(),
     path: z.strictObject({ id: z.uuid() }),
   },
-  responses: { 200: z.unknown() },
+  responses: { 200: BoundarySnapshotResponseDto },
 };
 
 export type get_BoundaryController_get = __TypedOpenapi.Endpoints.get_BoundaryController_get;
@@ -1706,7 +1716,7 @@ export const get_BoundaryController_get = {
   path: z.literal("/boundaries/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }) },
+  parameters: { path: z.strictObject({ id: z.uuid() }) },
   responses: { 200: BoundaryResponseDto },
 };
 
@@ -1716,7 +1726,7 @@ export const patch_BoundaryController_update = {
   path: z.literal("/boundaries/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateBoundaryDto },
+  parameters: { path: z.strictObject({ id: z.uuid() }), body: UpdateBoundaryDto },
   responses: { 200: BoundaryResponseDto },
 };
 
@@ -1726,7 +1736,7 @@ export const delete_BoundaryController_remove = {
   path: z.literal("/boundaries/{id}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ id: z.string() }) },
+  parameters: { path: z.strictObject({ id: z.uuid() }) },
   responses: { 204: z.unknown() },
 };
 

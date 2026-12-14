@@ -1,16 +1,16 @@
 import ProjectsTable from '@/app/_components/dashboard/projects/ProjectsTable';
 import ProjectsCreateDialog from '@/app/_components/dashboard/projects/ProjectsCreateDialog';
-
 import { requireAuth } from '@/app/_lib/auth/auth';
 import { dashboardTableSearchParamsCache } from '@/app/_lib/dashboard-table-search-params';
 import { requirePermission } from '@/app/features/auth/require-permission';
 import { Action, Resource } from '@zaminnegar/api/permissions';
 import type { Metadata } from 'next';
-import { BoundarySnapshot } from './BoundarySnapshot';
 
 export const metadata: Metadata = {
   title: 'پروژه‌ها',
 };
+
+export const instant = false;
 
 export default async function Page({
   searchParams,
@@ -26,15 +26,11 @@ export default async function Page({
     memberRead: requirePermission(currentUser, Resource.member, Action.read),
   };
 
-  // Temporary boundary ID for preview testing.
-  const boundaryId = 'bd30f5f0-8af2-48ee-8934-1c5aeb2076ae';
-
   return (
     <div className="space-y-4 p-4 pb-20">
       <ProjectsTable {...tableParams} permission={permissions} />
 
       {permissions.create && <ProjectsCreateDialog />}
-      <BoundarySnapshot boundaryId={boundaryId} color="white"  />
     </div>
   );
 }

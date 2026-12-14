@@ -48,12 +48,13 @@ import { geometryToTiles } from '@/modules/boundary/utils/geometry-to-tiles';
 import { TilesMergeService } from '../tiles/tiles-merge.service';
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { createBoundarySnapshotSvg } from './utils/boundary-snapshot';
+import { BoundarySnapshotResponseDto } from './dto/boundary-snapshot-response.dto';
 
 @ApiTags('boundaries')
 @ApiSessionAuth()
 @Controller('boundaries')
 export class BoundaryController {
-  constructor(  
+  constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
     private readonly tilesMergeService: TilesMergeService,
@@ -66,7 +67,10 @@ export class BoundaryController {
     description:
       'Creates a draft boundary; it becomes a region, block or parcel outline when one is created with its boundaryId',
   })
-  @ApiCreatedResponse({ type: BoundaryResponseDto })
+  @ApiCreatedResponse({
+    type: BoundaryResponseDto,
+    description: 'The created boundary',
+  })
   async create(@Body() dto: CreateBoundaryDto): Promise<BoundaryResponseDto> {
     const entity = await this.commandBus.execute<
       CreateBoundaryCommand,
@@ -77,7 +81,11 @@ export class BoundaryController {
 
   @Get()
   @RequirePermission(Resource.boundary, Action.read, { scope: 'query' })
-  @ApiOperation({ summary: 'List boundaries' })
+  @ApiOperation({
+    summary: 'List boundaries',
+    description:
+      'Returns a paginated list of boundaries. Results can be filtered by project and name.',
+  })
   @ApiPaginatedResponse(BoundaryResponseDto)
   async list(
     @Query() query: BoundaryQueryDto,
@@ -91,25 +99,28 @@ export class BoundaryController {
   }
 
   @Get(':id/tiles/snapshot')
-  @RequirePermission(Resource.boundary, Action.read)
+  @RequirePermission(Resource.boundary, Action.read, {scope: 'query'})
   @ApiOperation({
     summary: 'Get boundary satellite snapshot with polygon overlay',
+    description:
+      'Returns the merged satellite image and SVG path data for the boundary at the requested zoom level.',
   })
   @ApiParam({
     name: 'id',
     type: String,
     format: 'uuid',
+    description: 'Boundary identifier',
   })
-  @ApiProduces('image/svg+xml')
   @ApiOkResponse({
-    description: 'SVG containing satellite imagery and boundary polygon',
+    type: BoundarySnapshotResponseDto,
+    description: 'The satellite snapshot image and boundary overlay path data',
   })
   async getBoundaryTiles(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: GetBoundaryTilesQueryDto,
     @Req() request: FastifyRequest,
-    @Res() reply: FastifyReply,
-  ): Promise<void> {
+    // @Res() reply: FastifyReply,
+  ): Promise</*void*/ BoundarySnapshotResponseDto> {
     const boundary = await this.queryBus.execute<GetBoundaryQuery, Boundary>(
       new GetBoundaryQuery(id),
     );
@@ -118,30 +129,44 @@ export class BoundaryController {
 
     const image = await this.tilesMergeService.merge(tiles, request.headers);
 
-    const svg = await createBoundarySnapshotSvg(
+    /* const svg =*/ return await createBoundarySnapshotSvg(
       image,
       boundary.geometry.coordinates as [number, number][][][],
       query.zoom,
       tiles.map((tile) => tile.x),
       tiles.map((tile) => tile.y),
     );
-
-    await reply
-      .code(200)
-      .headers({
-        'Content-Type': 'image/svg+xml; charset=utf-8',
-        'Content-Length': String(svg.length),
-        'Cache-Control': 'private, max-age=300',
-        'Content-Disposition': 'inline; filename="boundary-snapshot.svg"',
-        'X-Content-Type-Options': 'nosniff',
-      })
-      .send(svg);
+    // return {
+    //   content: svg.toString()
+    // }
+    // await reply
+    //   .code(200)
+    //   .headers({
+    //     'Content-Type': 'image/svg+xml; charset=utf-8',
+    //     'Content-Length': String(svg.length),
+    //     'Cache-Control': 'private, max-age=300',
+    //     'Content-Disposition': 'inline; filename="boundary-snapshot.svg"',
+    //     'X-Content-Type-Options': 'nosniff',
+    //   })
+    //   .send(svg);
   }
 
   @Get(':id')
   @RequirePermission(Resource.boundary, Action.read)
-  @ApiOperation({ summary: 'Get a boundary by id' })
-  @ApiOkResponse({ type: BoundaryResponseDto })
+  @ApiOperation({
+    summary: 'Get a boundary by ID',
+    description: 'Returns the boundary identified by the supplied UUID.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    format: 'uuid',
+    description: 'Boundary identifier',
+  })
+  @ApiOkResponse({
+    type: BoundaryResponseDto,
+    description: 'The requested boundary',
+  })
   async get(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<BoundaryResponseDto> {
@@ -153,8 +178,21 @@ export class BoundaryController {
 
   @Patch(':id')
   @RequirePermission(Resource.boundary, Action.update)
-  @ApiOperation({ summary: 'Update a boundary' })
-  @ApiOkResponse({ type: BoundaryResponseDto })
+  @ApiOperation({
+    summary: 'Update a boundary',
+    description:
+      'Partially updates a boundary. The project association cannot be changed.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    format: 'uuid',
+    description: 'Boundary identifier',
+  })
+  @ApiOkResponse({
+    type: BoundaryResponseDto,
+    description: 'The updated boundary',
+  })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateBoundaryDto,
@@ -169,7 +207,16 @@ export class BoundaryController {
   @Delete(':id')
   @RequirePermission(Resource.boundary, Action.delete)
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete a boundary' })
+  @ApiOperation({
+    summary: 'Delete a boundary',
+    description: 'Permanently deletes the boundary identified by the supplied UUID.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    format: 'uuid',
+    description: 'Boundary identifier',
+  })
   @ApiNoContentResponse()
   async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.commandBus.execute<DeleteBoundaryCommand, void>(
