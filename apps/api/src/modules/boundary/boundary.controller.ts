@@ -16,7 +16,6 @@ import {
 import type { QueryScope } from '../auth/access/query-scope';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
-  ApiBearerAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -44,7 +43,6 @@ import {
   AccessScope,
 } from '../auth/decorators/access.decorators';
 import { Resource, Action } from '../auth/permissions';
-import { GetBoundaryTilesResponseDto } from './dto/get-boundary-tiles-response.dto';
 import { GetBoundaryTilesQueryDto } from './dto/get-boundary-tiles-query.dto';
 import { geometryToTiles } from '@/modules/boundary/utils/geometry-to-tiles';
 import { TilesMergeService } from '../tiles/tiles-merge.service';

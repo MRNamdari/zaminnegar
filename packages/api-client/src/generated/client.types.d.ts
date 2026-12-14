@@ -1242,6 +1242,17 @@ export namespace Endpoints {
     };
     responses: { 200: { items: Array<Schemas.BoundaryResponseDto>; total: number; page: number; limit: number } };
   };
+  export type get_BoundaryController_getBoundaryTiles = {
+    method: "GET";
+    path: "/boundaries/{id}/tiles/snapshot";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ zoom: number }>;
+      path: { id: string };
+    };
+    responses: { 200: unknown };
+  };
   export type get_BoundaryController_get = {
     method: "GET";
     path: "/boundaries/{id}";
@@ -1273,6 +1284,32 @@ export namespace Endpoints {
       path: { id: string };
     };
     responses: { 204: unknown };
+  };
+  /**
+   * Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.
+   */
+  export type get_TilesController_getTile = {
+    method: "GET";
+    path: "/tiles/{z}/{x}/{y}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { y: number; x: number; z: number };
+    };
+    responses: { 200: unknown; 404: unknown };
+  };
+  /**
+   * Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).
+   */
+  export type get_TilesController_getElevationTile = {
+    method: "GET";
+    path: "/tiles/elevation/{z}/{x}/{y}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { y: number; x: number; z: number };
+    };
+    responses: { 200: unknown; 404: unknown };
   };
   export type get_MapController_getFeatures = {
     method: "GET";
@@ -1933,32 +1970,6 @@ export namespace Endpoints {
     parameters: never;
     responses: { 200: Array<Schemas.RoleResponseDto>; 401: Schemas.ErrorResponseDto; 403: Schemas.ErrorResponseDto };
   };
-  /**
-   * Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.
-   */
-  export type get_TilesController_getTile = {
-    method: "GET";
-    path: "/tiles/{z}/{x}/{y}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { y: number; x: number; z: number };
-    };
-    responses: { 200: unknown; 404: unknown };
-  };
-  /**
-   * Returns a cached 256x256 PNG whose pixels encode elevation in metres as (R * 256 + G + B / 256) - 32768. Standard XYZ addressing (x = column, y = row). Zoom is limited to ELEVATION_TILE_MAX_ZOOM (default 15).
-   */
-  export type get_TilesController_getElevationTile = {
-    method: "GET";
-    path: "/tiles/elevation/{z}/{x}/{y}";
-    requestFormat: "json";
-    responseFormat: "json";
-    parameters: {
-      path: { y: number; x: number; z: number };
-    };
-    responses: { 200: unknown; 404: unknown };
-  };
 
   // </Endpoints>
 }
@@ -1997,7 +2008,10 @@ export type EndpointByMethod = {
     "/project/members": Endpoints.get_UserRoleAssignmentsController_list;
     "/project/members/available": Endpoints.get_UserRoleAssignmentsController_listAvailable;
     "/boundaries": Endpoints.get_BoundaryController_list;
+    "/boundaries/{id}/tiles/snapshot": Endpoints.get_BoundaryController_getBoundaryTiles;
     "/boundaries/{id}": Endpoints.get_BoundaryController_get;
+    "/tiles/{z}/{x}/{y}": Endpoints.get_TilesController_getTile;
+    "/tiles/elevation/{z}/{x}/{y}": Endpoints.get_TilesController_getElevationTile;
     "/map/features": Endpoints.get_MapController_getFeatures;
     "/regions": Endpoints.get_RegionController_list;
     "/regions/{id}": Endpoints.get_RegionController_get;
@@ -2021,8 +2035,6 @@ export type EndpointByMethod = {
     "/project/roles": Endpoints.get_ProjectRolesController_list;
     "/project/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
     "/roles/system": Endpoints.get_SystemRolesController_list;
-    "/tiles/{z}/{x}/{y}": Endpoints.get_TilesController_getTile;
-    "/tiles/elevation/{z}/{x}/{y}": Endpoints.get_TilesController_getElevationTile;
   };
   put: {
     "/auth/session/project": Endpoints.put_ActiveProjectController_setActiveProject;

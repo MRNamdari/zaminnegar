@@ -1684,6 +1684,22 @@ export const get_BoundaryController_list = {
   },
 };
 
+export type get_BoundaryController_getBoundaryTiles = __TypedOpenapi.Endpoints.get_BoundaryController_getBoundaryTiles;
+export const get_BoundaryController_getBoundaryTiles = {
+  method: z.literal("GET"),
+  path: z.literal("/boundaries/{id}/tiles/snapshot"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z
+      .strictObject({ zoom: z.coerce.number().min(0).max(19).default(18) })
+      .partial()
+      .optional(),
+    path: z.strictObject({ id: z.uuid() }),
+  },
+  responses: { 200: z.unknown() },
+};
+
 export type get_BoundaryController_get = __TypedOpenapi.Endpoints.get_BoundaryController_get;
 export const get_BoundaryController_get = {
   method: z.literal("GET"),
@@ -1712,6 +1728,26 @@ export const delete_BoundaryController_remove = {
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ id: z.string() }) },
   responses: { 204: z.unknown() },
+};
+
+export type get_TilesController_getTile = __TypedOpenapi.Endpoints.get_TilesController_getTile;
+export const get_TilesController_getTile = {
+  method: z.literal("GET"),
+  path: z.literal("/tiles/{z}/{x}/{y}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ y: z.coerce.number(), x: z.coerce.number(), z: z.coerce.number() }) },
+  responses: { 200: z.unknown(), 404: z.unknown() },
+};
+
+export type get_TilesController_getElevationTile = __TypedOpenapi.Endpoints.get_TilesController_getElevationTile;
+export const get_TilesController_getElevationTile = {
+  method: z.literal("GET"),
+  path: z.literal("/tiles/elevation/{z}/{x}/{y}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ y: z.coerce.number(), x: z.coerce.number(), z: z.coerce.number() }) },
+  responses: { 200: z.unknown(), 404: z.unknown() },
 };
 
 export type get_MapController_getFeatures = __TypedOpenapi.Endpoints.get_MapController_getFeatures;
@@ -2424,26 +2460,6 @@ export const get_SystemRolesController_list = {
   responses: { 200: z.array(RoleResponseDto), 401: ErrorResponseDto, 403: ErrorResponseDto },
 };
 
-export type get_TilesController_getTile = __TypedOpenapi.Endpoints.get_TilesController_getTile;
-export const get_TilesController_getTile = {
-  method: z.literal("GET"),
-  path: z.literal("/tiles/{z}/{x}/{y}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ y: z.coerce.number(), x: z.coerce.number(), z: z.coerce.number() }) },
-  responses: { 200: z.unknown(), 404: z.unknown() },
-};
-
-export type get_TilesController_getElevationTile = __TypedOpenapi.Endpoints.get_TilesController_getElevationTile;
-export const get_TilesController_getElevationTile = {
-  method: z.literal("GET"),
-  path: z.literal("/tiles/elevation/{z}/{x}/{y}"),
-  requestFormat: z.literal("json"),
-  responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ y: z.coerce.number(), x: z.coerce.number(), z: z.coerce.number() }) },
-  responses: { 200: z.unknown(), 404: z.unknown() },
-};
-
 // </Endpoints>
 
 // <EndpointByMethod>
@@ -2480,7 +2496,10 @@ export const EndpointByMethod = {
     "/project/members": get_UserRoleAssignmentsController_list,
     "/project/members/available": get_UserRoleAssignmentsController_listAvailable,
     "/boundaries": get_BoundaryController_list,
+    "/boundaries/{id}/tiles/snapshot": get_BoundaryController_getBoundaryTiles,
     "/boundaries/{id}": get_BoundaryController_get,
+    "/tiles/{z}/{x}/{y}": get_TilesController_getTile,
+    "/tiles/elevation/{z}/{x}/{y}": get_TilesController_getElevationTile,
     "/map/features": get_MapController_getFeatures,
     "/regions": get_RegionController_list,
     "/regions/{id}": get_RegionController_get,
@@ -2504,8 +2523,6 @@ export const EndpointByMethod = {
     "/project/roles": get_ProjectRolesController_list,
     "/project/roles/{roleId}": get_ProjectRolesController_get,
     "/roles/system": get_SystemRolesController_list,
-    "/tiles/{z}/{x}/{y}": get_TilesController_getTile,
-    "/tiles/elevation/{z}/{x}/{y}": get_TilesController_getElevationTile,
   },
   put: {
     "/auth/session/project": put_ActiveProjectController_setActiveProject,
@@ -2612,7 +2629,25 @@ export const endpointParameterStyles = {
         search: { style: "form", explode: true, allowReserved: false },
       },
     },
+    "/boundaries/{id}/tiles/snapshot": {
+      query: { zoom: { style: "form", explode: true, allowReserved: false } },
+      path: { id: { style: "simple", explode: false, allowReserved: false } },
+    },
     "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/tiles/{z}/{x}/{y}": {
+      path: {
+        y: { style: "simple", explode: false, allowReserved: false },
+        x: { style: "simple", explode: false, allowReserved: false },
+        z: { style: "simple", explode: false, allowReserved: false },
+      },
+    },
+    "/tiles/elevation/{z}/{x}/{y}": {
+      path: {
+        y: { style: "simple", explode: false, allowReserved: false },
+        x: { style: "simple", explode: false, allowReserved: false },
+        z: { style: "simple", explode: false, allowReserved: false },
+      },
+    },
     "/map/features": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
     "/regions": {
       query: {
@@ -2676,20 +2711,6 @@ export const endpointParameterStyles = {
     "/project/roles/{roleId}": {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
-    },
-    "/tiles/{z}/{x}/{y}": {
-      path: {
-        y: { style: "simple", explode: false, allowReserved: false },
-        x: { style: "simple", explode: false, allowReserved: false },
-        z: { style: "simple", explode: false, allowReserved: false },
-      },
-    },
-    "/tiles/elevation/{z}/{x}/{y}": {
-      path: {
-        y: { style: "simple", explode: false, allowReserved: false },
-        x: { style: "simple", explode: false, allowReserved: false },
-        z: { style: "simple", explode: false, allowReserved: false },
-      },
     },
   },
   patch: {
@@ -2771,10 +2792,7 @@ export const endpointSecurityRequirements = {
     "/auth/login/otp/verify": [],
     "/auth/login/methods": [],
   },
-  get: {
-    "/tiles/{z}/{x}/{y}": [],
-    "/tiles/elevation/{z}/{x}/{y}": [],
-  },
+  get: { "/tiles/{z}/{x}/{y}": [], "/tiles/elevation/{z}/{x}/{y}": [] },
 } as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: SecurityRequirements }> }>;
 // </EndpointSecurityRequirements>
 

@@ -30,7 +30,7 @@ import { getTileImageContentType } from './domain/tile-image';
 import { TilesMergeService } from './tiles-merge.service';
 import { Public } from '@/modules/auth/decorators/access.decorators';
 
-@ApiTags('Tiles')
+@ApiTags('tiles')
 @Controller('tiles')
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 export class TilesController {

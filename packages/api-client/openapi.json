@@ -1740,21 +1740,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Satellite image"
+            "description": "SVG containing satellite imagery and boundary polygon"
           }
         },
         "security": [
           {
             "session": []
-          },
-          {
-            "bearer": []
           }
         ],
-        "summary": "Get imagery tile covering a boundary",
+        "summary": "Get boundary satellite snapshot with polygon overlay",
         "tags": [
-          "boundaries",
-          "Boundaries"
+          "boundaries"
         ]
       }
     },
@@ -1910,7 +1906,7 @@
         },
         "summary": "Get an Esri World Imagery map tile",
         "tags": [
-          "Tiles"
+          "tiles"
         ]
       }
     },
@@ -1959,7 +1955,7 @@
         },
         "summary": "Get a Terrarium-encoded elevation tile",
         "tags": [
-          "Tiles"
+          "tiles"
         ]
       }
     },
