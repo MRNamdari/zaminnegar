@@ -67,7 +67,7 @@ export default async function AuthenticatedDashboard({
     },
     {
       resource: 'documents',
-      label: 'آپلود مدارک',
+      label: 'مدارک',
       href: '/dashboard/documents',
       permission: [Resource.ownership, Action.read] as const,
     },
