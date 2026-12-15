@@ -23,6 +23,29 @@ function latitudeToTileY(lat: number, zoom: number): number {
   return Math.floor(((1 - Math.asinh(Math.tan(radians)) / Math.PI) / 2) * n);
 }
 
+function expandTileRange(
+  min: number,
+  max: number,
+  targetSize: number,
+  tileCount: number,
+): [number, number] {
+  const padding = targetSize - (max - min + 1);
+  let expandedMin = min - Math.floor(padding / 2);
+  let expandedMax = max + Math.ceil(padding / 2);
+
+  if (expandedMin < 0) {
+    expandedMax -= expandedMin;
+    expandedMin = 0;
+  }
+
+  if (expandedMax >= tileCount) {
+    expandedMin -= expandedMax - (tileCount - 1);
+    expandedMax = tileCount - 1;
+  }
+
+  return [expandedMin, expandedMax];
+}
+
 export function geometryToTiles(
   geometry: IMultiPolygon,
   zoom: number,
@@ -51,10 +74,32 @@ export function geometryToTiles(
   const minY = latitudeToTileY(maxLat, zoom);
   const maxY = latitudeToTileY(minLat, zoom);
 
+  const tileCount = 2 ** zoom;
+  const boundedMinX = Math.max(0, Math.min(tileCount - 1, minX));
+  const boundedMaxX = Math.max(0, Math.min(tileCount - 1, maxX));
+  const boundedMinY = Math.max(0, Math.min(tileCount - 1, minY));
+  const boundedMaxY = Math.max(0, Math.min(tileCount - 1, maxY));
+  const squareSize = Math.max(
+    boundedMaxX - boundedMinX + 1,
+    boundedMaxY - boundedMinY + 1,
+  );
+  const [squareMinX, squareMaxX] = expandTileRange(
+    boundedMinX,
+    boundedMaxX,
+    squareSize,
+    tileCount,
+  );
+  const [squareMinY, squareMaxY] = expandTileRange(
+    boundedMinY,
+    boundedMaxY,
+    squareSize,
+    tileCount,
+  );
+
   const tiles: TileCoordinate[] = [];
 
-  for (let column = minX; column <= maxX; column++) {
-    for (let row = minY; row <= maxY; row++) {
+  for (let column = squareMinX; column <= squareMaxX; column++) {
+    for (let row = squareMinY; row <= squareMaxY; row++) {
       tiles.push({
         z: zoom,
 
