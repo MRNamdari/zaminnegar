@@ -25,7 +25,7 @@ export default function Page() {
         <PortalParcelList>
           {parcels.map((p,i) => (
             <PortalParcelItem key={i} ownership={p}>
-              <BoundarySnapshot id={p.parcel.boundaryId} className='h-30 w-30'></BoundarySnapshot>
+              <BoundarySnapshot id={p.parcel.boundaryId} className='aspect-square w-full h-fit'></BoundarySnapshot>
             </PortalParcelItem>
           ))}
         </PortalParcelList>

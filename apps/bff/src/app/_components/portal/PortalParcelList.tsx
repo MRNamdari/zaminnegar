@@ -28,28 +28,28 @@ export function PortalParcelItem({
       variants={itemVariants}
       key={parcel.id}
       href={`/portal/parcels/${parcel.id}`}
-      className="flex items-center justify-between gap-4 rounded-xl bg-surface hover:bg-surface-hover transition duration-300 cursor-pointer p-4"
+      className="flex flex-col justify-between gap-4 rounded-xl bg-surface hover:bg-surface-hover transition duration-300 cursor-pointer p-4"
     >
+      <div className="flex shrink-0 items-center justify-center rounded-xl overflow-hidden bg-black-fixed text-action-primary">
+        {children}
+      </div>
       <div className="flex min-w-0 flex-col gap-3">
-        <h3 className="truncate font-semibold text-right text-md xl:text-2xl">{parcel.name}</h3>
 
-        <div className="flex flex-wrap flex-col items-center gap-3">
-          <span className="text-sm">
-            {toPersianNumber(parcel.areaM2)} متر مربع
-          </span>
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
+        <h3 className="truncate font-semibold text-right text-md xl:text-2xl">{parcel.name}</h3>
             <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
               {map.get(parcel.status)}
             </span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+          <span className="text-sm">
+            {toPersianNumber(parcel.areaM2)} متر مربع
+          </span>
 
             <span className="flex items-center justify-center rounded-lg bg-black-fixed px-3 py-1 text-xs font-medium text-action-primary">
               سهم مالک {toPersianNumber(sharePct)}٪
             </span>
-          </div>
         </div>
-      </div>
-      <div className="flex shrink-0 items-center justify-center rounded-xl overflow-hidden bg-black-fixed text-action-primary">
-        {children}
       </div>
 
     </MotionLink>
@@ -67,7 +67,7 @@ export default function PortalParcelList({
       <motion.div
         variants={containerVariants}
         animate="visible"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {children}
       </motion.div>
