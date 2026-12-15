@@ -20,6 +20,7 @@ function SkeletonPortal() {
         <header className="grid grid-cols-3 items-center border-b border-border p-4"></header>
       </div>
       <main className="col-span-11 h-full overflow-y-auto"></main>
+      <aside className="w-full border-s border-border"></aside>
     </div>
   );
 }
