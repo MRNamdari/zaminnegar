@@ -1,7 +1,7 @@
 
 'use client';
 
-import { UserRound, LayoutPanelTop, FileUp } from 'lucide-react';
+import { UserRound, LayoutPanelTop, FileUp, MapIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,51 +11,61 @@ export default function PortalNavigation() {
     const navItems = [
         {
             label: 'قطعات من',
-            href: '/portal',
+            href: '/portal/parcels',
             icon: LayoutPanelTop,
         },
         {
             label: 'اطلاعات من',
-            href: '/portal/info',
+            href: '/portal/me',
             icon: UserRound,
         },
         {
-            label: 'آپلود مدارک',
+            label: 'مدارک',
             href: '/portal/documents',
+            icon: FileUp,
+        },
+        {
+            label: 'درخواست‌ها',
+            href: '/portal/test',
             icon: FileUp,
         },
     ];
 
     return (
-        <div dir="rtl" className="w-full">
-            <div className="border-border border-b pb-5 flex items-center justify-between sm:justify-start sm:gap-5">
-                {navItems.map((item) => {
-                    const isActive = pathname === item.href;
-                    const Icon = item.icon;
+        <aside dir='rtl' className="bg-black-fixed lg:w-fit w-full row-span-2 not-lg:row-start-3 h-full not-lg:rounded-xl">
+          <div className='flex flex-col not-lg:hidden not-lg:justify-center items-center mt-3 gap-2 border-b border-border mx-3 pb-3'>
+            <MapIcon className="flex size-11 items-center justify-center rounded-3xl bg-action-primary p-3 stroke-action-secondary" />
+            <h1 className="font-black text-white">زمین نگار</h1>
+          </div>
+          <ul className="flex lg:flex-col lg:gap-2 gap-1 w-full p-2 ">
+            {navItems.map((items, key) =>
+              {
+                const Icon = items.icon;
+                return <Link
+                aria-selected={pathname.includes(items.href)}
+                className={`
+                    group
+                    w-full min-w-11 md:p-3
+                    flex flex-col-reverse gap-1 items-center justify-between not-lg:justify-center
+                    rounded-lg
+                    text-white
+                    font-medium
+                    transition-colors duration-300 ease-in-out
+                    aria-selected:bg-action-primary
+                    aria-selected:font-bold
+                    aria-selected:text-black-fixed
+                    hover:bg-coal-fixed
+                    p-2
+                `}
+                key={key}
+                href={items.href}
+              >
+                <span className="text-xs lg:text-sm">{items.label}</span>
 
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={`
-                                group p-3 rounded-xl whitespace-nowrap
-                                flex items-center gap-3 cursor-pointer
-                                transition duration-300
-                                flex-col-reverse text-sm
-                                sm:flex-row sm:text-lg
-                                ${
-                                    isActive
-                                        ? 'bg-black text-white'
-                                        : 'bg-surface hover:bg-surface-hover/60'
-                                }
-                            `}
-                        >
-                            {item.label}
-                            <Icon size={20} />
-                        </Link>
-                    );
-                })}
-            </div>
-        </div>
-    );
+                <Icon className="text-current w-5 h-5 md:w-6 md:h-6 shrink-0 stroke-[1.5]" />
+              </Link>}
+            )}
+          </ul>
+        </aside>
+      );
 }
