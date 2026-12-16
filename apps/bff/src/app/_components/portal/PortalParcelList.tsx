@@ -37,7 +37,10 @@ export function PortalParcelItem({
 
         <div className="flex items-center justify-between gap-3">
         <h3 className="truncate font-semibold text-right text-md xl:text-2xl">{parcel.name}</h3>
-            <span className="inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600">
+            <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium bg-green-500/10 text-green-600 ${
+              parcel.status === 'active' ? 'bg-map-green/20 text-map-green'
+              : 'bg-map-orange/20 text-map-orange'
+            }`}>
               {map.get(parcel.status)}
             </span>
           </div>
