@@ -5,6 +5,8 @@ import { AlertCircle, FileText, Trash2, UploadCloud } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useDropzone, type Accept, type FileRejection } from 'react-dropzone';
 import { faNum } from '@/app/util';
+import { Dialog } from '../Dialog';
+import CompletingInfoDocumentsForm from './CompletingInfoDocumentsForm';
 
 const DEFAULT_MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -48,7 +50,10 @@ export default function FileUploadField({
   icon: Icon = FileText,
   maxFileSize = DEFAULT_MAX_FILE_SIZE,
 }: FileUploadFieldProps) {
+
   const [rejectionMessages, setRejectionMessages] = useState<string[]>([]);
+  const [completingDoc, setCompletingDoc] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
     accept,
     maxSize: maxFileSize,
@@ -57,14 +62,21 @@ export default function FileUploadField({
     onDrop: (acceptedFiles, rejections) => {
       if (acceptedFiles.length > 0) {
         onFilesChange((currentFiles) => [...currentFiles, ...acceptedFiles]);
+        setSelectedFile(acceptedFiles[0]);
+        setCompletingDoc(true);
       }
       setRejectionMessages(
         rejections.map((rejection) =>
           rejectionMessage(rejection, maxFileSize),
-        ),
-      );
-    },
-  });
+      ),
+    );
+  },
+});
+
+const openCompletingDoc = (file: File) => {
+  setSelectedFile(file);
+  setCompletingDoc(true)
+}
 
   return (
     <section className="flex min-w-0 flex-col rounded-2xl p-4 text-right shadow-sm sm:p-5">
@@ -83,7 +95,7 @@ export default function FileUploadField({
 
       <div
         {...getRootProps({
-          className: `mt-3 flex min-h-40 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed bg-background px-4 py-3 text-center transition-colors ${
+          className: `mt-3 flex min-h-30 flex-1 flex-col items-center justify-center rounded-2xl border border-dashed bg-background px-4 py-3 text-center transition-colors ${
             isDragActive
               ? 'border-action-primary bg-action-primary/10'
               : 'border-border-strong bg-surface'
@@ -135,8 +147,9 @@ export default function FileUploadField({
           {files.map((file, index) => (
             <li
               key={`${file.name}-${file.lastModified}-${index}`}
-              className="flex min-w-0 items-center gap-2 rounded-xl bg-surface px-3 py-2"
+              className="flex min-w-0 cursor-pointer items-center gap-2 rounded-xl bg-surface px-3 py-2"
               dir="rtl"
+              onClick={() => openCompletingDoc(file)}
             >
               <FileText
                 size={17}
@@ -151,11 +164,12 @@ export default function FileUploadField({
               <button
                 type="button"
                 aria-label={`حذف ${file.name}`}
-                onClick={() =>
+                onClick={(event) => {
+                  event.stopPropagation();
                   onFilesChange((currentFiles) =>
                     currentFiles.filter((_, fileIndex) => fileIndex !== index),
-                  )
-                }
+                  );
+                }}
                 className="shrink-0 cursor-pointer rounded-lg p-2 text-text/60 transition hover:bg-action-error/10 hover:text-action-error"
               >
                 <Trash2 size={16} />
@@ -164,6 +178,15 @@ export default function FileUploadField({
           ))}
         </ul>
       )}
+
+      <Dialog
+        open={completingDoc}
+        onOpenChange={setCompletingDoc}
+        title='تکمیل اطلاعات مدرک'
+        description='لطفا اطلاعات مدرک آپلود شده را تکمیل کنید'
+      >
+        <CompletingInfoDocumentsForm file={selectedFile} />
+      </Dialog>
     </section>
   );
 }
