@@ -140,7 +140,7 @@ export const Resource = z.enum([
 ]);
 
 export type Action = __TypedOpenapi.Schemas.Action;
-export const Action = z.enum(["create", "read", "update", "delete", "invite", "manage"]);
+export const Action = z.enum(["create", "read", "update", "delete", "invite", "review", "approve", "reject", "manage"]);
 
 export type Target = __TypedOpenapi.Schemas.Target;
 export const Target = z
@@ -1202,6 +1202,65 @@ export const UpdateRoleDto = z
     permissions: z.array(PermissionDto).max(100).describe("Replaces the whole permission set"),
   })
   .partial();
+
+export type DocumentStatus = __TypedOpenapi.Schemas.DocumentStatus;
+export const DocumentStatus = z.enum(["pending", "review", "rejected", "approved"]);
+
+export type DocumentResponseDto = __TypedOpenapi.Schemas.DocumentResponseDto;
+export const DocumentResponseDto = z.strictObject({
+  id: z.uuid(),
+  projectId: z.uuid(),
+  parcelId: z.uuid(),
+  ownerId: z.uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  status: DocumentStatus,
+  fileName: z.string().describe("The name the file had when it was uploaded"),
+  mimeType: z.string(),
+  sizeBytes: z.number().describe("Size in bytes"),
+  rejectionReason: z
+    .string()
+    .describe("Set when, and only when, the status is `rejected`")
+    .nullable()
+    .describe("Set when, and only when, the status is `rejected`"),
+  reviewedById: z.uuid().describe("Who made the last decision").nullable().describe("Who made the last decision"),
+  reviewedAt: z.iso
+    .datetime()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .nullable(),
+  createdById: z.uuid().nullable(),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+  updatedAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+});
+
+export type UpdateDocumentDto = __TypedOpenapi.Schemas.UpdateDocumentDto;
+export const UpdateDocumentDto = z
+  .strictObject({
+    title: z.string().max(200),
+    description: z
+      .record(z.string(), z.unknown())
+      .describe("null clears the description")
+      .nullable()
+      .describe("null clears the description"),
+  })
+  .partial();
+
+export type RejectDocumentDto = __TypedOpenapi.Schemas.RejectDocumentDto;
+export const RejectDocumentDto = z.strictObject({
+  reason: z.string().max(2000).describe("Why the document is rejected; the owner sees it"),
+});
 
 // </Schemas>
 
@@ -2470,6 +2529,124 @@ export const get_SystemRolesController_list = {
   responses: { 200: z.array(RoleResponseDto), 401: ErrorResponseDto, 403: ErrorResponseDto },
 };
 
+export type post_DocumentController_create = __TypedOpenapi.Endpoints.post_DocumentController_create;
+export const post_DocumentController_create = {
+  method: z.literal("POST"),
+  path: z.literal("/parcels/{parcelId}/documents"),
+  requestFormat: z.literal("form-data"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    path: z.strictObject({ parcelId: z.string() }),
+    body: z.strictObject({
+      file: z.custom<Blob>((v) => typeof Blob !== "undefined" && v instanceof Blob),
+      title: z.string().max(200),
+      description: z.string().max(2000).optional(),
+      ownerId: z.uuid().optional(),
+    }),
+  },
+  responses: { 201: DocumentResponseDto, 404: ErrorResponseDto, 422: ErrorResponseDto },
+};
+
+export type get_DocumentController_list = __TypedOpenapi.Endpoints.get_DocumentController_list;
+export const get_DocumentController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/documents"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z
+      .strictObject({
+        page: z.coerce.number().min(1).default(1),
+        limit: z.coerce.number().min(1).max(100).default(20),
+        projectId: z.uuid(),
+        parcelId: z.uuid(),
+        ownerId: z.uuid(),
+        status: DocumentStatus,
+        search: z.string(),
+      })
+      .partial()
+      .optional(),
+  },
+  responses: {
+    200: z.strictObject({
+      items: z.array(DocumentResponseDto),
+      total: z.number(),
+      page: z.number(),
+      limit: z.number(),
+    }),
+  },
+};
+
+export type get_DocumentController_get = __TypedOpenapi.Endpoints.get_DocumentController_get;
+export const get_DocumentController_get = {
+  method: z.literal("GET"),
+  path: z.literal("/documents/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: DocumentResponseDto, 404: ErrorResponseDto },
+};
+
+export type patch_DocumentController_update = __TypedOpenapi.Endpoints.patch_DocumentController_update;
+export const patch_DocumentController_update = {
+  method: z.literal("PATCH"),
+  path: z.literal("/documents/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: UpdateDocumentDto },
+  responses: { 200: DocumentResponseDto, 404: ErrorResponseDto },
+};
+
+export type delete_DocumentController_remove = __TypedOpenapi.Endpoints.delete_DocumentController_remove;
+export const delete_DocumentController_remove = {
+  method: z.literal("DELETE"),
+  path: z.literal("/documents/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 204: z.unknown(), 404: ErrorResponseDto },
+};
+
+export type get_DocumentController_download = __TypedOpenapi.Endpoints.get_DocumentController_download;
+export const get_DocumentController_download = {
+  method: z.literal("GET"),
+  path: z.literal("/documents/{id}/file"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: z.unknown(), 404: z.unknown() },
+};
+
+export type post_DocumentController_review = __TypedOpenapi.Endpoints.post_DocumentController_review;
+export const post_DocumentController_review = {
+  method: z.literal("POST"),
+  path: z.literal("/documents/{id}/review"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: DocumentResponseDto, 409: ErrorResponseDto },
+};
+
+export type post_DocumentController_approve = __TypedOpenapi.Endpoints.post_DocumentController_approve;
+export const post_DocumentController_approve = {
+  method: z.literal("POST"),
+  path: z.literal("/documents/{id}/approve"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: DocumentResponseDto, 409: ErrorResponseDto },
+};
+
+export type post_DocumentController_reject = __TypedOpenapi.Endpoints.post_DocumentController_reject;
+export const post_DocumentController_reject = {
+  method: z.literal("POST"),
+  path: z.literal("/documents/{id}/reject"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: RejectDocumentDto },
+  responses: { 200: DocumentResponseDto, 409: ErrorResponseDto },
+};
+
 // </Endpoints>
 
 // <EndpointByMethod>
@@ -2497,6 +2674,10 @@ export const EndpointByMethod = {
     "/users/{id}/phone/confirm": post_UsersController_confirmPhone,
     "/users/{id}/secondary-phone/confirm": post_UsersController_confirmSecondaryPhone,
     "/project/roles": post_ProjectRolesController_create,
+    "/parcels/{parcelId}/documents": post_DocumentController_create,
+    "/documents/{id}/review": post_DocumentController_review,
+    "/documents/{id}/approve": post_DocumentController_approve,
+    "/documents/{id}/reject": post_DocumentController_reject,
   },
   get: {
     "/auth/me": get_AuthController_me,
@@ -2533,6 +2714,9 @@ export const EndpointByMethod = {
     "/project/roles": get_ProjectRolesController_list,
     "/project/roles/{roleId}": get_ProjectRolesController_get,
     "/roles/system": get_SystemRolesController_list,
+    "/documents": get_DocumentController_list,
+    "/documents/{id}": get_DocumentController_get,
+    "/documents/{id}/file": get_DocumentController_download,
   },
   put: {
     "/auth/session/project": put_ActiveProjectController_setActiveProject,
@@ -2550,6 +2734,7 @@ export const EndpointByMethod = {
     "/users/{id}": patch_UsersController_update,
     "/users/{id}/profile": patch_UsersController_updateProfile,
     "/project/roles/{roleId}": patch_ProjectRolesController_update,
+    "/documents/{id}": patch_DocumentController_update,
   },
   delete: {
     "/projects/{id}": delete_ProjectController_remove,
@@ -2562,6 +2747,7 @@ export const EndpointByMethod = {
     "/parcels/{id}/owners/{ownerId}": delete_ParcelController_removeOwner,
     "/owners/{id}": delete_OwnerController_remove,
     "/project/roles/{roleId}": delete_ProjectRolesController_remove,
+    "/documents/{id}": delete_DocumentController_remove,
   },
 } satisfies {
   [M in keyof __TypedOpenapi.EndpointByMethod]: { [P in keyof __TypedOpenapi.EndpointByMethod[M]]: unknown };
@@ -2595,9 +2781,11 @@ export type SecurityRequirements = readonly (readonly string[])[];
 
 // <EndpointRequestFormats>
 /** Non-json request body encodings; missing entries default to `"json"`. */
-export const endpointRequestFormats = {} as Partial<{
-  [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: RequestFormat }>;
-}>;
+export const endpointRequestFormats = {
+  post: {
+    "/parcels/{parcelId}/documents": "form-data",
+  },
+} as Partial<{ [M in keyof EndpointByMethod]: Partial<{ [P in keyof EndpointByMethod[M]]: RequestFormat }> }>;
 // </EndpointRequestFormats>
 
 // <EndpointParameterStyles>
@@ -2722,6 +2910,19 @@ export const endpointParameterStyles = {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
+    "/documents": {
+      query: {
+        page: { style: "form", explode: true, allowReserved: false },
+        limit: { style: "form", explode: true, allowReserved: false },
+        projectId: { style: "form", explode: true, allowReserved: false },
+        parcelId: { style: "form", explode: true, allowReserved: false },
+        ownerId: { style: "form", explode: true, allowReserved: false },
+        status: { style: "form", explode: true, allowReserved: false },
+        search: { style: "form", explode: true, allowReserved: false },
+      },
+    },
+    "/documents/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/documents/{id}/file": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   patch: {
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2747,6 +2948,7 @@ export const endpointParameterStyles = {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
+    "/documents/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   delete: {
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2770,6 +2972,7 @@ export const endpointParameterStyles = {
       query: { projectId: { style: "form", explode: true, allowReserved: false } },
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
+    "/documents/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   post: {
     "/project/members": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
@@ -2777,6 +2980,10 @@ export const endpointParameterStyles = {
     "/users/{id}/phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/users/{id}/secondary-phone/confirm": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/project/roles": { query: { projectId: { style: "form", explode: true, allowReserved: false } } },
+    "/parcels/{parcelId}/documents": { path: { parcelId: { style: "simple", explode: false, allowReserved: false } } },
+    "/documents/{id}/review": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/documents/{id}/approve": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/documents/{id}/reject": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
 } as Partial<Record<string, Partial<Record<string, EndpointParameterStyles>>>>;
 // </EndpointParameterStyles>

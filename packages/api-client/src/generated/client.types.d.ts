@@ -96,7 +96,7 @@ export namespace Schemas {
     | "role"
     | "user"
     | "audit";
-  export type Action = "create" | "read" | "update" | "delete" | "invite" | "manage";
+  export type Action = "create" | "read" | "update" | "delete" | "invite" | "review" | "approve" | "reject" | "manage";
   /**
    * Which records: those that relate to the caller (`own`), those that do not (`others`), or all (`any`)
    */
@@ -865,6 +865,50 @@ export namespace Schemas {
      */
     permissions: Array<PermissionDto>;
   }>;
+  export type DocumentStatus = "pending" | "review" | "rejected" | "approved";
+  export type DocumentResponseDto = {
+    id: string;
+    projectId: string;
+    parcelId: string;
+    ownerId: string;
+    title: string;
+    description: string | null;
+    status: DocumentStatus;
+    /**
+     * The name the file had when it was uploaded
+     */
+    fileName: string;
+    mimeType: string;
+    /**
+     * Size in bytes
+     */
+    sizeBytes: number;
+    /**
+     * Set when, and only when, the status is `rejected`
+     */
+    rejectionReason: string | null;
+    /**
+     * Who made the last decision
+     */
+    reviewedById: string | null;
+    reviewedAt: Date | null;
+    createdById: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+  export type UpdateDocumentDto = Partial<{
+    title: string;
+    /**
+     * null clears the description
+     */
+    description: Record<string, unknown> | null;
+  }>;
+  export type RejectDocumentDto = {
+    /**
+     * Why the document is rejected; the owner sees it
+     */
+    reason: string;
+  };
 
   // </Schemas>
 }
@@ -2003,6 +2047,125 @@ export namespace Endpoints {
     parameters: never;
     responses: { 200: Array<Schemas.RoleResponseDto>; 401: Schemas.ErrorResponseDto; 403: Schemas.ErrorResponseDto };
   };
+  /**
+   * multipart/form-data with one `file` (PDF, JPG, JPEG, PNG or TIFF) plus `title` and, optionally, `description` and `ownerId`. Without `ownerId` the document is for the caller's own owner record in the parcel's project. The owner must hold a share in the parcel. The document starts as `pending`.
+   */
+  export type post_DocumentController_create = {
+    method: "POST";
+    path: "/parcels/{parcelId}/documents";
+    requestFormat: "form-data";
+    responseFormat: "json";
+    parameters: {
+      path: { parcelId: string };
+
+      body: { file: Blob; title: string; description?: string; ownerId?: string };
+    };
+    responses: { 201: Schemas.DocumentResponseDto; 404: Schemas.ErrorResponseDto; 422: Schemas.ErrorResponseDto };
+  };
+  /**
+   * Filter by project, parcel, owner, status or title. Owners see their own documents; project members see the project's (e.g. `status=pending` is the review queue).
+   */
+  export type get_DocumentController_list = {
+    method: "GET";
+    path: "/documents";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{
+        page: number;
+        limit: number;
+        projectId: string;
+        parcelId: string;
+        ownerId: string;
+        status: Schemas.DocumentStatus;
+        search: string;
+      }>;
+    };
+    responses: { 200: { items: Array<Schemas.DocumentResponseDto>; total: number; page: number; limit: number } };
+  };
+  export type get_DocumentController_get = {
+    method: "GET";
+    path: "/documents/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: Schemas.DocumentResponseDto; 404: Schemas.ErrorResponseDto };
+  };
+  /**
+   * An owner can do this only until the document is approved. The file itself never changes: delete the document and upload a new one.
+   */
+  export type patch_DocumentController_update = {
+    method: "PATCH";
+    path: "/documents/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.UpdateDocumentDto;
+    };
+    responses: { 200: Schemas.DocumentResponseDto; 404: Schemas.ErrorResponseDto };
+  };
+  /**
+   * A soft delete: the record and the file are kept, the document just disappears from every read. An owner can do this only until the document is approved.
+   */
+  export type delete_DocumentController_remove = {
+    method: "DELETE";
+    path: "/documents/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 204: unknown; 404: Schemas.ErrorResponseDto };
+  };
+  /**
+   * The API fetches the file from the file server (which decrypts it), verifies its hash and streams it.
+   */
+  export type get_DocumentController_download = {
+    method: "GET";
+    path: "/documents/{id}/file";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: unknown; 404: unknown };
+  };
+  export type post_DocumentController_review = {
+    method: "POST";
+    path: "/documents/{id}/review";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: Schemas.DocumentResponseDto; 409: Schemas.ErrorResponseDto };
+  };
+  export type post_DocumentController_approve = {
+    method: "POST";
+    path: "/documents/{id}/approve";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: Schemas.DocumentResponseDto; 409: Schemas.ErrorResponseDto };
+  };
+  export type post_DocumentController_reject = {
+    method: "POST";
+    path: "/documents/{id}/reject";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.RejectDocumentDto;
+    };
+    responses: { 200: Schemas.DocumentResponseDto; 409: Schemas.ErrorResponseDto };
+  };
 
   // </Endpoints>
 }
@@ -2032,6 +2195,10 @@ export type EndpointByMethod = {
     "/users/{id}/phone/confirm": Endpoints.post_UsersController_confirmPhone;
     "/users/{id}/secondary-phone/confirm": Endpoints.post_UsersController_confirmSecondaryPhone;
     "/project/roles": Endpoints.post_ProjectRolesController_create;
+    "/parcels/{parcelId}/documents": Endpoints.post_DocumentController_create;
+    "/documents/{id}/review": Endpoints.post_DocumentController_review;
+    "/documents/{id}/approve": Endpoints.post_DocumentController_approve;
+    "/documents/{id}/reject": Endpoints.post_DocumentController_reject;
   };
   get: {
     "/auth/me": Endpoints.get_AuthController_me;
@@ -2068,6 +2235,9 @@ export type EndpointByMethod = {
     "/project/roles": Endpoints.get_ProjectRolesController_list;
     "/project/roles/{roleId}": Endpoints.get_ProjectRolesController_get;
     "/roles/system": Endpoints.get_SystemRolesController_list;
+    "/documents": Endpoints.get_DocumentController_list;
+    "/documents/{id}": Endpoints.get_DocumentController_get;
+    "/documents/{id}/file": Endpoints.get_DocumentController_download;
   };
   put: {
     "/auth/session/project": Endpoints.put_ActiveProjectController_setActiveProject;
@@ -2085,6 +2255,7 @@ export type EndpointByMethod = {
     "/users/{id}": Endpoints.patch_UsersController_update;
     "/users/{id}/profile": Endpoints.patch_UsersController_updateProfile;
     "/project/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
+    "/documents/{id}": Endpoints.patch_DocumentController_update;
   };
   delete: {
     "/projects/{id}": Endpoints.delete_ProjectController_remove;
@@ -2097,6 +2268,7 @@ export type EndpointByMethod = {
     "/parcels/{id}/owners/{ownerId}": Endpoints.delete_ParcelController_removeOwner;
     "/owners/{id}": Endpoints.delete_OwnerController_remove;
     "/project/roles/{roleId}": Endpoints.delete_ProjectRolesController_remove;
+    "/documents/{id}": Endpoints.delete_DocumentController_remove;
   };
 };
 
