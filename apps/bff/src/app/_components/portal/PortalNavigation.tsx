@@ -26,7 +26,7 @@ export default function PortalNavigation() {
         },
         {
             label: 'درخواست‌ها',
-            href: '/portal/test',
+            href: '/portal/complaints',
             icon: FileUp,
         },
     ];
