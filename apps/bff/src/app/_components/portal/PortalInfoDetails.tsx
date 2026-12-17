@@ -39,7 +39,7 @@ export default function PortalInfoDetails({
     <motion.div
       animate="visible"
       role="tabpanel"
-      className="mt-10 w-full grid grid-cols-12 gap-4"
+      className="w-full grid grid-cols-12 gap-4"
     >
       {/* Area */}
       <motion.div
@@ -91,7 +91,7 @@ export default function PortalInfoDetails({
 
       {/* General Info */}
       <div className="right-box col-span-12 lg:col-span-8">
-        <div className="flex flex-col gap-2 mb-3 text-right">
+        <div className="flex flex-col gap-2 mb-5 text-right">
           <h2 className="font-bold text-2xl">مشخصات</h2>
           <p>اطلاعات شناسایی و محدوده من</p>
         </div>

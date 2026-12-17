@@ -65,7 +65,7 @@ export default function PortalParcelList({
   children?: React.ReactNode;
 }) {
   return (
-    <div dir="rtl" role="tabpanel" className="mt-10 flex flex-col gap-2.5">
+    <div dir="rtl" role="tabpanel" className="flex flex-col gap-5">
       <h2 className="font-bold text-2xl">لیست قطعه های من</h2>
       <motion.div
         variants={containerVariants}

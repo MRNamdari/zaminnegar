@@ -18,7 +18,7 @@ export default async function AuthenticatedPortal({
           <PortalHeader />
         </div>
           <PortalNavigation />
-        <main className="row-span-1 h-full overflow-y-auto bg-background rounded-xl">{children}</main>
+        <main className="row-span-1 h-full overflow-y-auto bg-background mx-3 mt-3 rounded-xl">{children}</main>
       </div>
     </>
   );
