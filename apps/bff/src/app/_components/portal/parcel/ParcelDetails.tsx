@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { SvgPolygon, toSvgPolygon } from '../../dashboard/SvgPolygon';
 import { faNum, toPersianNumber } from '@/app/util';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '@/app/_lib/api.client';
 import { motion } from 'motion/react';
 import { itemVariants } from '../../animation-variants';
@@ -21,11 +21,11 @@ const map = new Map([
 ]);
 
 export default function ParcelDetails({ id }: { id: string }) {
-  const queryClient = useQueryClient();
   const { data } = useQuery(
     api.get('/parcels/{id}/detail', { path: { id } }).queryOptions,
   );
 
+  const polygonParcel = data?.boundary?.geometry;
 
 
   return (
@@ -50,12 +50,12 @@ export default function ParcelDetails({ id }: { id: string }) {
           </div>
 
           <div className="GEOM mx-auto text-action-primary">
-            <SvgPolygon
+          {polygonParcel && <SvgPolygon
               width="200"
               height="200"
               className="fill-action-primary/20 stroke-action-primary stroke-2"
-              polygon={toSvgPolygon(data?.boundary?.geometry)!}
-            />
+              polygon={toSvgPolygon(polygonParcel)!}
+           />}
           </div>
 
           <div className="flex items-center gap-4 place-self-center">
