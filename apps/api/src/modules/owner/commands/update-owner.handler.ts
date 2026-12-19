@@ -32,6 +32,7 @@ export class UpdateOwnerHandler implements ICommandHandler<UpdateOwnerCommand, O
       // `null` clears an optional field, `undefined` leaves it untouched.
       if (dto.name !== undefined) owner.name = dto.name;
       if (dto.notes !== undefined) owner.notes = dto.notes;
+      if (dto.status !== undefined) owner.status = dto.status;
       if (dto.type !== undefined) owner.type = dto.type;
       if (dto.dateOfBirth !== undefined) owner.dateOfBirth = dto.dateOfBirth;
       if (dto.fatherName !== undefined) owner.fatherName = dto.fatherName;
