@@ -50,7 +50,7 @@ export function PortalParcelItem({
           </span>
 
             <span className="flex items-center justify-center rounded-lg bg-black-fixed px-3 py-1 text-xs font-medium text-action-primary">
-              سهم مالک {toPersianNumber(sharePct)}٪
+              سهم من {toPersianNumber(sharePct)}٪
             </span>
         </div>
       </div>

@@ -49,7 +49,7 @@ export default function PortalInfoDetails({
         <div className="bg-black-fixed p-6 flex flex-col items-start w-full justify-between gap-10 h-full rounded-xl">
           <div className="flex items-center gap-2 place-self-end">
             <span className="font-normal text-md text-white">
-              مساحت کل سهم مالک
+              مساحت کل سهم من
             </span>
             <span className="p-2 rounded-lg bg-coal-fixed text-action-primary">
               <UserRound />
@@ -232,7 +232,13 @@ export default function PortalInfoDetails({
               <Info />
             </div>
 
-            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl">
+            <strong
+            className={`mt-5 flex items-center justify-end gap-2 font-bold text-base xl:text-xl ${
+              owner.status === 'active' ? 'text-action-success'
+            : owner.status === 'pending' ? 'text-action-warning'
+            : 'text-action-error'
+            }`}
+            >
               {statusMap.get(owner.status)}
             </strong>
           </motion.div>
