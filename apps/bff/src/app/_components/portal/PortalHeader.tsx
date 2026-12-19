@@ -29,6 +29,7 @@ import ThemeToggle from '../ThemeToggle';
 import { Dialog } from '@/app/_components/Dialog';
 import AuthTransitionScreen from '@/app/_components/auth/AuthTransitionScreen';
 import AccountUpdateForm from '../dashboard/account/AccountUpdateForm';
+import { AnimatePresence, Variants , motion } from 'motion/react';
 
 export default function DashboardHeader() {
   const router = useRouter();
@@ -214,6 +215,51 @@ export default function DashboardHeader() {
     toast.success('شماره تلفن با موفقیت تأیید شد');
   };
 
+  const dropdownVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.96,
+    y: -8,
+    filter: 'blur(4px)',
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.22,
+      ease: [0.16, 1, 0.3, 1] as const,
+      staggerChildren: 0.055,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: -5,
+    filter: 'blur(3px)',
+    transition: {
+      duration: 0.15,
+      ease: 'easeIn',
+    },
+  },
+};
+
+const menuItemVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    x: 8,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.18,
+      ease: 'easeOut',
+    },
+  },
+};
+
   return (
     <div className="px-4 py-6 w-full flex items-center justify-between">
       <div className="flex items-center gap-1.5">
@@ -283,6 +329,65 @@ export default function DashboardHeader() {
               </button>
             </div>
           )}
+          <AnimatePresence>
+            {isProfileMenuOpen && (
+              <motion.div
+                role="menu"
+                dir="rtl"
+                variants={dropdownVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                style={{ transformOrigin: 'top left' }}
+                className="absolute left-0 top-full z-50 mt-2 min-w-52 overflow-hidden rounded-xl border border-border bg-background p-1.5 shadow-xl"
+              >
+                {[
+                  {
+                    label: 'تعویض پروژه',
+                    icon: FolderOpen,
+                    onClick: () => {
+                      setIsProfileMenuOpen(false);
+                      setIsProjectDialogOpen(true);
+                    },
+                  },
+                  {
+                    label: 'حساب کاربری',
+                    icon: UserRoundCog,
+                    onClick: () => {
+                      setIsProfileMenuOpen(false);
+                      setIsAccountDialogOpen(true);
+                    },
+                  },
+                ].map(({ label, icon: Icon, onClick }) => (
+                  <motion.button
+                    key={label}
+                    type="button"
+                    role="menuitem"
+                    variants={menuItemVariants}
+                    onClick={onClick}
+                    className="flex w-full cursor-pointer font-semibold items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm transition hover:bg-surface-muted"
+                  >
+                    <Icon size={18} />
+                    <span>{label}</span>
+                  </motion.button>
+                ))}
+
+                <motion.button
+                  type="button"
+                  role="menuitem"
+                  variants={menuItemVariants}
+                  disabled={logoutMutation.isPending}
+                  onClick={() => void handleLogout()}
+                  className="flex w-full cursor-pointer font-semibold items-center gap-3 rounded-lg px-3 py-2.5 text-right text-sm text-action-error transition hover:bg-action-error/10 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <LogOut size={18} />
+                  <span>
+                    {logoutMutation.isPending ? 'در حال خروج...' : 'خروج'}
+                  </span>
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <button>
