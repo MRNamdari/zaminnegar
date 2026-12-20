@@ -487,3 +487,34 @@ input[type='search'] {
 .split-root[data-dragging='true'] .split-handle {
   background-color: rgb(128 128 128 / 20%);
 }
+
+.box-r-chat {
+  position: relative;
+  &:before{
+    content: '';
+    position: absolute;
+    display: block;
+    bottom: 0;
+    right: 0;
+    transform: translateX(100%);
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: var(--color-surface);
+    clip-path: path("M 0 0 H 0 A 24 24 0 0 0 24 24 V 24 H 0 Z");
+  }
+}
+.box-l-chat {
+  position: relative;
+  &:before{
+    content: '';
+    position: absolute;
+    display: block;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%) scale(-1, 1);
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: var(--color-surface-hover);
+    clip-path: path("M 0 0 H 0 A 24 24 0 0 0 24 24 V 24 H 0 Z");
+  }
+}

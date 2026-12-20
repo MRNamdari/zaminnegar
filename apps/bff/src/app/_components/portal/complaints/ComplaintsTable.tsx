@@ -6,6 +6,7 @@ import {
   Table,
   type BasicTableFeatures,
 } from '../../dashboard/table/Table';
+import Link from 'next/link';
 
 type ComplaintStatus = 'pending' | 'in-progress' | 'resolved';
 
@@ -64,6 +65,14 @@ export default function ComplaintsTable() {
     {
       accessorKey: 'title',
       header: 'عنوان شکایت',
+      cell: ({row}) => (
+        <Link
+          href={`/portal/complaints/${row.original.id}`}
+          className="font-medium text-primary hover:underline"
+        >
+          <code>{row.original.title ?? 'عنوان شکایت'}</code>
+        </Link>
+      )
     },
     {
       accessorKey: 'subject',
