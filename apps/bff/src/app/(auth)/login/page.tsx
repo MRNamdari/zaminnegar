@@ -1,6 +1,6 @@
 import LoginForm from '@/app/_components/auth/login/LoginForm';
-import LightModeBackground from '../../../../public/Golden Sunrise Over Verdant Valley.png';
-import DarkModeBackground from '../../../../public/Luminous Full Moon Over Misty Village.png';
+import LightModeBackground from '../../../../public/Golden Sunrise Over Verdant Valley.jpg';
+import DarkModeBackground from '../../../../public/Luminous Full Moon Over Misty Village.jpg';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getSession } from '@/app/_lib/auth/auth';
