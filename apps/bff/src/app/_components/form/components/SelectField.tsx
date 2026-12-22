@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { useFieldContext } from '../hooks/formContext';
+import { motion, MotionProps } from 'motion/react';
 
 interface SelectOption {
   label: string;
@@ -16,6 +17,7 @@ interface SelectOption {
 }
 
 interface SelectFieldProps {
+  motionProps?: MotionProps;
   label: string;
   placeholder?: string;
   options: SelectOption[];
@@ -29,6 +31,7 @@ export function SelectField({
   options,
   required = false,
   disabled = false,
+  motionProps
 }: SelectFieldProps) {
   const field = useFieldContext<string>();
   const errors = useSelector(field.store, (state) => state.meta.errors);
@@ -138,7 +141,7 @@ export function SelectField({
   };
 
   return (
-    <fieldset ref={rootRef} onBlur={handleBlur} className="flex w-full flex-col">
+    <motion.fieldset {...motionProps} ref={rootRef} onBlur={handleBlur} className="flex w-full flex-col">
       <label htmlFor={id} className="mb-2 block text-sm text-foreground">
         {label}
         {required && <span className="text-red-400">*</span>}
@@ -219,6 +222,6 @@ export function SelectField({
             .join('، ')}
         </span>
       )}
-    </fieldset>
+    </motion.fieldset>
   );
 }

@@ -1,9 +1,18 @@
 import { useFormContext } from '../hooks/formContext';
 import type { LucideIcon } from 'lucide-react';
-import type { ButtonHTMLAttributes } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  ComponentProps,
+  CSSProperties,
+} from 'react';
 import { useDialogFormId } from '@/app/_components/Dialog';
+import { motion, MotionProps } from 'motion/react';
 
-interface SubmitButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface SubmitButtonProps extends Omit<
+  ComponentProps<'button'>,
+  keyof MotionProps
+> {
+  motionProps?: MotionProps;
   label?: string;
   loadingText?: string;
   disabled?: boolean;
@@ -20,11 +29,12 @@ export default function SubmitButton({
   type = 'submit',
   onClick,
   isLoading = false,
+  motionProps,
   ...buttonAttributes
 }: SubmitButtonProps) {
   const form = useFormContext();
   const dialogFormId = useDialogFormId();
-
+  const { style: motionStyle, ...otherMotionProps } = motionProps ?? {};
   return (
     <form.Subscribe
       selector={(state) => ({
@@ -33,7 +43,7 @@ export default function SubmitButton({
       })}
     >
       {({ isSubmitting, canSubmit }) => (
-        <button
+        <motion.button
           type={type}
           form={type === 'submit' ? dialogFormId : undefined}
           onClick={onClick}
@@ -43,13 +53,15 @@ export default function SubmitButton({
             isSubmitting ||
             isLoading
           }
-          className="w-full p-4 rounded-lg bg-action-primary font-medium text-dark hover:bg-action-primary-hover transition duration-300 cursor-pointer disabled:bg-action-primary/50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full p-4 rounded-lg bg-action-primary font-medium neu neu-light-top neu-depth-xs neu-raised neu-shadow-dark-lime-400 neu-interactive text-dark disabled:bg-action-primary/50 disabled:neu-flat disabled:cursor-not-allowed flex items-center justify-center gap-2"
           {...buttonAttributes}
+          {...(otherMotionProps as Record<string, unknown>)}
+          style={motionStyle as CSSProperties | undefined}
         >
           {Icon && <Icon size={18} />}
 
           {isSubmitting || isLoading ? loadingText : label}
-        </button>
+        </motion.button>
       )}
     </form.Subscribe>
   );

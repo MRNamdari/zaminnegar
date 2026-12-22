@@ -1,8 +1,10 @@
 import { useSelector } from '@tanstack/react-form';
 import { useFieldContext } from '../hooks/formContext';
-import { type TextareaHTMLAttributes, useId } from 'react';
+import { ComponentProps, useId } from 'react';
+import { motion, MotionProps } from 'motion/react';
 
-interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextAreaFieldProps extends ComponentProps<'textarea'> {
+  motionProps?: MotionProps;
   label: string;
   placeholder: string;
   rows?: number;
@@ -18,6 +20,7 @@ export function TextareaField({
   required = false,
   disabled = false,
   className,
+  motionProps,
   ...textAreaAttributes
 }: TextAreaFieldProps) {
   const field = useFieldContext<string>();
@@ -25,7 +28,7 @@ export function TextareaField({
   const errors = useSelector(field.store, (state) => state.meta.errors);
   const id = useId();
   return (
-    <fieldset className="flex flex-col gap-1">
+    <motion.fieldset {...motionProps} className="flex flex-col gap-1">
       <label htmlFor={id} className="block text-foreground text-sm mb-2">
         {label}
         {required && <span className="text-red-400">*</span>}
@@ -49,6 +52,6 @@ export function TextareaField({
             .join('، ')}
         </span>
       )}
-    </fieldset>
+    </motion.fieldset>
   );
 }
