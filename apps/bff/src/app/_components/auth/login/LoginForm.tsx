@@ -1,10 +1,15 @@
 'use client';
 
-import { useState, useTransition, type ComponentProps } from 'react';
+import {
+  useContext,
+  useState,
+  useTransition,
+  type ComponentProps,
+} from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { Map as MapIcon } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
 import { fa } from 'zod/locales';
@@ -25,9 +30,13 @@ import {
 } from '@/app/features/auth/mutation';
 
 import { useAppForm } from '../../form/hooks/form';
-import AuthTransitionScreen from '../AuthTransitionScreen';
+import AuthTransitionScreen, {
+  TransitionScreenContext,
+} from '../AuthTransitionScreen';
 import ForgotPass from '../ForgotPass';
 import SelectProject from '../SelectProject';
+import { containerVariants, itemVariants } from '../../animation-variants';
+import Link from 'next/link';
 
 z.config(fa());
 
@@ -69,7 +78,7 @@ function LinkButton({ className = '', ...props }: ComponentProps<'button'>) {
   return (
     <button
       type="button"
-      className={`mt-4 w-full cursor-pointer text-start text-text underline ${className}`}
+      className={`mt-4 cursor-pointer text-start text-text hover:underline underline-offset-6 ${className}`}
       {...props}
     />
   );
@@ -141,7 +150,7 @@ export default function LoginForm() {
   const navigateToDashboard = (user: typeof currentUser) => {
     resetLoginState();
     startNavigation(() => {
-      router.replace(user?.ownerId ? '/portal' : '/dashboard/map');
+      router.replace(user?.ownerId ? '/portal' : '/dashboard');
       router.refresh();
     });
   };
@@ -265,144 +274,187 @@ export default function LoginForm() {
     }
   };
 
+  useContext(TransitionScreenContext).visible =
+    isSelectingProject || isNavigationPending;
+
   /* --------------------------------- Render -------------------------------- */
-
-  if (isSelectingProject || isNavigationPending) {
-    return (
-      <AuthTransitionScreen
-        title="زمین نگار"
-        description="فضای کاری شما در حال بارگذاری است. لطفاً چند لحظه صبر کنید."
-        screenReaderText="در حال ورود به نقشه، لطفاً منتظر بمانید"
-      />
-    );
-  }
-
-  const submitButton =
-    step === 'project' ? undefined : SUBMIT_BUTTON[step];
+  const submitButton = step === 'project' ? undefined : SUBMIT_BUTTON[step];
 
   return (
-    <motion.div
-      dir="rtl"
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={CARD_TRANSITION}
-      className="relative flex w-125 flex-col items-center rounded-4xl bg-background px-8 py-12 shadow-2xl shadow-action-secondary"
-    >
-      <MapIcon
-        aria-hidden
-        className="size-14 rounded-3xl bg-action-primary stroke-action-secondary p-3"
-      />
-
-      <h1 className="mb-3 mt-5 text-4xl font-black text-text">زمین نگار</h1>
-      <p className="font-medium">مدیریت هوشمند زمین‌های کشاورزی</p>
-
-      {step !== 'project' && (
-        <form
-          className="mt-10 flex w-full flex-col gap-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            void form.handleSubmit();
-          }}
+    <AnimatePresence>
+      <motion.div
+        dir="rtl"
+        variants={containerVariants}
+        animate="visible"
+        transition={CARD_TRANSITION}
+        className="relative px-8 py-12
+      flex flex-col items-center
+      "
+      >
+        <motion.figure
+          variants={itemVariants}
+          className="w-full flex items-center gap-4 pb-8"
         >
-          <form.AppForm>
-            {step === 'username' && (
-              <form.AppField name="username">
-                {(field) => (
-                  <field.TextField
-                    label="نام کاربری"
-                    placeholder="نام کاربری خود را وارد کنید"
-                    required
-                    autoComplete="username webauthn"
-                  />
-                )}
-              </form.AppField>
-            )}
+          <Link
+            href="../"
+            className="size-22 rounded-3xl bg-action-primary neu neu-light-top neu-depth-xs neu-interactive"
+          >
+            <MapIcon
+              nonScalingStroke
+              aria-hidden
+              className="size-22 p-3 stroke-action-secondary"
+            />
+          </Link>
+          <figcaption>
+            <h1 className=" text-4xl font-black text-text">زمین نگار</h1>
+            <p className="font-medium text-zinc-500 leading-loose">
+              مدیریت هوشمند زمین‌های کشاورزی
+            </p>
+          </figcaption>
+        </motion.figure>
+        {step !== 'project' && (
+          <form
+            className="mt-10 flex w-full flex-col gap-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              void form.handleSubmit();
+            }}
+          >
+            <form.AppForm>
+              {step === 'username' && (
+                <form.AppField name="username">
+                  {(field) => (
+                    <field.TextField
+                      motionProps={{
+                        variants: itemVariants,
+                      }}
+                      label="نام کاربری"
+                      placeholder="نام کاربری خود را وارد کنید"
+                      required
+                      autoComplete="username webauthn"
+                      shadow
+                    />
+                  )}
+                </form.AppField>
+              )}
 
-            {step === 'password' && (
-              <form.AppField name="password">
-                {(field) => (
-                  <field.TextField
-                    label="رمز عبور"
-                    placeholder="رمز عبور خود را وارد کنید"
-                    type="password"
-                    required
-                    autoComplete="current-password webauthn"
-                  />
-                )}
-              </form.AppField>
-            )}
+              {step === 'password' && (
+                <form.AppField name="password">
+                  {(field) => (
+                    <field.TextField
+                      motionProps={{
+                        variants: itemVariants,
+                      }}
+                      label="رمز عبور"
+                      placeholder="رمز خود را وارد کنید"
+                      type="password"
+                      required
+                      autoComplete="current-password webauthn"
+                      shadow
+                    />
+                  )}
+                </form.AppField>
+              )}
 
-            {step === 'otp' && (
-              <form.AppField name="code">
-                {(field) => (
-                  <field.TextField
-                    label="کد یکبار مصرف"
-                    placeholder="کد ارسال‌شده را وارد کنید"
-                    type="text"
-                    required
-                    autoComplete="one-time-code webauthn"
-                  />
-                )}
-              </form.AppField>
-            )}
+              {step === 'otp' && (
+                <form.AppField name="code">
+                  {(field) => (
+                    <field.TextField
+                      motionProps={{
+                        variants: itemVariants,
+                      }}
+                      label="رمز یک‌بار مصرف"
+                      placeholder="رمز ارسال‌شده را وارد کنید"
+                      type="text"
+                      required
+                      autoComplete="one-time-code webauthn"
+                      shadow
+                    />
+                  )}
+                </form.AppField>
+              )}
 
-            {submitButton && (
-              <form.SubmitButton
-                label={submitButton.label}
-                loadingText={submitButton.loadingText}
-                isLoading={isSubmitting}
-              />
-            )}
-          </form.AppForm>
-        </form>
-      )}
-
-      {step !== 'username' && step !== 'project' && (
-        <LinkButton onClick={backToUsername}>بازگشت</LinkButton>
-      )}
-
-      {step === 'password' && (
-        <>
-          {loginMethods?.otpAvailable && (
-            <LinkButton disabled={isSubmitting} onClick={resendOtp}>
-              ورود با کد یکبار مصرف
+              {submitButton && (
+                <form.SubmitButton
+                  key={submitButton.label}
+                  motionProps={{
+                    variants: itemVariants,
+                  }}
+                  label={submitButton.label}
+                  loadingText={submitButton.loadingText}
+                  isLoading={isSubmitting}
+                  className="w-full bg-green-900 dark:bg-action-primary text-action-primary dark:text-black rounded-4xl font-medium cursor-pointer py-4 neu neu-depth-sm neu-interactive neu-raised"
+                />
+              )}
+            </form.AppForm>
+          </form>
+        )}
+        <div className="flex w-full justify-between">
+          {step !== 'username' && step !== 'project' && (
+            <LinkButton onClick={backToUsername}>بازگشت</LinkButton>
+          )}
+          {step === 'password' && (
+            <LinkButton onClick={() => setIsForgotPassOpen(true)}>
+              رمزم را فراموش کردم
             </LinkButton>
           )}
-          <LinkButton onClick={() => setIsForgotPassOpen(true)}>
-            رمزم را فراموش کردم
-          </LinkButton>
-        </>
-      )}
-
-      {step === 'otp' && (
-        <>
-          <LinkButton disabled={isSubmitting} onClick={resendOtp}>
-            ارسال دوباره کد
-          </LinkButton>
-          {loginMethods?.passwordAvailable && (
-            <LinkButton onClick={switchToPassword}>ورود با گذرواژه</LinkButton>
+          {step === 'otp' && (
+            <LinkButton disabled={isSubmitting} onClick={resendOtp}>
+              ارسال دوباره
+            </LinkButton>
           )}
-        </>
-      )}
+        </div>
 
-      {step === 'project' && (
-        <SelectProject
-          variant="step"
-          open
-          onOpenChange={() => setStep('username')}
-          projects={projects}
-          isLoading={isProjectsLoading}
-          isError={isProjectsError}
-          error={
-            projectsError instanceof Error ? projectsError.message : undefined
-          }
-          onRetry={refetchProjects}
-          onSelect={handleSelectProject}
+        {step === 'password' && loginMethods?.otpAvailable && (
+          <>
+            <hr className="w-full my-4 border-surface" />
+            <motion.button
+              variants={itemVariants}
+              disabled={isSubmitting}
+              onClick={resendOtp}
+              className="bg-surface neu neu-raised neu-interactive neu-light-top neu-depth-sm w-full px-4 py-4 rounded-full cursor-pointer"
+            >
+              {' '}
+              ورود با رمز یکبار مصرف
+            </motion.button>
+          </>
+        )}
+
+        {step === 'otp' && loginMethods?.passwordAvailable && (
+          <>
+            <hr className="w-full my-4 border-surface" />
+            <motion.button
+              onClick={switchToPassword}
+              variants={itemVariants}
+              className="bg-surface hover:bg-surface-hover w-full px-4 py-4 rounded-full cursor-pointer"
+            >
+              ورود با گذرواژه
+            </motion.button>
+          </>
+        )}
+
+        {step === 'project' && (
+          <SelectProject
+            variant="step"
+            open
+            onOpenChange={() => setStep('username')}
+            projects={projects}
+            isLoading={isProjectsLoading}
+            isError={isProjectsError}
+            error={
+              projectsError instanceof Error ? projectsError.message : undefined
+            }
+            onRetry={refetchProjects}
+            onSelect={handleSelectProject}
+          />
+        )}
+
+        <ForgotPass
+          open={isForgotPassOpen}
+          onOpenChange={setIsForgotPassOpen}
         />
-      )}
-
-      <ForgotPass open={isForgotPassOpen} onOpenChange={setIsForgotPassOpen} />
-    </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }

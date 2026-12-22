@@ -6,6 +6,11 @@ export const containerVariants: Variants = {
       delayChildren: stagger(0.12),
     },
   },
+  exit: {
+    transition: {
+      delayChildren: stagger(0.12),
+    },
+  },
 };
 export const itemVariants: Variants = {
   visible: {
@@ -18,4 +23,9 @@ export const itemVariants: Variants = {
       duration: 0.3,
     },
   },
+  exit:{
+    scale: 0.95,
+    opacity: 0,
+  }
 };
+

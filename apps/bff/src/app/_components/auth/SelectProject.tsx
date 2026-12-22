@@ -11,7 +11,7 @@ import {
   type ProjectResponseDto as Project,
 } from '@zaminnegar/api-client';
 
-import { easeInOut, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   Dialog,
   DialogContentTransition,
@@ -20,6 +20,7 @@ import {
 import ProjectsCreateForm from '@/app/_components/dashboard/projects/projects-forms/ProjectsCreateForm';
 import { useCreateProjectMutation } from '@/app/features/projects/mutation';
 import { api } from '@/app/_lib/api.client';
+import { itemVariants } from '../animation-variants';
 
 interface SelectProjectProps {
   variant?: 'dialog' | 'step';
@@ -89,9 +90,8 @@ export default function SelectProject({
 
   const addProjectButton = (
     <button
-      type="button"
       onClick={() => setShowCreateProjectForm(true)}
-      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-action-primary p-4 font-medium text-dark transition duration-300 hover:bg-action-primary-hover"
+      className="flex w-full neu neu-depth-sm neu-light-top neu-interactive items-center justify-center gap-2 rounded-lg bg-action-primary p-4 font-medium text-dark"
     >
       <Plus size={18} />
       <span>افزودن پروژه</span>
@@ -107,7 +107,7 @@ export default function SelectProject({
       >
         <div
           hidden={showCreateProjectForm}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-4"
           dir="rtl"
         >
           {isLoading && (
@@ -146,36 +146,23 @@ export default function SelectProject({
               const isActive = project.id === activeProjectId;
 
               return (
-                <motion.div
-                  initial={{
-                    opacity: 0,
-                    scale: 0.95,
-                  }}
-                  animate={{
-                    scale: 1,
-                    opacity: 1,
-                  }}
-                  transition={{
-                    duration: 0.4,
-                    ease: easeInOut,
-                    damping: 20,
-                    stiffness: 300,
-                    type: 'spring',
-                    delay: 0.5,
-                  }}
+                <motion.button
+                  type="button"
+                  disabled={isSelecting}
+                  onClick={() => void onSelect(project)}
+                  variants={itemVariants}
                   key={project.id}
-                  className={` group relative w-full overflow-hidden rounded-2xl p-5 text-right transition-all duration-300 ${
-                    isActive
-                      ? 'border border-border bg-action-secondary'
-                      : 'bg-surface'
-                  }`}
+                  className={`neu neu-light-top neu-depth-xs neu-interactive group relative w-full overflow-hidden rounded-2xl p-5 text-right cursor-pointer
+                    disabled:cursor-not-allowed ${
+                      isActive
+                        ? 'border border-border bg-action-secondary'
+                        : 'bg-surface'
+                    }`}
                 >
-                  <button
-                    type="button"
-                    disabled={isSelecting}
+                  <div
                     dir="ltr"
-                    onClick={() => void onSelect(project)}
-                    className="relative w-full cursor-pointer text-right disabled:cursor-not-allowed disabled:opacity-60"
+
+                    className="relative w-full text-right disabled:opacity-60"
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div
@@ -209,8 +196,8 @@ export default function SelectProject({
                         <FolderOpen size={23} strokeWidth={1.8} />
                       </div>
                     </div>
-                  </button>
-                </motion.div>
+                  </div>
+                </motion.button>
               );
             })}
         </div>

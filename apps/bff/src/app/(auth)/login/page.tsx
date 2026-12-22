@@ -1,9 +1,14 @@
 import LoginForm from '@/app/_components/auth/login/LoginForm';
-import LoginBg from '../../../../public/login-back.png';
+import LightModeBackground from '../../../../public/Golden Sunrise Over Verdant Valley.png';
+import DarkModeBackground from '../../../../public/Luminous Full Moon Over Misty Village.png';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getSession } from '@/app/_lib/auth/auth';
 import { redirect } from 'next/navigation';
+import { LoginContainer } from './LoginContainer';
+import AuthTransitionScreen, {
+  TransitionScreenProvider,
+} from '@/app/_components/auth/AuthTransitionScreen';
 
 export const instant = false;
 
@@ -20,17 +25,31 @@ export default async function LoginPage() {
     }
   }
   return (
-    <figure className="min-h-screen w-full bg-cover bg-bottom bg-no-repeat flex items-center">
-      <Image
-        src={LoginBg}
-        alt="Login background image"
-        fill
-        className="object-cover"
-        fetchPriority="low"
+    <TransitionScreenProvider>
+      <AuthTransitionScreen
+        title="زمین نگار"
+        description="فضای کاری شما در حال بارگذاری است. لطفاً چند لحظه صبر کنید."
+        screenReaderText="در حال ورود به نقشه، لطفاً منتظر بمانید"
       />
-      <div className="form_wrapper flex items-center justify-center min-w-full">
-        <LoginForm />
-      </div>
-    </figure>
+      <figure className="min-h-screen w-full bg-cover bg-bottom bg-no-repeat grid">
+        <LoginContainer>
+          <LoginForm />
+        </LoginContainer>
+        <Image
+          src={LightModeBackground}
+          alt="Login background image"
+          fill
+          className="object-cover opacity-100 -z-2 block dark:hidden"
+          fetchPriority="low"
+        />
+        <Image
+          src={DarkModeBackground}
+          alt="Login background image"
+          fill
+          className="object-cover opacity-100 -z-2 hidden dark:block"
+          fetchPriority="low"
+        />
+      </figure>
+    </TransitionScreenProvider>
   );
 }
