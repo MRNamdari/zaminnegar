@@ -1,14 +1,14 @@
 import { Suspense } from 'react';
 import AuthenticatedDashboard from '../_components/AuthenticatedDashboard';
 
-export default function DashboardLayout({
-  children,
-}: {
+export default function DashboardLayout(props: {
   children: React.ReactNode;
+  navigation: React.ReactNode;
 }) {
+  
   return (
     <Suspense fallback={<SkeletonDashboard />}>
-      <AuthenticatedDashboard>{children}</AuthenticatedDashboard>
+      <AuthenticatedDashboard {...props}/>
     </Suspense>
   );
 }
