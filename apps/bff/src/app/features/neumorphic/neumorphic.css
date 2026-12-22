@@ -1,0 +1,348 @@
+/*
+ * NEUMORPHIC UTILITIES  (Tailwind v4)
+ * ===================================
+ *
+ * SETUP (app/globals.css)
+ *   @import "tailwindcss";
+ *   @import "./neumorphic.css";
+ *
+ * QUICK START
+ *   Every element starts with `neu`, then add what you need.
+ *
+ *   Card     <div className="neu neu-depth-lg rounded-3xl p-6">
+ *   Button   <button className="neu neu-interactive rounded-xl px-5 py-3">
+ *   Toggle   <button aria-pressed={on} className="neu neu-interactive aria-pressed:neu-pressed">
+ *   Input    <input className="neu neu-inset neu-depth-xs rounded-xl px-4 py-2">
+ *
+ * CLASSES                                            DEFAULT
+ *   Base
+ *     neu                     surface and shadows    raised
+ *   Elevation (works with variants: md:neu-flat, checked:neu-inset)
+ *     neu-raised              extruded               yes
+ *     neu-flat                no shadow
+ *     neu-inset               sunken
+ *     neu-pressed             sunken, stays put when clicked (toggles)
+ *   Interaction
+ *     neu-interactive         hover, press and disabled styles
+ *     neu-press-{n}           0 none, 1 flat, 2 sunken     0.6
+ *     neu-press-scale-{n}     percent, 100 disables        98
+ *   Depth
+ *     neu-depth-{xs|sm|md|lg|xl}   3, 5, 8, 12, 18px       sm
+ *     neu-depth-{n}           pixels, or neu-depth-[1rem]
+ *   Light source
+ *     neu-light-{top|bottom|left|right}                    top
+ *     neu-light-{top-left|top-right|bottom-left|bottom-right}
+ *   Color (theme color or arbitrary value such as [#1f2430])
+ *     neu-surface-{color}         background
+ *     neu-shadow-dark-{color}     shaded side
+ *     neu-shadow-light-{color}    lit side
+ *   Edge glow
+ *     neu-edge                gradient ring          off
+ *     neu-edge-w-{n}          thickness in px        1
+ *     neu-edge-from-{color}   gradient start         light shadow
+ *     neu-edge-to-{color}     gradient end           transparent
+ *
+ * THEMING
+ *   Override the variables in section 1 on :root, .dark or any wrapper.
+ *   Without a class: --neu-text, --neu-focus, --neu-duration, --neu-ease,
+ *   --neu-inset-scale, --neu-vt-duration, --neu-vt-scale.
+ *
+ * INHERITANCE
+ *   Depth, light, color, press and edge settings pass down to children, so a
+ *   wrapper can set them for a whole section. Elevation does not.
+ *
+ * GOTCHAS
+ *   - shadow-* and ring-* replace the neumorphic shadow.
+ *   - transition-* replaces the built-in animation.
+ *   - <input> and <img> cannot draw ::before, so put neu-edge on a wrapper.
+ *   - neu-interactive adds styles only. Use real <button> and <a> elements
+ *     so keyboard and screen reader support come with them.
+ *   - Write full class names. Tailwind cannot see `neu-depth-${size}`.
+ */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+
+@theme {
+  --neu-depth-xs: 3px;
+  --neu-depth-sm: 5px;
+  --neu-depth-md: 8px;
+  --neu-depth-lg: 12px;
+  --neu-depth-xl: 18px;
+}
+
+/* Defaults. Safe to edit. */
+:root {
+  --neu-surface: #e6e9ef;
+  --neu-text: #3d4659;
+  --neu-focus: #4f6ef7;
+  --neu-shade: #000;
+  --neu-shade-strength: 16%;
+  --neu-highlight: #fff;
+  --neu-highlight-strength: 70%;
+  --neu-depth: 5px;
+  --neu-inset-scale: 0.8;
+  --neu-x: 0;
+  --neu-y: 1.414; /* lit from the top */
+  --neu-edge-width: 1px;
+  --neu-edge-opacity: 1;
+  --neu-edge-angle: 180deg;
+  --neu-press-depth: 0.6;
+  --neu-press-scale: 0.98;
+  --neu-duration: 250ms;
+  --neu-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --neu-vt-duration: 350ms;
+  --neu-vt-scale: 0.92;
+}
+
+.dark,
+[data-theme='dark'] {
+  --neu-surface: #272b34;
+  --neu-text: #d6dae4;
+  --neu-focus: #8fa4ff;
+  --neu-shade-strength: 45%;
+  --neu-highlight-strength: 7%;
+}
+
+/* Animated levels, and per-element elevation settings that must not reach children. */
+@property --neu-raise { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --neu-sink { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --neu-rest-raise { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --neu-rest-sink { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --neu-hover-raise { syntax: '<number>'; inherits: false; initial-value: 1.2; }
+@property --neu-active-sink { syntax: '*'; inherits: false; }
+
+/* 2. Surface --------------------------------------------------------------- */
+
+/* :where() has zero specificity, so rounded-*, bg-*, text-* etc. always win. */
+@utility neu {
+  :where(&) {
+    --neu-raise: var(--neu-rest-raise);
+    --neu-sink: var(--neu-rest-sink);
+    /* Variables starting with --_ are private. max() keeps blur from going negative. */
+    --_raise: max(var(--neu-raise), 0);
+    --_sink: calc(max(var(--neu-sink), 0) * var(--neu-inset-scale));
+    --_x: calc(var(--neu-x) * var(--neu-depth));
+    --_y: calc(var(--neu-y) * var(--neu-depth));
+    --_blur: calc(var(--neu-depth) * 2);
+    --_dark: var(
+      --neu-shadow-dark,
+      color-mix(in srgb, var(--neu-shade) var(--neu-shade-strength), transparent)
+    );
+    --_light: var(
+      --neu-shadow-light,
+      color-mix(in srgb, var(--neu-highlight) var(--neu-highlight-strength), transparent)
+    );
+
+    position: relative;
+    border-radius: 1rem;
+    background-color: var(--neu-surface);
+    color: var(--neu-text);
+
+    /* Outer dark, outer light, inner dark, inner light */
+    /* Always four layers (outer dark, outer light, inner dark, inner light), so
+       CSS can animate between any two states. Unused layers have size 0. */
+    box-shadow:
+      calc(var(--_x) * var(--_raise)) calc(var(--_y) * var(--_raise))
+        calc(var(--_blur) * var(--_raise)) var(--_dark),
+      calc(var(--_x) * var(--_raise) * -1) calc(var(--_y) * var(--_raise) * -1)
+        calc(var(--_blur) * var(--_raise)) var(--_light),
+      inset calc(var(--_x) * var(--_sink)) calc(var(--_y) * var(--_sink))
+        calc(var(--_blur) * var(--_sink)) var(--_dark),
+      inset calc(var(--_x) * var(--_sink) * -1) calc(var(--_y) * var(--_sink) * -1)
+        calc(var(--_blur) * var(--_sink)) var(--_light);
+    view-transition-class: neu;
+    transition:
+      --neu-raise var(--neu-duration) var(--neu-ease),
+      --neu-sink var(--neu-duration) var(--neu-ease),
+      scale var(--neu-duration) var(--neu-ease);
+  }
+  :where(&):focus-visible {
+    outline: 2px solid var(--neu-focus);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(&) {
+      transition: none;
+    }
+  }
+}
+
+/* 3. Elevation: only sets variables, so it works with any variant ---------- */
+
+@utility neu-raised {
+  --neu-rest-raise: 1;
+  --neu-rest-sink: 0;
+  --neu-hover-raise: 1.2;
+  --neu-active-sink: initial;
+}
+@utility neu-flat {
+  --neu-rest-raise: 0;
+  --neu-rest-sink: 0;
+  --neu-hover-raise: 0.55;
+  --neu-active-sink: initial;
+}
+@utility neu-inset {
+  --neu-rest-raise: 0;
+  --neu-rest-sink: 1;
+  --neu-hover-raise: 0;
+  --neu-active-sink: 1.25;
+}
+/* For toggles: stays put while clicked. */
+@utility neu-pressed {
+  --neu-rest-raise: 0;
+  --neu-rest-sink: 1;
+  --neu-hover-raise: 0;
+  --neu-active-sink: 1;
+}
+
+/* 4. Interaction ----------------------------------------------------------- */
+
+@utility neu-interactive {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Real pointers only, so hover never sticks after a tap. */
+  @media (hover: hover) {
+    &:hover {
+      --neu-raise: var(--neu-hover-raise);
+    }
+  }
+  /* Press: lower the raise first, then sink once press depth passes 1. */
+  &:active {
+    --_press: clamp(0, var(--neu-press-depth), 2);
+    --neu-raise: max(0, var(--neu-rest-raise) - var(--_press));
+    --neu-sink: var(--neu-active-sink, max(0, var(--_press) - 1));
+    scale: var(--neu-press-scale);
+  }
+  &:is(:disabled, [aria-disabled='true']) {
+    --neu-raise: var(--neu-rest-raise);
+    --neu-sink: var(--neu-rest-sink);
+    cursor: not-allowed;
+    opacity: 0.6;
+    scale: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* neu-press-1, neu-press-scale-95 */
+@utility neu-press-* {
+  --neu-press-depth: --value(number);
+}
+@utility neu-press-scale-* {
+  --neu-press-scale: calc(--value(integer) * 1%);
+}
+
+/* 5. Edge glow ------------------------------------------------------------- */
+
+@utility neu-edge {
+  isolation: isolate;
+  /* Gradient over the whole box, masked so only the padding (the ring) shows. */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: var(--neu-edge-offset, calc(var(--neu-edge-width) * -1));
+    padding: var(--neu-edge-width);
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: linear-gradient(
+      var(--neu-edge-angle),
+      var(--neu-edge-from, var(--_light)),
+      var(--neu-edge-to, transparent)
+    );
+    opacity: calc(var(--neu-edge-opacity) * min(var(--_raise), 1));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+@utility neu-edge-w-* {
+  --neu-edge-width: calc(--value(integer) * 1px);
+}
+@utility neu-edge-from-* {
+  --neu-edge-from: --value(--color-*, [color]);
+}
+@utility neu-edge-to-* {
+  --neu-edge-to: --value(--color-*, [color]);
+}
+
+/* 6. Depth, color and light (children inherit these) ----------------------- */
+
+/* neu-depth-lg, neu-depth-6, neu-depth-[1rem] */
+@utility neu-depth-* {
+  --neu-depth: --value(--neu-depth-*);
+  --neu-depth: calc(--value(integer) * 1px);
+  --neu-depth: --value([length]);
+}
+
+/* neu-surface-slate-200, neu-surface-[#1f2430] */
+@utility neu-surface-* {
+  --neu-surface: --value(--color-*, [color]);
+}
+
+@utility neu-light-top { --neu-x: 0; --neu-y: 1.414; --neu-edge-angle: 180deg; }
+@utility neu-light-bottom { --neu-x: 0; --neu-y: -1.414; --neu-edge-angle: 0deg; }
+@utility neu-light-left { --neu-x: 1.414; --neu-y: 0; --neu-edge-angle: 90deg; }
+@utility neu-light-right { --neu-x: -1.414; --neu-y: 0; --neu-edge-angle: 270deg; }
+@utility neu-light-top-left { --neu-x: 1; --neu-y: 1; --neu-edge-angle: 135deg; }
+@utility neu-light-top-right { --neu-x: -1; --neu-y: 1; --neu-edge-angle: 225deg; }
+@utility neu-light-bottom-left { --neu-x: 1; --neu-y: -1; --neu-edge-angle: 45deg; }
+@utility neu-light-bottom-right { --neu-x: -1; --neu-y: -1; --neu-edge-angle: 315deg; }
+@utility neu-shadow-dark-* {
+  --neu-shadow-dark: --value(--color-*, [color]);
+}
+@utility neu-shadow-light-* {
+  --neu-shadow-light: --value(--color-*, [color]);
+}
+
+/* 7. View transitions ------------------------------------------------------ */
+
+  ::view-transition-group(.neu) {
+  animation-duration: var(--neu-vt-duration);
+  animation-timing-function: var(--neu-ease);
+}
+
+::view-transition-old(.neu),
+::view-transition-new(.neu) {
+  animation-duration: var(--neu-vt-duration);
+  animation-timing-function: var(--neu-ease);
+  /* Fill the group so a morph between different sizes cross-fades two
+     images of the same size instead of two mismatched aspect ratios. */
+  block-size: 100%;
+}
+
+/* No old snapshot: the element is entering. No new snapshot: it is leaving. */
+::view-transition-new(.neu):only-child {
+  animation-name: neu-vt-in;
+}
+::view-transition-old(.neu):only-child {
+  animation-name: neu-vt-out;
+}
+
+@keyframes neu-vt-in {
+  from {
+    opacity: 0;
+    scale: var(--neu-vt-scale);
+  }
+}
+@keyframes neu-vt-out {
+  to {
+    opacity: 0;
+    scale: var(--neu-vt-scale);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.neu),
+  ::view-transition-old(.neu),
+  ::view-transition-new(.neu) {
+    animation-duration: 0.01ms;
+  }
+}
