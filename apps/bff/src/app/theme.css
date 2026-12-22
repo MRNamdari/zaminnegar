@@ -214,6 +214,82 @@
   --map-orange-hover: color-mix(in srgb, var(--map-orange) 85%, white);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --app-bg: #0a0a0a;
+    --app-surface: #121212;
+    --app-surface-raised: #242424;
+    --app-surface-muted: #353535;
+    --app-background-contrast: #ffffff;
+    --app-border: #292929;
+    --app-border-strong: #444444;
+    --app-text: #ffffff;
+    --app-text-dark: #000000;
+    --app-text-secondary: #bcff40;
+    --app-text-muted: #e0ffa6;
+    --app-primary: #bcff40;
+    --app-secondary: #000000;
+    --app-on-primary: #ffffff;
+    --app-success: #047857;
+    --app-on-success: #ffffff;
+    --app-error: #c03e3e;
+    --app-on-error: #ffffff;
+    --app-warning: #fbbf24;
+    --app-on-warning: #422006;
+    --app-info: #0369a1;
+    --app-on-info: #ffffff;
+    --map-green: #7eff1d;
+    --map-blue: #1dacd8;
+    --map-yellow: #facc15;
+    --map-purple: #5e00d9;
+    --map-cyan: #22d3ee;
+    --map-orange: #fb923c;
+
+    --app-bg-hover: color-mix(in srgb, var(--app-bg) 90%, white);
+    --app-surface-hover: color-mix(in srgb, var(--app-surface) 90%, white);
+    --app-surface-raised-hover: color-mix(
+      in srgb,
+      var(--app-surface-raised) 90%,
+      white
+    );
+    --app-surface-muted-hover: color-mix(
+      in srgb,
+      var(--app-surface-muted) 90%,
+      white
+    );
+    --app-border-hover: color-mix(in srgb, var(--app-border) 85%, white);
+    --app-border-strong-hover: color-mix(
+      in srgb,
+      var(--app-border-strong) 85%,
+      white
+    );
+    --app-text-hover: color-mix(in srgb, var(--app-text) 90%, white);
+    --app-text-secondary-hover: color-mix(
+      in srgb,
+      var(--app-text-secondary) 90%,
+      white
+    );
+    --app-text-muted-hover: color-mix(
+      in srgb,
+      var(--app-text-muted) 90%,
+      white
+    );
+    --app-primary-hover: color-mix(in srgb, var(--app-primary) 88%, white);
+    --app-success-hover: color-mix(in srgb, var(--app-success) 88%, white);
+    --app-error-hover: color-mix(in srgb, var(--app-error) 88%, white);
+    --app-warning-hover: color-mix(in srgb, var(--app-warning) 88%, white);
+    --app-info-hover: color-mix(in srgb, var(--app-info) 88%, white);
+    --map-green-hover: color-mix(in srgb, var(--map-green) 85%, white);
+    --map-blue-hover: color-mix(in srgb, var(--map-blue) 85%, white);
+    --map-yellow-hover: color-mix(in srgb, var(--map-yellow) 85%, white);
+    --map-purple-hover: color-mix(in srgb, var(--map-purple) 85%, white);
+    --map-cyan-hover: color-mix(in srgb, var(--map-cyan) 85%, white);
+    --map-orange-hover: color-mix(in srgb, var(--map-orange) 85%, white);
+  }
+}
+
 /* =========================================
    TAILWIND COLOR REGISTRATION
 ========================================= */
@@ -306,7 +382,9 @@
    RADIUS & SQUIRCLE
 ========================================= */
 @supports (corner-shape: squircle) {
-  [class*='rounded'] {
+  [class*='rounded'],
+  [class*='before:rounded']::before,
+  [class*='after:rounded']::after {
     --radius-xs: calc(0.125rem * 3);
     --radius-sm: calc(0.25rem * 3);
     --radius-md: calc(0.375rem * 3);
@@ -319,4 +397,11 @@
 
     corner-shape: squircle;
   }
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px color-mix(in oklab, var(--app-text-muted) 30%, transparent) inset;
+    box-shadow: 0 0 0 1000px color-mix(in oklab, var(--app-text-muted) 30%, transparent) inset;
 }

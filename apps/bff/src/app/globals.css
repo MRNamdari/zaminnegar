@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './theme.css';
+@import './features/neumorphic/neumorphic.css';
 
 body {
   font-family: var(--font-yekanx);
@@ -378,7 +379,7 @@ input[type='search'] {
 }
 
 @layer base {
-  button {
+  /* button {
     transition:
       transform 150ms ease-out,
       background-color 200ms ease,
@@ -388,7 +389,7 @@ input[type='search'] {
 
   button:active:not(:disabled) {
     transform: scale(0.95);
-  }
+  } */
 
   button:disabled {
     cursor: not-allowed;
