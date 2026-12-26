@@ -38,6 +38,7 @@ export const resourceLabels: Record<Resource, string> = {
   role: 'نقش',
   user: 'کاربر',
   audit: 'گزارش تغییرات',
+  ticket: 'پیام ها'
 };
 
 export const targetLabels: Record<Target, string> = {

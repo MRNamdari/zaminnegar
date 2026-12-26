@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsOptional, IsUUID } from 'class-validator';
+import { IsBoolean, IsEnum, IsOptional, IsString, IsUUID, Length } from 'class-validator';
 import { PaginationQueryDto } from '@/common/dto/pagination-query.dto';
 import { TicketStatus } from '@/common/enums/ticket-status.enum';
 import { TicketSubject } from '@/common/enums/ticket-subject.enum';
@@ -25,6 +25,12 @@ export class TicketQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(TicketSubject)
   subject?: TicketSubject;
+
+  @ApiPropertyOptional({type: 'string', description: 'title of ticket'})
+  @IsOptional()
+  @IsString()
+  @Length(3,100)
+  title?:string;
 
   @ApiPropertyOptional({
     type: Boolean,

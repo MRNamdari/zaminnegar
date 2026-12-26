@@ -64,6 +64,7 @@ export class TicketController {
         projectId: dto.projectId,
         parcelId: dto.parcelId,
         subject: dto.subject,
+        title: dto.title,
         content: dto.content,
         documentIds: dto.documentIds,
       }),

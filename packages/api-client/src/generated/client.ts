@@ -1279,6 +1279,7 @@ export const CreateTicketDto = z.strictObject({
   projectId: z.uuid(),
   parcelId: z.uuid().describe("A parcel of the project in which the caller holds a share"),
   subject: TicketSubject,
+  title: z.string().describe("title of ticket"),
   content: z.string().max(5000).describe("What the owner asks: the first message of the ticket"),
   documentIds: z
     .array(z.uuid())
@@ -1327,6 +1328,7 @@ export const CreateTicketResponseDto = z.strictObject({
   ownerId: z.uuid().describe("The owner record the ticket is for"),
   ownerName: z.string().nullable(),
   subject: TicketSubject,
+  title: z.string(),
   status: TicketStatus,
   closedAt: z.iso
     .datetime()
@@ -1365,6 +1367,7 @@ export const TicketResponseDto = z.strictObject({
   ownerId: z.uuid().describe("The owner record the ticket is for"),
   ownerName: z.string().nullable(),
   subject: TicketSubject,
+  title: z.string(),
   status: TicketStatus,
   closedAt: z.iso
     .datetime()
@@ -2827,6 +2830,7 @@ export const get_TicketController_list = {
         parcelId: z.uuid(),
         status: TicketStatus,
         subject: TicketSubject,
+        title: z.string(),
         mine: z
           .union([z.boolean(), z.string(), z.number()])
           .transform((x) => x === true || x === "true" || x === 1 || x === "1"),
@@ -3195,6 +3199,7 @@ export const endpointParameterStyles = {
         parcelId: { style: "form", explode: true, allowReserved: false },
         status: { style: "form", explode: true, allowReserved: false },
         subject: { style: "form", explode: true, allowReserved: false },
+        title: { style: "form", explode: true, allowReserved: false },
         mine: { style: "form", explode: true, allowReserved: false },
       },
     },

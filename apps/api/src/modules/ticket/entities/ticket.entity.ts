@@ -45,6 +45,9 @@ export class Ticket extends AuditedEntity {
   @Column({ type: 'enum', enum: TicketSubject, enumName: 'ticket_subject' })
   subject!: TicketSubject;
 
+  @Column({type:'varchar', name: 'title'})
+  title!: string;
+
   @Column({ type: 'enum', enum: TicketStatus, enumName: 'ticket_status', default: TicketStatus.OPEN })
   status!: TicketStatus;
 

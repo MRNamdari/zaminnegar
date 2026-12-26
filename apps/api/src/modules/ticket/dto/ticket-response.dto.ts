@@ -19,6 +19,7 @@ export class TicketResponseDto {
   @ApiProperty({ format: 'uuid', description: 'The owner record the ticket is for' }) ownerId!: string;
   @ApiProperty({ type: String, nullable: true }) ownerName!: string | null;
   @ApiProperty({ enum: TicketSubject, enumName: 'TicketSubject' }) subject!: TicketSubject;
+  @ApiProperty({ type: String, required: true }) title!: string;
   @ApiProperty({ enum: TicketStatus, enumName: 'TicketStatus' }) status!: TicketStatus;
   @ApiProperty({ type: Date, nullable: true, description: 'Set when, and only when, the status is `CLOSED`' }) closedAt!: Date | null;
   @ApiProperty({ description: 'How many messages the conversation has' }) messageCount!: number;
@@ -35,6 +36,7 @@ export class TicketResponseDto {
       ownerId: ticket.ownerId,
       ownerName: ticket.ownership?.owner?.name ?? null,
       subject: ticket.subject,
+      title: ticket.title,
       status: ticket.status,
       closedAt: ticket.closedAt,
       messageCount: ticket.messageCount ?? 0,

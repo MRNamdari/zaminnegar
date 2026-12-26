@@ -16,6 +16,7 @@ const input = (patch: Partial<CreateTicketInput> = {}): CreateTicketInput => ({
   projectId: P1,
   parcelId: PARCEL,
   subject: TicketSubject.TECHNICAL_SUPPORT,
+  title: 'where are my parcels?',
   content: '  The map does not show my parcel  ',
   documentIds: [],
   ...patch,

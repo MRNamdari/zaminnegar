@@ -73,6 +73,7 @@ export class Tickets1796124000009 implements MigrationInterface {
         "parcel_id" uuid NOT NULL,
         "owner_id" uuid NOT NULL,
         "subject" "public"."ticket_subject" NOT NULL,
+        "title" character varying NOT NULL,
         "status" "public"."ticket_status" NOT NULL DEFAULT 'OPEN',
         "closed_at" TIMESTAMP WITH TIME ZONE,
         CONSTRAINT "ck_tickets__closed_at_iff_closed" CHECK (("status" = 'CLOSED') = ("closed_at" IS NOT NULL)),

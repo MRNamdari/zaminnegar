@@ -127,6 +127,7 @@ describe('tickets and documents', { skip: !databaseEnabled && databaseSkipReason
         projectId: project1,
         parcelId: parcelA,
         subject: TicketSubject.DOCUMENT_ISSUE,
+        title: '123',
         content: 'About my deed',
         ...patch,
       }),

@@ -929,6 +929,10 @@ export namespace Schemas {
     parcelId: string;
     subject: TicketSubject;
     /**
+     * title of ticket
+     */
+    title: string;
+    /**
      * What the owner asks: the first message of the ticket
      */
     content: string;
@@ -982,6 +986,7 @@ export namespace Schemas {
     ownerId: string;
     ownerName: string | null;
     subject: TicketSubject;
+    title: string;
     status: TicketStatus;
     /**
      * Set when, and only when, the status is `CLOSED`
@@ -1010,6 +1015,7 @@ export namespace Schemas {
     ownerId: string;
     ownerName: string | null;
     subject: TicketSubject;
+    title: string;
     status: TicketStatus;
     /**
      * Set when, and only when, the status is `CLOSED`
@@ -2338,6 +2344,7 @@ export namespace Endpoints {
         parcelId: string;
         status: Schemas.TicketStatus;
         subject: Schemas.TicketSubject;
+        title: string;
         mine: boolean;
       }>;
     };

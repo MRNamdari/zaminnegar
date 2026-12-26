@@ -5669,6 +5669,15 @@
             }
           },
           {
+            "name": "title",
+            "required": false,
+            "in": "query",
+            "description": "title of ticket",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "mine",
             "required": false,
             "in": "query",
@@ -9473,6 +9482,10 @@
               }
             ]
           },
+          "title": {
+            "type": "string",
+            "description": "title of ticket"
+          },
           "content": {
             "type": "string",
             "maxLength": 5000,
@@ -9492,6 +9505,7 @@
           "projectId",
           "parcelId",
           "subject",
+          "title",
           "content"
         ]
       },
@@ -9629,6 +9643,9 @@
               }
             ]
           },
+          "title": {
+            "type": "string"
+          },
           "status": {
             "allOf": [
               {
@@ -9673,6 +9690,7 @@
           "ownerId",
           "ownerName",
           "subject",
+          "title",
           "status",
           "closedAt",
           "messageCount",
@@ -9720,6 +9738,9 @@
               }
             ]
           },
+          "title": {
+            "type": "string"
+          },
           "status": {
             "allOf": [
               {
@@ -9756,6 +9777,7 @@
           "ownerId",
           "ownerName",
           "subject",
+          "title",
           "status",
           "closedAt",
           "messageCount",

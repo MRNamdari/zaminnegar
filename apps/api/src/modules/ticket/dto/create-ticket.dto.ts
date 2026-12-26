@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsUUID } from 'class-validator';
+import { IsEnum, IsString, IsUUID, Length } from 'class-validator';
 import { TicketSubject } from '@/common/enums/ticket-subject.enum';
 import { AttachedDocuments, MessageContent } from './ticket-text';
 
@@ -19,6 +19,11 @@ export class CreateTicketDto {
   @ApiProperty({ enum: TicketSubject, enumName: 'TicketSubject' })
   @IsEnum(TicketSubject)
   subject!: TicketSubject;
+
+  @ApiProperty({type: 'string', description: 'title of ticket'})
+  @IsString()
+  @Length(3,100)
+  title!:string;
 
   @MessageContent('What the owner asks: the first message of the ticket')
   content!: string;

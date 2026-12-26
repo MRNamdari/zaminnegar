@@ -5,6 +5,7 @@ export interface CreateTicketInput {
   projectId: string;
   parcelId: string;
   subject: TicketSubject;
+  title: string;
   /** What the owner asks: it becomes the first message of the ticket. */
   content: string;
   /** Documents the owner uploaded beforehand for this parcel; they travel with the first message. */
