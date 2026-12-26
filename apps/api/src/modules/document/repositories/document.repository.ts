@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { BaseRepository } from '@/common/base/base.repository';
 import { escapeLike, paginate, PaginatedResult } from '@/common/utils/paginate';
 import { QueryScopeService, type QueryScope } from '../../auth/access/query-scope';
@@ -24,6 +24,28 @@ export class DocumentRepository extends BaseRepository<Document> {
       .setLock('pessimistic_write')
       .where('document.id = :id', { id })
       .getOne();
+  }
+
+  /**
+   * The documents among `ids` that still exist, with what it takes to tell what they belong to and who uploaded them,
+   * and what a listing shows of them. Never the file path or the hash.
+   */
+  findByIds(ids: readonly string[], manager?: EntityManager): Promise<Document[]> {
+    return this.repo(manager).find({
+      where: { id: In([...ids]) },
+      select: {
+        id: true,
+        projectId: true,
+        parcelId: true,
+        ownerId: true,
+        createdById: true,
+        status: true,
+        title: true,
+        fileName: true,
+        mimeType: true,
+        sizeBytes: true,
+      },
+    });
   }
 
   async findPage(query: DocumentQueryDto, scope: QueryScope): Promise<PaginatedResult<Document>> {

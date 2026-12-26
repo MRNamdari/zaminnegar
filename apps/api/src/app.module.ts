@@ -25,6 +25,8 @@ import tilesConfig from './modules/tiles/config';
 import { TilesModule } from './modules/tiles/tiles.module';
 import { FileServerModule } from './modules/file-server';
 import { DocumentModule } from './modules/document/document.module';
+import { TicketModule } from './modules/ticket/ticket.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -74,6 +76,7 @@ import { DocumentModule } from './modules/document/document.module';
     TilesModule,
     FileServerModule,
     DocumentModule,
+    TicketModule
   ],
   providers: [{ provide: APP_FILTER, useClass: DatabaseExceptionFilter }],
 })

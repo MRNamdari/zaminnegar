@@ -12,6 +12,8 @@ export enum Resource {
   ownership = 'ownership',
   /** Ownership documents (deeds, IDs, ...) uploaded by owners or staff. */
   document = 'document',
+  /** Support requests an owner opens about one of their parcels; staff answer them. */
+  ticket = 'ticket',
   member = 'member',
   role = 'role',
   user = 'user',
