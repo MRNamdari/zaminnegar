@@ -5,6 +5,7 @@ import { auditAccess } from '../../audit/audit.access';
 import { regionAccess } from '../../region/region.access';
 import { memberAccess } from '../../user-role-assignments/member.access';
 import { userAccess } from '../../users/user.access';
+import { ticketAccess } from '../../ticket/ticket.access';
 
 /** The definitions the specs run against: the real ones, so the specs cover them too. */
-export const blockAccessForTests = [documentAccess, parcelAccess, ownershipAccess, projectAccess, regionAccess, memberAccess, userAccess, auditAccess];
+export const blockAccessForTests = [documentAccess, parcelAccess, ownershipAccess, projectAccess, regionAccess, memberAccess, userAccess, auditAccess, ticketAccess];
