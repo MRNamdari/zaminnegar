@@ -5510,6 +5510,575 @@
           "documents"
         ]
       }
+    },
+    "/tickets/subjects": {
+      "get": {
+        "description": "A fixed list. Send `value` when opening a ticket; `label` is for display.",
+        "operationId": "TicketController_subjects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketSubjectResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "The subjects a ticket can have",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets": {
+      "post": {
+        "description": "For the caller's own share in the parcel (the owner is never sent). `content` becomes the first message; `documentIds` are documents you uploaded beforehand for this parcel (`POST /parcels/:parcelId/documents`). Only owners open tickets.",
+        "operationId": "TicketController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateTicketResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an owner (`PERMISSION_DENIED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project or parcel not found, or the owner holds no share in the parcel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parcel of another project / empty message (`TICKET_MESSAGE_EMPTY`) / documents that cannot be attached (`TICKET_DOCUMENT_NOT_ATTACHABLE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Open a ticket about one of your parcels",
+        "tags": [
+          "tickets"
+        ]
+      },
+      "get": {
+        "description": "Without `mine`: the tickets the caller may read, most recently active first (staff: other owners' tickets; an owner: their own). With `mine=true`: only the tickets the caller opened as an owner, newest first. Conversations are not included.",
+        "operationId": "TicketController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "projectId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "parcelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TicketStatus"
+            }
+          },
+          {
+            "name": "subject",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TicketSubject"
+            }
+          },
+          {
+            "name": "mine",
+            "required": false,
+            "in": "query",
+            "description": "Only the tickets the caller opened as an owner, newest first. Without it: every ticket the caller may read, most recently active first (for staff, the other owners' tickets; for an owner, their own).",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TicketResponseDto"
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "page": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "page",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List tickets",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{id}": {
+      "get": {
+        "operationId": "TicketController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get a ticket (without its conversation)",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{id}/messages": {
+      "get": {
+        "description": "Oldest message first, a page at a time. The first message is the owner's request.",
+        "operationId": "TicketController_messages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TicketMessageResponseDto"
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "page": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "page",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "The conversation of a ticket",
+        "tags": [
+          "tickets"
+        ]
+      },
+      "post": {
+        "description": "The owner of the ticket, or staff who may answer tickets. The sender is the caller. `documentIds` must be documents the caller uploaded for the ticket's parcel and owner. A closed ticket takes no messages.",
+        "operationId": "TicketController_send",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendTicketMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketMessageResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The ticket is closed (`TICKET_CLOSED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Empty message (`TICKET_MESSAGE_EMPTY`) / documents that cannot be attached (`TICKET_DOCUMENT_NOT_ATTACHABLE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Send a message",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{id}/status": {
+      "patch": {
+        "description": "Staff only. Only the transitions listed on `status` are allowed; a closed ticket never changes.",
+        "operationId": "TicketController_changeStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTicketStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not staff (`PERMISSION_DENIED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not an allowed transition (`INVALID_TICKET_TRANSITION`) / the ticket is closed (`TICKET_CLOSED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change the status of a ticket",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{id}/close": {
+      "post": {
+        "description": "Staff only. Final: the ticket takes no more messages and is never reopened; an owner who needs more opens a new one.",
+        "operationId": "TicketController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not staff (`PERMISSION_DENIED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The ticket is already closed (`TICKET_CLOSED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Close a ticket",
+        "tags": [
+          "tickets"
+        ]
+      }
     }
   },
   "info": {
@@ -5823,6 +6392,7 @@
           "owner",
           "ownership",
           "document",
+          "ticket",
           "member",
           "role",
           "user",
@@ -8851,6 +9421,384 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "TicketSubject": {
+        "type": "string",
+        "enum": [
+          "TECHNICAL_SUPPORT",
+          "PARCEL_ISSUE",
+          "DOCUMENT_ISSUE",
+          "OTHER"
+        ],
+        "description": "What the API takes and gives"
+      },
+      "TicketSubjectResponseDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "What the API takes and gives",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketSubject"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "What to show"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "CreateTicketDto": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parcelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A parcel of the project in which the caller holds a share"
+          },
+          "subject": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketSubject"
+              }
+            ]
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "What the owner asks: the first message of the ticket"
+          },
+          "documentIds": {
+            "maxItems": 10,
+            "description": "Ids of documents to attach. Each must be for the ticket's parcel and owner, uploaded by you, and not deleted. Upload them first with `POST /parcels/:parcelId/documents`.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "projectId",
+          "parcelId",
+          "subject",
+          "content"
+        ]
+      },
+      "TicketStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "IN_PROGRESS",
+          "WAITING_FOR_OWNER",
+          "RESOLVED",
+          "CLOSED"
+        ]
+      },
+      "TicketAttachmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string",
+            "description": "The name the file had when it was uploaded"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Size in bytes"
+          },
+          "status": {
+            "description": "Where the document is in its review",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "documentId",
+          "title",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "status"
+        ]
+      },
+      "TicketMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The user account that wrote it"
+          },
+          "fromOwner": {
+            "type": "boolean",
+            "description": "Whether the owner of the ticket wrote it (otherwise a staff member did)"
+          },
+          "content": {
+            "type": "string"
+          },
+          "attachments": {
+            "description": "Documents deleted since are not listed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketAttachmentResponseDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ticketId",
+          "senderId",
+          "fromOwner",
+          "content",
+          "attachments",
+          "createdAt"
+        ]
+      },
+      "CreateTicketResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "parcelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parcelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owner record the ticket is for"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subject": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketSubject"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketStatus"
+              }
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when, and only when, the status is `CLOSED`"
+          },
+          "messageCount": {
+            "type": "number",
+            "description": "How many messages the conversation has"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The last activity: a message or a change of status"
+          },
+          "firstMessage": {
+            "description": "The request, as the first message of the ticket",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketMessageResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectName",
+          "parcelId",
+          "parcelName",
+          "ownerId",
+          "ownerName",
+          "subject",
+          "status",
+          "closedAt",
+          "messageCount",
+          "createdAt",
+          "updatedAt",
+          "firstMessage"
+        ]
+      },
+      "TicketResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "parcelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parcelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owner record the ticket is for"
+          },
+          "ownerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subject": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketSubject"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketStatus"
+              }
+            ]
+          },
+          "closedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when, and only when, the status is `CLOSED`"
+          },
+          "messageCount": {
+            "type": "number",
+            "description": "How many messages the conversation has"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "The last activity: a message or a change of status"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "projectName",
+          "parcelId",
+          "parcelName",
+          "ownerId",
+          "ownerName",
+          "subject",
+          "status",
+          "closedAt",
+          "messageCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SendTicketMessageDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "The message"
+          },
+          "documentIds": {
+            "maxItems": 10,
+            "description": "Ids of documents to attach. Each must be for the ticket's parcel and owner, uploaded by you, and not deleted. Upload them first with `POST /parcels/:parcelId/documents`.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "ChangeTicketStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "OPEN -> IN_PROGRESS, WAITING_FOR_OWNER, RESOLVED, CLOSED. IN_PROGRESS -> WAITING_FOR_OWNER, RESOLVED, CLOSED. WAITING_FOR_OWNER -> IN_PROGRESS, RESOLVED, CLOSED. RESOLVED -> CLOSED. CLOSED is final.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
         ]
       }
     }

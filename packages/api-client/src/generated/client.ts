@@ -133,6 +133,7 @@ export const Resource = z.enum([
   "owner",
   "ownership",
   "document",
+  "ticket",
   "member",
   "role",
   "user",
@@ -1261,6 +1262,150 @@ export type RejectDocumentDto = __TypedOpenapi.Schemas.RejectDocumentDto;
 export const RejectDocumentDto = z.strictObject({
   reason: z.string().max(2000).describe("Why the document is rejected; the owner sees it"),
 });
+
+export type TicketSubject = __TypedOpenapi.Schemas.TicketSubject;
+export const TicketSubject = z
+  .enum(["TECHNICAL_SUPPORT", "PARCEL_ISSUE", "DOCUMENT_ISSUE", "OTHER"])
+  .describe("What the API takes and gives");
+
+export type TicketSubjectResponseDto = __TypedOpenapi.Schemas.TicketSubjectResponseDto;
+export const TicketSubjectResponseDto = z.strictObject({
+  value: TicketSubject,
+  label: z.string().describe("What to show"),
+});
+
+export type CreateTicketDto = __TypedOpenapi.Schemas.CreateTicketDto;
+export const CreateTicketDto = z.strictObject({
+  projectId: z.uuid(),
+  parcelId: z.uuid().describe("A parcel of the project in which the caller holds a share"),
+  subject: TicketSubject,
+  content: z.string().max(5000).describe("What the owner asks: the first message of the ticket"),
+  documentIds: z
+    .array(z.uuid())
+    .max(10)
+    .describe(
+      "Ids of documents to attach. Each must be for the ticket's parcel and owner, uploaded by you, and not deleted. Upload them first with `POST /parcels/:parcelId/documents`.",
+    )
+    .optional(),
+});
+
+export type TicketStatus = __TypedOpenapi.Schemas.TicketStatus;
+export const TicketStatus = z.enum(["OPEN", "IN_PROGRESS", "WAITING_FOR_OWNER", "RESOLVED", "CLOSED"]);
+
+export type TicketAttachmentResponseDto = __TypedOpenapi.Schemas.TicketAttachmentResponseDto;
+export const TicketAttachmentResponseDto = z.strictObject({
+  documentId: z.uuid(),
+  title: z.string(),
+  fileName: z.string().describe("The name the file had when it was uploaded"),
+  mimeType: z.string(),
+  sizeBytes: z.number().describe("Size in bytes"),
+  status: DocumentStatus,
+});
+
+export type TicketMessageResponseDto = __TypedOpenapi.Schemas.TicketMessageResponseDto;
+export const TicketMessageResponseDto = z.strictObject({
+  id: z.uuid(),
+  ticketId: z.uuid(),
+  senderId: z.uuid().describe("The user account that wrote it"),
+  fromOwner: z.boolean().describe("Whether the owner of the ticket wrote it (otherwise a staff member did)"),
+  content: z.string(),
+  attachments: z.array(TicketAttachmentResponseDto).describe("Documents deleted since are not listed"),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+});
+
+export type CreateTicketResponseDto = __TypedOpenapi.Schemas.CreateTicketResponseDto;
+export const CreateTicketResponseDto = z.strictObject({
+  id: z.uuid(),
+  projectId: z.uuid(),
+  projectName: z.string().nullable(),
+  parcelId: z.uuid(),
+  parcelName: z.string().nullable(),
+  ownerId: z.uuid().describe("The owner record the ticket is for"),
+  ownerName: z.string().nullable(),
+  subject: TicketSubject,
+  status: TicketStatus,
+  closedAt: z.iso
+    .datetime()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .describe("Set when, and only when, the status is `CLOSED`")
+    .nullable()
+    .describe("Set when, and only when, the status is `CLOSED`"),
+  messageCount: z.number().describe("How many messages the conversation has"),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+  updatedAt: z.iso
+    .datetime()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .describe("The last activity: a message or a change of status"),
+  firstMessage: TicketMessageResponseDto,
+});
+
+export type TicketResponseDto = __TypedOpenapi.Schemas.TicketResponseDto;
+export const TicketResponseDto = z.strictObject({
+  id: z.uuid(),
+  projectId: z.uuid(),
+  projectName: z.string().nullable(),
+  parcelId: z.uuid(),
+  parcelName: z.string().nullable(),
+  ownerId: z.uuid().describe("The owner record the ticket is for"),
+  ownerName: z.string().nullable(),
+  subject: TicketSubject,
+  status: TicketStatus,
+  closedAt: z.iso
+    .datetime()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .describe("Set when, and only when, the status is `CLOSED`")
+    .nullable()
+    .describe("Set when, and only when, the status is `CLOSED`"),
+  messageCount: z.number().describe("How many messages the conversation has"),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+  updatedAt: z.iso
+    .datetime()
+    .transform((s) => {
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+      return d;
+    })
+    .describe("The last activity: a message or a change of status"),
+});
+
+export type SendTicketMessageDto = __TypedOpenapi.Schemas.SendTicketMessageDto;
+export const SendTicketMessageDto = z.strictObject({
+  content: z.string().max(5000).describe("The message"),
+  documentIds: z
+    .array(z.uuid())
+    .max(10)
+    .describe(
+      "Ids of documents to attach. Each must be for the ticket's parcel and owner, uploaded by you, and not deleted. Upload them first with `POST /parcels/:parcelId/documents`.",
+    )
+    .optional(),
+});
+
+export type ChangeTicketStatusDto = __TypedOpenapi.Schemas.ChangeTicketStatusDto;
+export const ChangeTicketStatusDto = z.strictObject({ status: TicketStatus });
 
 // </Schemas>
 
@@ -2647,6 +2792,117 @@ export const post_DocumentController_reject = {
   responses: { 200: DocumentResponseDto, 409: ErrorResponseDto },
 };
 
+export type get_TicketController_subjects = __TypedOpenapi.Endpoints.get_TicketController_subjects;
+export const get_TicketController_subjects = {
+  method: z.literal("GET"),
+  path: z.literal("/tickets/subjects"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: z.never(),
+  responses: { 200: z.array(TicketSubjectResponseDto) },
+};
+
+export type post_TicketController_create = __TypedOpenapi.Endpoints.post_TicketController_create;
+export const post_TicketController_create = {
+  method: z.literal("POST"),
+  path: z.literal("/tickets"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { body: CreateTicketDto },
+  responses: { 201: CreateTicketResponseDto, 403: ErrorResponseDto, 404: ErrorResponseDto, 422: ErrorResponseDto },
+};
+
+export type get_TicketController_list = __TypedOpenapi.Endpoints.get_TicketController_list;
+export const get_TicketController_list = {
+  method: z.literal("GET"),
+  path: z.literal("/tickets"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z
+      .strictObject({
+        page: z.coerce.number().min(1).default(1),
+        limit: z.coerce.number().min(1).max(100).default(20),
+        projectId: z.uuid(),
+        parcelId: z.uuid(),
+        status: TicketStatus,
+        subject: TicketSubject,
+        mine: z
+          .union([z.boolean(), z.string(), z.number()])
+          .transform((x) => x === true || x === "true" || x === 1 || x === "1"),
+      })
+      .partial()
+      .optional(),
+  },
+  responses: {
+    200: z.strictObject({ items: z.array(TicketResponseDto), total: z.number(), page: z.number(), limit: z.number() }),
+  },
+};
+
+export type get_TicketController_get = __TypedOpenapi.Endpoints.get_TicketController_get;
+export const get_TicketController_get = {
+  method: z.literal("GET"),
+  path: z.literal("/tickets/{id}"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: TicketResponseDto, 404: ErrorResponseDto },
+};
+
+export type get_TicketController_messages = __TypedOpenapi.Endpoints.get_TicketController_messages;
+export const get_TicketController_messages = {
+  method: z.literal("GET"),
+  path: z.literal("/tickets/{id}/messages"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: {
+    query: z
+      .strictObject({ page: z.coerce.number().min(1).default(1), limit: z.coerce.number().min(1).max(100).default(20) })
+      .partial()
+      .optional(),
+    path: z.strictObject({ id: z.string() }),
+  },
+  responses: {
+    200: z.strictObject({
+      items: z.array(TicketMessageResponseDto),
+      total: z.number(),
+      page: z.number(),
+      limit: z.number(),
+    }),
+    404: ErrorResponseDto,
+  },
+};
+
+export type post_TicketController_send = __TypedOpenapi.Endpoints.post_TicketController_send;
+export const post_TicketController_send = {
+  method: z.literal("POST"),
+  path: z.literal("/tickets/{id}/messages"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: SendTicketMessageDto },
+  responses: { 201: TicketMessageResponseDto, 404: ErrorResponseDto, 409: ErrorResponseDto, 422: ErrorResponseDto },
+};
+
+export type patch_TicketController_changeStatus = __TypedOpenapi.Endpoints.patch_TicketController_changeStatus;
+export const patch_TicketController_changeStatus = {
+  method: z.literal("PATCH"),
+  path: z.literal("/tickets/{id}/status"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }), body: ChangeTicketStatusDto },
+  responses: { 200: TicketResponseDto, 403: ErrorResponseDto, 404: ErrorResponseDto, 409: ErrorResponseDto },
+};
+
+export type post_TicketController_close = __TypedOpenapi.Endpoints.post_TicketController_close;
+export const post_TicketController_close = {
+  method: z.literal("POST"),
+  path: z.literal("/tickets/{id}/close"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.string() }) },
+  responses: { 200: TicketResponseDto, 403: ErrorResponseDto, 404: ErrorResponseDto, 409: ErrorResponseDto },
+};
+
 // </Endpoints>
 
 // <EndpointByMethod>
@@ -2678,6 +2934,9 @@ export const EndpointByMethod = {
     "/documents/{id}/review": post_DocumentController_review,
     "/documents/{id}/approve": post_DocumentController_approve,
     "/documents/{id}/reject": post_DocumentController_reject,
+    "/tickets": post_TicketController_create,
+    "/tickets/{id}/messages": post_TicketController_send,
+    "/tickets/{id}/close": post_TicketController_close,
   },
   get: {
     "/auth/me": get_AuthController_me,
@@ -2717,6 +2976,10 @@ export const EndpointByMethod = {
     "/documents": get_DocumentController_list,
     "/documents/{id}": get_DocumentController_get,
     "/documents/{id}/file": get_DocumentController_download,
+    "/tickets/subjects": get_TicketController_subjects,
+    "/tickets": get_TicketController_list,
+    "/tickets/{id}": get_TicketController_get,
+    "/tickets/{id}/messages": get_TicketController_messages,
   },
   put: {
     "/auth/session/project": put_ActiveProjectController_setActiveProject,
@@ -2735,6 +2998,7 @@ export const EndpointByMethod = {
     "/users/{id}/profile": patch_UsersController_updateProfile,
     "/project/roles/{roleId}": patch_ProjectRolesController_update,
     "/documents/{id}": patch_DocumentController_update,
+    "/tickets/{id}/status": patch_TicketController_changeStatus,
   },
   delete: {
     "/projects/{id}": delete_ProjectController_remove,
@@ -2923,6 +3187,25 @@ export const endpointParameterStyles = {
     },
     "/documents/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/documents/{id}/file": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/tickets": {
+      query: {
+        page: { style: "form", explode: true, allowReserved: false },
+        limit: { style: "form", explode: true, allowReserved: false },
+        projectId: { style: "form", explode: true, allowReserved: false },
+        parcelId: { style: "form", explode: true, allowReserved: false },
+        status: { style: "form", explode: true, allowReserved: false },
+        subject: { style: "form", explode: true, allowReserved: false },
+        mine: { style: "form", explode: true, allowReserved: false },
+      },
+    },
+    "/tickets/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/tickets/{id}/messages": {
+      query: {
+        page: { style: "form", explode: true, allowReserved: false },
+        limit: { style: "form", explode: true, allowReserved: false },
+      },
+      path: { id: { style: "simple", explode: false, allowReserved: false } },
+    },
   },
   patch: {
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2949,6 +3232,7 @@ export const endpointParameterStyles = {
       path: { roleId: { style: "simple", explode: false, allowReserved: false } },
     },
     "/documents/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/tickets/{id}/status": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
   delete: {
     "/projects/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
@@ -2984,6 +3268,8 @@ export const endpointParameterStyles = {
     "/documents/{id}/review": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/documents/{id}/approve": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/documents/{id}/reject": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/tickets/{id}/messages": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/tickets/{id}/close": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
   },
 } as Partial<Record<string, Partial<Record<string, EndpointParameterStyles>>>>;
 // </EndpointParameterStyles>

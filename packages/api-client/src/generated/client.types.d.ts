@@ -92,6 +92,7 @@ export namespace Schemas {
     | "owner"
     | "ownership"
     | "document"
+    | "ticket"
     | "member"
     | "role"
     | "user"
@@ -909,6 +910,132 @@ export namespace Schemas {
      */
     reason: string;
   };
+  /**
+   * What the API takes and gives
+   */
+  export type TicketSubject = "TECHNICAL_SUPPORT" | "PARCEL_ISSUE" | "DOCUMENT_ISSUE" | "OTHER";
+  export type TicketSubjectResponseDto = {
+    value: TicketSubject;
+    /**
+     * What to show
+     */
+    label: string;
+  };
+  export type CreateTicketDto = {
+    projectId: string;
+    /**
+     * A parcel of the project in which the caller holds a share
+     */
+    parcelId: string;
+    subject: TicketSubject;
+    /**
+     * What the owner asks: the first message of the ticket
+     */
+    content: string;
+    /**
+     * Ids of documents to attach. Each must be for the ticket's parcel and owner, uploaded by you, and not deleted. Upload them first with `POST /parcels/:parcelId/documents`.
+     */
+    documentIds?: Array<string>;
+  };
+  export type TicketStatus = "OPEN" | "IN_PROGRESS" | "WAITING_FOR_OWNER" | "RESOLVED" | "CLOSED";
+  export type TicketAttachmentResponseDto = {
+    documentId: string;
+    title: string;
+    /**
+     * The name the file had when it was uploaded
+     */
+    fileName: string;
+    mimeType: string;
+    /**
+     * Size in bytes
+     */
+    sizeBytes: number;
+    status: DocumentStatus;
+  };
+  export type TicketMessageResponseDto = {
+    id: string;
+    ticketId: string;
+    /**
+     * The user account that wrote it
+     */
+    senderId: string;
+    /**
+     * Whether the owner of the ticket wrote it (otherwise a staff member did)
+     */
+    fromOwner: boolean;
+    content: string;
+    /**
+     * Documents deleted since are not listed
+     */
+    attachments: Array<TicketAttachmentResponseDto>;
+    createdAt: Date;
+  };
+  export type CreateTicketResponseDto = {
+    id: string;
+    projectId: string;
+    projectName: string | null;
+    parcelId: string;
+    parcelName: string | null;
+    /**
+     * The owner record the ticket is for
+     */
+    ownerId: string;
+    ownerName: string | null;
+    subject: TicketSubject;
+    status: TicketStatus;
+    /**
+     * Set when, and only when, the status is `CLOSED`
+     */
+    closedAt: Date | null;
+    /**
+     * How many messages the conversation has
+     */
+    messageCount: number;
+    createdAt: Date;
+    /**
+     * The last activity: a message or a change of status
+     */
+    updatedAt: Date;
+    firstMessage: TicketMessageResponseDto;
+  };
+  export type TicketResponseDto = {
+    id: string;
+    projectId: string;
+    projectName: string | null;
+    parcelId: string;
+    parcelName: string | null;
+    /**
+     * The owner record the ticket is for
+     */
+    ownerId: string;
+    ownerName: string | null;
+    subject: TicketSubject;
+    status: TicketStatus;
+    /**
+     * Set when, and only when, the status is `CLOSED`
+     */
+    closedAt: Date | null;
+    /**
+     * How many messages the conversation has
+     */
+    messageCount: number;
+    createdAt: Date;
+    /**
+     * The last activity: a message or a change of status
+     */
+    updatedAt: Date;
+  };
+  export type SendTicketMessageDto = {
+    /**
+     * The message
+     */
+    content: string;
+    /**
+     * Ids of documents to attach. Each must be for the ticket's parcel and owner, uploaded by you, and not deleted. Upload them first with `POST /parcels/:parcelId/documents`.
+     */
+    documentIds?: Array<string>;
+  };
+  export type ChangeTicketStatusDto = { status: TicketStatus };
 
   // </Schemas>
 }
@@ -2166,6 +2293,141 @@ export namespace Endpoints {
     };
     responses: { 200: Schemas.DocumentResponseDto; 409: Schemas.ErrorResponseDto };
   };
+  /**
+   * A fixed list. Send `value` when opening a ticket; `label` is for display.
+   */
+  export type get_TicketController_subjects = {
+    method: "GET";
+    path: "/tickets/subjects";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: never;
+    responses: { 200: Array<Schemas.TicketSubjectResponseDto> };
+  };
+  /**
+   * For the caller's own share in the parcel (the owner is never sent). `content` becomes the first message; `documentIds` are documents you uploaded beforehand for this parcel (`POST /parcels/:parcelId/documents`). Only owners open tickets.
+   */
+  export type post_TicketController_create = {
+    method: "POST";
+    path: "/tickets";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      body: Schemas.CreateTicketDto;
+    };
+    responses: {
+      201: Schemas.CreateTicketResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      422: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Without `mine`: the tickets the caller may read, most recently active first (staff: other owners' tickets; an owner: their own). With `mine=true`: only the tickets the caller opened as an owner, newest first. Conversations are not included.
+   */
+  export type get_TicketController_list = {
+    method: "GET";
+    path: "/tickets";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{
+        page: number;
+        limit: number;
+        projectId: string;
+        parcelId: string;
+        status: Schemas.TicketStatus;
+        subject: Schemas.TicketSubject;
+        mine: boolean;
+      }>;
+    };
+    responses: { 200: { items: Array<Schemas.TicketResponseDto>; total: number; page: number; limit: number } };
+  };
+  export type get_TicketController_get = {
+    method: "GET";
+    path: "/tickets/{id}";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: Schemas.TicketResponseDto; 404: Schemas.ErrorResponseDto };
+  };
+  /**
+   * Oldest message first, a page at a time. The first message is the owner's request.
+   */
+  export type get_TicketController_messages = {
+    method: "GET";
+    path: "/tickets/{id}/messages";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      query?: Partial<{ page: number; limit: number }>;
+      path: { id: string };
+    };
+    responses: {
+      200: { items: Array<Schemas.TicketMessageResponseDto>; total: number; page: number; limit: number };
+      404: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * The owner of the ticket, or staff who may answer tickets. The sender is the caller. `documentIds` must be documents the caller uploaded for the ticket's parcel and owner. A closed ticket takes no messages.
+   */
+  export type post_TicketController_send = {
+    method: "POST";
+    path: "/tickets/{id}/messages";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.SendTicketMessageDto;
+    };
+    responses: {
+      201: Schemas.TicketMessageResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+      422: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Staff only. Only the transitions listed on `status` are allowed; a closed ticket never changes.
+   */
+  export type patch_TicketController_changeStatus = {
+    method: "PATCH";
+    path: "/tickets/{id}/status";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+
+      body: Schemas.ChangeTicketStatusDto;
+    };
+    responses: {
+      200: Schemas.TicketResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
+  /**
+   * Staff only. Final: the ticket takes no more messages and is never reopened; an owner who needs more opens a new one.
+   */
+  export type post_TicketController_close = {
+    method: "POST";
+    path: "/tickets/{id}/close";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: {
+      200: Schemas.TicketResponseDto;
+      403: Schemas.ErrorResponseDto;
+      404: Schemas.ErrorResponseDto;
+      409: Schemas.ErrorResponseDto;
+    };
+  };
 
   // </Endpoints>
 }
@@ -2199,6 +2461,9 @@ export type EndpointByMethod = {
     "/documents/{id}/review": Endpoints.post_DocumentController_review;
     "/documents/{id}/approve": Endpoints.post_DocumentController_approve;
     "/documents/{id}/reject": Endpoints.post_DocumentController_reject;
+    "/tickets": Endpoints.post_TicketController_create;
+    "/tickets/{id}/messages": Endpoints.post_TicketController_send;
+    "/tickets/{id}/close": Endpoints.post_TicketController_close;
   };
   get: {
     "/auth/me": Endpoints.get_AuthController_me;
@@ -2238,6 +2503,10 @@ export type EndpointByMethod = {
     "/documents": Endpoints.get_DocumentController_list;
     "/documents/{id}": Endpoints.get_DocumentController_get;
     "/documents/{id}/file": Endpoints.get_DocumentController_download;
+    "/tickets/subjects": Endpoints.get_TicketController_subjects;
+    "/tickets": Endpoints.get_TicketController_list;
+    "/tickets/{id}": Endpoints.get_TicketController_get;
+    "/tickets/{id}/messages": Endpoints.get_TicketController_messages;
   };
   put: {
     "/auth/session/project": Endpoints.put_ActiveProjectController_setActiveProject;
@@ -2256,6 +2525,7 @@ export type EndpointByMethod = {
     "/users/{id}/profile": Endpoints.patch_UsersController_updateProfile;
     "/project/roles/{roleId}": Endpoints.patch_ProjectRolesController_update;
     "/documents/{id}": Endpoints.patch_DocumentController_update;
+    "/tickets/{id}/status": Endpoints.patch_TicketController_changeStatus;
   };
   delete: {
     "/projects/{id}": Endpoints.delete_ProjectController_remove;
