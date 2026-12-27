@@ -184,9 +184,18 @@ export class FileServerService {
     p: FsPathParams,
     cfg?: FileServerRequestConfig,
   ): Promise<FsBase64Result> {
-    return this.enveloped<FsBase64Result>(
+    const result = await this.enveloped<unknown>(
       this.byPath('/fileSystem/downloadHash', p, cfg),
     );
+    const base64 = this.hashDownloadBase64(result);
+    if (base64 === undefined) {
+      throw new FileServerException(
+        'Unexpected response from the file server',
+        HttpStatus.BAD_GATEWAY,
+        result,
+      );
+    }
+    return { base64 };
   }
 
   /** POST /fileSystem/deleteBase64 */
@@ -261,6 +270,29 @@ export class FileServerService {
       );
     }
     return { systemName, sreviceType: kind };
+  }
+
+  private hashDownloadBase64(result: unknown): string | undefined {
+    if (typeof result !== 'object' || result === null) return undefined;
+
+    if ('base64' in result && typeof result.base64 === 'string') {
+      return result.base64;
+    }
+
+    if (
+      !('message_developer' in result) ||
+      !('success' in result) ||
+      result.success !== true ||
+      typeof result.message_developer !== 'object' ||
+      result.message_developer === null ||
+      !('additional_info' in result.message_developer)
+    ) {
+      return undefined;
+    }
+    const additionalInfo = result.message_developer.additional_info;
+    return Array.isArray(additionalInfo) && typeof additionalInfo[0] === 'string'
+      ? additionalInfo[0]
+      : undefined;
   }
 
   private thumb(p: { createThumbnail?: boolean }): Record<string, string> {
