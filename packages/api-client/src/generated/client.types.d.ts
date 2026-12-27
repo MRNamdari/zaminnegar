@@ -192,14 +192,29 @@ export namespace Schemas {
   };
   export type ActiveProjectResponseDto = { projectId: string };
   export type AuditAction = "create" | "update" | "delete";
-  export type PaginatedResponseDto = {
-    items: Array<Record<string, unknown>>;
+  export type AuditLogResponseDto = {
+    id: string;
+    createdAt: Date;
     /**
-     * Total number of matches across all pages
+     * Who made the change; null when nobody did through the API
      */
-    total: number;
-    page: number;
-    limit: number;
+    actorId: Record<string, unknown> | null;
+    actorUsername: string | null;
+    action: AuditAction;
+    tableName: string;
+    recordId: string;
+    /**
+     * The project the record belongs to, if any
+     */
+    projectId: Record<string, unknown> | null;
+    /**
+     * Per changed column `{ old, new }`; secrets are `[redacted]`, geometries an `md5:` fingerprint
+     */
+    changes: Record<string, Partial<{ old: unknown; new: unknown }>>;
+    sessionId: Record<string, unknown> | null;
+    ip: string | null;
+    userAgent: string | null;
+    requestId: string | null;
   };
   export type CreateProjectDto = { name: string; description?: string };
   export type ProjectResponseDto = {
@@ -1257,7 +1272,7 @@ export namespace Endpoints {
         to: Date;
       }>;
     };
-    responses: { 200: Schemas.PaginatedResponseDto };
+    responses: { 200: { items: Array<Schemas.AuditLogResponseDto>; total: number; page: number; limit: number } };
   };
   export type post_ProjectController_create = {
     method: "POST";

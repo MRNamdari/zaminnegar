@@ -246,12 +246,35 @@ export const ActiveProjectResponseDto = z.strictObject({ projectId: z.uuid() });
 export type AuditAction = __TypedOpenapi.Schemas.AuditAction;
 export const AuditAction = z.enum(["create", "update", "delete"]);
 
-export type PaginatedResponseDto = __TypedOpenapi.Schemas.PaginatedResponseDto;
-export const PaginatedResponseDto = z.strictObject({
-  items: z.array(z.record(z.string(), z.unknown())),
-  total: z.number().describe("Total number of matches across all pages"),
-  page: z.number(),
-  limit: z.number(),
+export type AuditLogResponseDto = __TypedOpenapi.Schemas.AuditLogResponseDto;
+export const AuditLogResponseDto = z.strictObject({
+  id: z.uuid(),
+  createdAt: z.iso.datetime().transform((s) => {
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) throw new Error("Invalid Date");
+    return d;
+  }),
+  actorId: z
+    .record(z.string(), z.unknown())
+    .describe("Who made the change; null when nobody did through the API")
+    .nullable()
+    .describe("Who made the change; null when nobody did through the API"),
+  actorUsername: z.string().nullable(),
+  action: AuditAction,
+  tableName: z.string(),
+  recordId: z.string(),
+  projectId: z
+    .record(z.string(), z.unknown())
+    .describe("The project the record belongs to, if any")
+    .nullable()
+    .describe("The project the record belongs to, if any"),
+  changes: z
+    .record(z.string(), z.strictObject({ old: z.unknown(), new: z.unknown() }).partial())
+    .describe("Per changed column `{ old, new }`; secrets are `[redacted]`, geometries an `md5:` fingerprint"),
+  sessionId: z.record(z.string(), z.unknown()).nullable(),
+  ip: z.string().nullable(),
+  userAgent: z.string().nullable(),
+  requestId: z.string().nullable(),
 });
 
 export type CreateProjectDto = __TypedOpenapi.Schemas.CreateProjectDto;
@@ -1670,7 +1693,14 @@ export const get_AuditController_list = {
       .partial()
       .optional(),
   },
-  responses: { 200: PaginatedResponseDto },
+  responses: {
+    200: z.strictObject({
+      items: z.array(AuditLogResponseDto),
+      total: z.number(),
+      page: z.number(),
+      limit: z.number(),
+    }),
+  },
 };
 
 export type post_ProjectController_create = __TypedOpenapi.Endpoints.post_ProjectController_create;

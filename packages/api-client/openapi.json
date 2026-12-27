@@ -835,7 +835,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedResponseDto"
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditLogResponseDto"
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "page": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "page",
+                    "limit"
+                  ]
                 }
               }
             }
@@ -6733,14 +6756,6 @@
           "projectId"
         ]
       },
-      "AuditAction": {
-        "type": "string",
-        "enum": [
-          "create",
-          "update",
-          "delete"
-        ]
-      },
       "PaginatedResponseDto": {
         "type": "object",
         "properties": {
@@ -6766,6 +6781,99 @@
           "total",
           "page",
           "limit"
+        ]
+      },
+      "AuditAction": {
+        "type": "string",
+        "enum": [
+          "create",
+          "update",
+          "delete"
+        ]
+      },
+      "AuditLogResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "actorId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Who made the change; null when nobody did through the API"
+          },
+          "actorUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditAction"
+              }
+            ]
+          },
+          "tableName": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The project the record belongs to, if any"
+          },
+          "changes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "old": {},
+                "new": {}
+              }
+            },
+            "description": "Per changed column `{ old, new }`; secrets are `[redacted]`, geometries an `md5:` fingerprint"
+          },
+          "sessionId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "actorId",
+          "actorUsername",
+          "action",
+          "tableName",
+          "recordId",
+          "projectId",
+          "changes",
+          "sessionId",
+          "ip",
+          "userAgent",
+          "requestId"
         ]
       },
       "CreateProjectDto": {

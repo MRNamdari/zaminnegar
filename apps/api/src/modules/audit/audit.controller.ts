@@ -10,6 +10,7 @@ import { AuditLogQueryDto } from './dto/audit-log-query.dto';
 import { AuditLogResponseDto } from './dto/audit-log-response.dto';
 import type { AuditLog } from './entities/audit-log.entity';
 import { ListAuditLogsQuery } from './queries/list-audit-logs.query';
+import { ApiPaginatedResponse } from '@/common/decorators/api-paginated-response.decorator';
 
 @ApiTags('audit')
 @ApiSessionAuth()
@@ -24,7 +25,7 @@ export class AuditController {
     description:
       'Newest first. Which entries you see follows your `audit:read` permission: `any` (system roles) all of them, `others` those of other users in your projects, `own` the changes you made. Entries of records that belong to no project (accounts) are visible to system roles only.',
   })
-  @ApiOkResponse({ type: PaginatedResponseDto<AuditLogResponseDto> })
+  @ApiPaginatedResponse(AuditLogResponseDto)
   async list(
     @Query() query: AuditLogQueryDto,
     @AccessScope() scope: QueryScope,
