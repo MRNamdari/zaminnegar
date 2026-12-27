@@ -9,7 +9,7 @@ export default async function DetailsComplaints({params}: {params: Promise<{id: 
         <div className="flex flex-col gap-4 p-4 relative">
             <ComplaintsDetails id={id}/>
             <div className="fixed w-full flex items-center justify-center lg:bottom-3 bottom-25 lg:pr-30 pr-0 left-1/2 -translate-x-1/2">
-                <ComplaintsChatInput/>
+                <ComplaintsChatInput id={id} />
             </div>
         </div>
     )

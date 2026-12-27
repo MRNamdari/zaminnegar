@@ -7,57 +7,134 @@ import { containerVariants } from '../../animation-variants';
 import { Eye } from 'lucide-react';
 import { Dialog } from '../../Dialog';
 import ComplaintsDetailsDocuments from './ComplaintsDetailtsDocuments';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { faNum } from '@/app/util';
+import type { TicketAttachmentResponseDto } from '@zaminnegar/api-client';
 
-type ComplaintStatus = 'pending' | 'in-progress' | 'resolved';
-
-type Complaint = {
-  id: string;
-  title: string;
-  subject: string;
-  description: string;
-  status: ComplaintStatus;
-  createAt: string;
+type ComplaintAttachmentProps = {
+  attachment: TicketAttachmentResponseDto;
+  onPreview: (
+    src: string,
+    title: string,
+    uploadedAt: Date | string | null,
+  ) => void;
 };
 
-const mockData: Complaint[] = [
-  {
-    id: '1',
-    title: 'درخواست بررسی مرز قطعه',
-    subject: 'مشکلات مربوط به قطعه',
-    description:
-      'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی سوالات پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد.',
-    status: 'in-progress',
-    createAt: '12/8/1405',
-  },
-  {
-    id: '2',
-    title: 'پیگیری وضعیت مالکیت',
-    subject: 'اطلاعات مالکیت',
-    description: 'وضعیت مالکیت پس از بارگذاری مدارک هنوز به‌روزرسانی نشده است.',
-    status: 'pending',
-    createAt: '12/8/1405',
-  },
-  {
-    id: '3',
-    title: 'اصلاح مشخصات زمین',
-    subject: 'اطلاعات قطعه',
-    description: 'مساحت درج‌شده برای قطعه نیاز به بررسی و اصلاح دارد.',
-    status: 'resolved',
-    createAt: '12/8/1405',
-  },
-];
+function ComplaintAttachment({
+  attachment,
+  onPreview,
+}: ComplaintAttachmentProps) {
+  const { data: document, isError: documentError } = useQuery(
+    api.get('/documents/{id}', {
+      path: { id: attachment.documentId },
+    }).queryOptions,
+  );
+  const mimeType = document?.mimeType ?? attachment.mimeType;
+  const isImage = mimeType.startsWith('image/');
+  const {
+    data: file,
+    isError: fileError,
+    isLoading: fileLoading,
+  } = useQuery({
+    queryKey: ['document-file', attachment.documentId],
+    enabled: isImage,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(
+        `/api/documents/${encodeURIComponent(attachment.documentId)}/file`,
+        { signal },
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to load document file (${response.status})`);
+      }
+
+      return response.blob();
+    },
+  });
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!file) {
+      setImageUrl(null);
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    setImageUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const title = document?.title ?? attachment.title;
+  const fileName = document?.fileName ?? attachment.fileName;
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="group relative flex h-30 w-50 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-hover">
+        {imageUrl ? (
+          <>
+            <img
+              src={imageUrl}
+              alt={title}
+              className="h-full w-full object-cover"
+            />
+            <button
+              type="button"
+              onClick={() =>
+                onPreview(imageUrl, title, document?.createdAt ?? null)
+              }
+              aria-label={`نمایش ${title}`}
+              className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 transition-all duration-300 hover:bg-black/40"
+            >
+              <Eye
+                size={28}
+                className="scale-75 text-white opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100"
+              />
+            </button>
+          </>
+        ) : (
+          <span className="px-2 text-center text-sm text-text">
+            {documentError
+              ? 'دریافت پیوست ناموفق بود'
+              : fileError
+                ? 'بارگذاری تصویر ناموفق بود'
+                : fileLoading
+                  ? 'در حال بارگذاری تصویر...'
+                  : fileName}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-col justify-start gap-3">
+        <h3 className="font-semibold text-xl">{title}</h3>
+        {!isImage && <p className="text-sm text-text">{fileName}</p>}
+      </div>
+    </div>
+  );
+}
+
+const subject = new Map([
+  ['TECHNICAL_SUPPORT', 'پشتیبانی فنی'],
+  ['PARCEL_ISSUE', 'مشکل مربوط به قطعه'],
+  ['DOCUMENT_ISSUE', 'مشکل مربوط به مدارک'],
+  ['OTHER', 'سایر'],
+]);
 
 export default function ComplaintsDetails({ id }: { id: string }) {
-  const data = mockData.find((d) => d.id === id);
-
   const { data: infoMe } = useQuery(api.get('/auth/me').queryOptions);
+  const {data: ticket } = useQuery(api.get('/tickets/{id}' , {path: {id}}).queryOptions);
+  const [selectedDocument, setSelectedDocument] = useState<{
+    src: string;
+    title: string;
+    uploadedAt: Date | string | null;
+  } | null>(null);
+  const { data } = useQuery(
+    api.get('/tickets/{id}/messages', { path: { id } }).queryOptions,
+  );
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const [openDetailsDocument, setOpenDetailsDocument] = useState(false);
-
-  const openDetailsDocumentHandler = () => {
-    setOpenDetailsDocument(true);
-  }
+  useEffect(() => {
+    if (data) messagesEndRef.current?.scrollIntoView({ block: 'end' });
+  }, [data?.items.length]);
 
   return (
     <motion.div
@@ -67,91 +144,79 @@ export default function ComplaintsDetails({ id }: { id: string }) {
       className="w-full flex flex-col gap-7"
     >
       <div className="flex flex-col gap-3">
-        <h2 className="font-bold text-2xl">عنوان شکایت: {data?.title}</h2>
-        <p>موضوع: {data?.subject}</p>
+        <h2 className="font-bold text-2xl">عنوان شکایت: {ticket?.title}</h2>
+        <p>موضوع: {subject.get(ticket?.subject ?? '')}</p>
       </div>
       <div className="flex flex-col gap-5 pb-25">
-        <div className="box-r-chat max-w-250 bg-surface md:px-10 px-5 md:py-6 py-3 mr-5 rounded-xl rounded-br-none">
+        {data?.items.map((data) => (
+          data.fromOwner ?
+          <div key={data.id} className="box-r-chat max-w-250 bg-surface md:px-10 px-5 md:py-6 py-3 mr-5 rounded-xl rounded-br-none">
+            <p className="lg:text-xl text-lg font-bold mb-3 text-action-info dark:text-action-primary">
+              مالک: {infoMe?.username}
+            </p>
+            <p className="font-normal text-text lg:text-lg text-sm text-justify">
+              {data?.content}
+            </p>
+            {data.attachments.length > 0 && (
+              <div className="mt-5 flex flex-wrap items-center gap-3 overflow-y-hidden">
+                {data.attachments.map((attachment) => (
+                  <ComplaintAttachment
+                    key={attachment.documentId}
+                    attachment={attachment}
+                    onPreview={(src, title, uploadedAt) =>
+                      setSelectedDocument({ src, title, uploadedAt })
+                    }
+                  />
+                ))}
+              </div>
+            )}
+            <div className="border-t border-border pt-5 mt-5 flex justify-end">
+              <p className="text-xs text-white">{new Intl.DateTimeFormat('fa-IR', {timeStyle: 'medium', dateStyle: 'medium'}).format(new Date(data.createdAt))}</p>
+            </div>
+          </div>
+          :
+          <div key={data.id} className="box-l-chat max-w-250 bg-surface-hover md:px-10 px-5 md:py-6 py-3 ml-5 mr-auto rounded-xl rounded-bl-none">
           <p className="lg:text-xl text-lg font-bold mb-3 text-action-info dark:text-action-primary">
-            مالک: {infoMe?.username}
+            کارشناس تعاونی
           </p>
           <p className="font-normal text-text lg:text-lg text-sm text-justify">
-            {data?.description}
+            {faNum(data?.content)}
           </p>
-          <div className="flex items-center gap-3 mt-5 overflow-y-hidden">
-            <div className="relative w-50 h-30 shrink-0 group cursor-pointer overflow-hidden rounded-xl">
-              <img
-                src="/login-back.png"
-                alt="سند مالکیت"
-                className="w-full h-full object-cover"
-              />
-              <button
-              onClick={openDetailsDocumentHandler}
-              className="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/0 transition-all duration-300 group-hover:bg-black/40">
-                <Eye
-                  size={28}
-                  className="text-white opacity-0 scale-75 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100"
+          {data.attachments.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-3 overflow-y-hidden">
+              {data.attachments.map((attachment) => (
+                <ComplaintAttachment
+                  key={attachment.documentId}
+                  attachment={attachment}
+                  onPreview={(src, title, uploadedAt) =>
+                    setSelectedDocument({ src, title, uploadedAt })
+                  }
                 />
-              </button>
+              ))}
             </div>
-
-            <div className="flex flex-col gap-3 justify-start">
-              <h3 className="font-semibold text-xl">سند مالکیت زمین های طرق</h3>
-              <p className='line-clamp-1'>
-                لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده،
-              </p>
-            </div>
-          </div>
-          <div className="border-t border-border pt-3 mt-3 flex justify-between">
-            <p className="text-xs text-white">موضوع: {data?.subject}</p>
-            <p className="text-xs text-white">{data?.createAt}</p>
+          )}
+          <div className="border-t border-black pt-3 mt-3 flex justify-start">
+            <p className="text-xs text-text">{new Intl.DateTimeFormat('fa-IR', {timeStyle: 'medium', dateStyle: 'medium'}).format(new Date(data.createdAt))}</p>
           </div>
         </div>
-        <div className="box-l-chat max-w-250 bg-surface-hover md:px-10 px-5 md:py-6 py-3 ml-5 mr-auto rounded-xl rounded-bl-none">
-          <p className="lg:text-xl text-lg font-bold mb-3 text-action-info dark:text-action-primary">
-            کارشناس تعاونی
-          </p>
-          <p className="font-normal text-text lg:text-lg text-sm text-justify">
-            {data?.description}
-          </p>
-          <div className="border-t border-black pt-3 mt-3 flex justify-between">
-            <p className="text-xs text-text">پاسخ به: {data?.title}</p>
-            <p className="text-xs text-text">{data?.createAt}</p>
-          </div>
-        </div>
-        <div className="box-r-chat max-w-250 bg-surface md:px-10 px-5 md:py-6 py-3 mr-5 rounded-xl rounded-br-none">
-          <p className="lg:text-xl text-lg font-bold mb-3 text-action-info dark:text-action-primary">
-            مالک: {infoMe?.username}
-          </p>
-          <p className="font-normal text-text lg:text-lg text-sm text-justify">
-            {data?.description}
-          </p>
-          <div className="border-t border-border pt-3 mt-3 flex justify-between">
-            <p className="text-xs text-white">موضوع: {data?.subject}</p>
-            <p className="text-xs text-white">{data?.createAt}</p>
-          </div>
-        </div>
-        <div className="box-l-chat max-w-250 bg-surface-hover md:px-10 px-5 md:py-6 py-3 ml-5 mr-auto rounded-xl rounded-bl-none">
-          <p className="lg:text-xl text-lg font-bold mb-3 text-action-info dark:text-action-primary">
-            کارشناس تعاونی
-          </p>
-          <p className="font-normal text-text lg:text-lg text-sm text-justify">
-            {data?.description}
-          </p>
-          <div className="border-t border-black pt-3 mt-3 flex justify-between">
-            <p className="text-xs text-text">پاسخ به: {data?.title}</p>
-            <p className="text-xs text-text">{data?.createAt}</p>
-          </div>
-        </div>
+        ))}
+        <div ref={messagesEndRef} className='scroll-mb-30' />
       </div>
       <Dialog
-        open={openDetailsDocument}
+        open={Boolean(selectedDocument)}
         onOpenChange={(open) => {
-            setOpenDetailsDocument(open)
+          if (!open) setSelectedDocument(null);
         }}
-        >
-            <ComplaintsDetailsDocuments/>
-        </Dialog>
+      >
+        {selectedDocument && (
+          <ComplaintsDetailsDocuments
+            src={selectedDocument.src}
+            title={selectedDocument.title}
+            nameSender={infoMe?.username ?? ''}
+            uploadedAt={selectedDocument.uploadedAt}
+          />
+        )}
+      </Dialog>
     </motion.div>
   );
 }
