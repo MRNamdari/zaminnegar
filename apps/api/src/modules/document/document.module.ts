@@ -29,8 +29,8 @@ import { DocumentWorkflowService } from './services/document-workflow.service';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         baseUrl: config.getOrThrow<string>('FILE_SERVER_URL'),
-        token: config.getOrThrow<string>('FILE_SERVER_TOKEN'),
-        defaultSystemName: config.getOrThrow<string>('FILE_SERVER_SYSTEM_NAME'),
+        token: config.get<string>('FILE_SERVER_TOKEN',''),
+        defaultSystemName: config.get<string>('FILE_SERVER_SYSTEM_NAME','test'),
       }),
     }),
   ],

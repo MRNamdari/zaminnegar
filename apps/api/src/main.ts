@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import fastifyCookie from '@fastify/cookie';
+import fastifyMultipart from '@fastify/multipart';
 import { ValidationPipe } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import {
@@ -40,6 +41,7 @@ async function bootstrap(): Promise<void> {
   // Provides `reply.setCookie` / `reply.clearCookie` for the session cookie. Reading it stays manual
   // (SessionCookieService), and no signing secret is configured: the session token is an opaque database lookup key.
   await app.register(fastifyCookie);
+  await app.register(fastifyMultipart);
 
   // `transform` is required: it applies the pagination defaults and turns page/limit into numbers.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
