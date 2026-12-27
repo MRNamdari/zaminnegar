@@ -7,61 +7,44 @@ import {
   type BasicTableFeatures,
 } from '../../dashboard/table/Table';
 import Link from 'next/link';
-
-type ComplaintStatus = 'pending' | 'in-progress' | 'resolved';
-
-type Complaint = {
-  id: number;
-  title: string;
-  subject: string;
-  description: string;
-  status: ComplaintStatus;
-};
-
-const mockData: Complaint[] = [
-  {
-    id: 1,
-    title: 'درخواست بررسی مرز قطعه',
-    subject: 'مشکلات مربوط به قطعه',
-    description: 'مرز ثبت‌شده با محدوده واقعی قطعه مطابقت ندارد.',
-    status: 'in-progress',
-  },
-  {
-    id: 2,
-    title: 'پیگیری وضعیت مالکیت',
-    subject: 'اطلاعات مالکیت',
-    description: 'وضعیت مالکیت پس از بارگذاری مدارک هنوز به‌روزرسانی نشده است.',
-    status: 'pending',
-  },
-  {
-    id: 3,
-    title: 'اصلاح مشخصات زمین',
-    subject: 'اطلاعات قطعه',
-    description: 'مساحت درج‌شده برای قطعه نیاز به بررسی و اصلاح دارد.',
-    status: 'resolved',
-  },
-];
+import type { TicketResponseDto, TicketStatus } from '@zaminnegar/api-client';
 
 const statusConfig: Record<
-  ComplaintStatus,
+  TicketStatus,
   { label: string; className: string }
 > = {
-  pending: {
+  OPEN: {
     label: 'در انتظار بررسی',
     className: 'bg-map-orange/20 text-map-orange',
   },
-  'in-progress': {
+  IN_PROGRESS: {
     label: 'در حال بررسی',
     className: 'bg-blue-500/10 text-blue-600',
   },
-  resolved: {
+  WAITING_FOR_OWNER: {
+    label: 'در انتظار پاسخ شما',
+    className: 'bg-map-orange/20 text-map-orange',
+  },
+  RESOLVED: {
     label: 'رسیدگی‌شده',
     className: 'bg-map-green/20 text-map-green',
   },
+  CLOSED: {
+    label: 'بسته‌شده',
+    className: 'bg-surface-muted text-text/70',
+  },
 };
 
-export default function ComplaintsTable() {
-  const columns: ColumnDef<BasicTableFeatures, Complaint>[] = [
+const map = new Map([
+  ['TECHNICAL_SUPPORT', 'پشتیبانی فنی'],
+  ['PARCEL_ISSUE', 'مشکل مربوط به قطعه'],
+  ['DOCUMENT_ISSUE', 'مشکل مربوط به مدارک'],
+  ['OTHER', 'سایر'],
+]);
+
+export default function ComplaintsTable({data} : {data: TicketResponseDto[]}) {
+
+  const columns: ColumnDef<BasicTableFeatures, TicketResponseDto>[] = [
     {
       accessorKey: 'title',
       header: 'عنوان شکایت',
@@ -77,13 +60,19 @@ export default function ComplaintsTable() {
     {
       accessorKey: 'subject',
       header: 'موضوع شکایت',
+      cell: ({getValue}) => (
+        <span>
+          {map.get(getValue<TicketResponseDto['subject']>()) ??
+            getValue<TicketResponseDto['subject']>()}
+        </span>
+      )
     },
     {
-      accessorKey: 'description',
-      header: 'توضیحات',
-      cell: ({ getValue }) => (
-        <span className="block max-w-md truncate" title={getValue<string>()}>
-          {getValue<string>()}
+      accessorKey: 'parcelName',
+      header: 'قطعه',
+      cell: ({ row }) => (
+        <span className="block max-w-md truncate">
+          {row.original.parcelName}
         </span>
       ),
     },
@@ -91,7 +80,7 @@ export default function ComplaintsTable() {
       accessorKey: 'status',
       header: 'وضعیت',
       cell: ({ getValue }) => {
-        const status = statusConfig[getValue<ComplaintStatus>()];
+        const status = statusConfig[getValue<TicketStatus>()];
 
         return (
           <span
@@ -107,7 +96,7 @@ export default function ComplaintsTable() {
   const table = useTable({
     features: BASIC_TABLE_FEATURES,
     columns,
-    data: mockData,
+    data: data,
     getRowId: (complaint) => String(complaint.id),
   });
 

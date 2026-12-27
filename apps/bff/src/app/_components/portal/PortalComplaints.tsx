@@ -6,12 +6,18 @@ import ComplaintsTable from './complaints/ComplaintsTable';
 import { Dialog } from '../Dialog';
 import ComplaintsCreateForm from './complaints/ComplaintsCreateForm';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/app/_lib/api.client';
 
 export default function PortalComplaints() {
   const [complaintFormOpen, setComplaintFromOpen] = useState(false);
   const openComplaintFromHandler = () => {
     setComplaintFromOpen(true);
   }
+
+  const {data:tickets, isLoading: ticketLoading, isError: ticketError} = useQuery(api.get('/tickets').queryOptions);
+
+  console.log(tickets)
 
   return (
     <motion.div
@@ -32,7 +38,17 @@ export default function PortalComplaints() {
           <span className="font-normal">ثبت درخواست</span>
         </button>
       </div>
-      <ComplaintsTable />
+      {
+        ticketLoading ?
+        <div className='flex items-center justify-center text-lg font-normal'>
+          در حال بارگذاری...
+        </div>
+        : ticketError ?
+        <div className='flex items-center justify-center text-lg font-normal'>
+          بارگذاری با خطا مواجه شد!
+        </div>
+        : <ComplaintsTable data={tickets?.items ?? []} />
+      }
 
       <Dialog
       open={complaintFormOpen}
