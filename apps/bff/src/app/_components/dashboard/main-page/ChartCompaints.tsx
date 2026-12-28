@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { api } from '@/app/_lib/api.client';
 
 import {
   Chart as ChartJS,
@@ -14,6 +15,7 @@ import {
 } from 'chart.js';
 
 import { Bar } from 'react-chartjs-2';
+import { useQuery } from '@tanstack/react-query';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -25,13 +27,88 @@ const labels = [
   'مرداد',
   'شهریور',
   'مهر',
+  'آبان',
+  'آذر',
+  'دی',
+  'بهمن',
+  'اسفند',
 ];
 
-const values = [42, 55, 30, 50, 40, 20, 35];
+const ticketsPerPage = 100;
+const persianDateFormatter = new Intl.DateTimeFormat(
+  'en-US-u-ca-persian-nu-latn',
+  {
+    month: 'numeric',
+    year: 'numeric',
+    timeZone: 'Asia/Tehran',
+  },
+);
+
+function getPersianMonthAndYear(dateValue: Date | string) {
+  const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const parts = persianDateFormatter.formatToParts(date);
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const year = Number(parts.find((part) => part.type === 'year')?.value);
+
+  if (
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    !Number.isInteger(year)
+  ) {
+    return null;
+  }
+
+  return { month, year };
+}
+
+async function fetchMonthlyComplaintCounts(year: number) {
+  const counts = labels.map(() => 0);
+  let page = 1;
+
+  while (true) {
+    const result = await api.client.get('/tickets', {
+      query: { page, limit: ticketsPerPage },
+    });
+
+    for (const ticket of result.items) {
+      const date = getPersianMonthAndYear(String(ticket.createdAt));
+      if (!date) {
+        throw new Error('Ticket response contains an invalid creation date');
+      }
+      if (date.year === year) counts[date.month - 1] += 1;
+    }
+
+    if (
+      result.items.length === 0 ||
+      result.page * result.limit >= result.total
+    ) {
+      return counts;
+    }
+
+    page += 1;
+  }
+}
 
 export default function ChartCompaints() {
   const [isDark, setIsDark] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const currentPersianYear = getPersianMonthAndYear(new Date())?.year;
+  const complaintsQuery = useQuery({
+    queryKey: [
+      ...api.get('/tickets').queryOptions.queryKey,
+      'monthly-complaint-counts',
+      currentPersianYear,
+    ],
+    queryFn: () => {
+      if (currentPersianYear === undefined) {
+        throw new Error('Could not determine the current Persian year');
+      }
+      return fetchMonthlyComplaintCounts(currentPersianYear);
+    },
+  });
 
   useEffect(() => {
     const updateTheme = () => {
@@ -52,27 +129,26 @@ export default function ChartCompaints() {
   const textColor = isDark ? '#ffffff' : '#000000';
   const gridColor = isDark ? '#292929' : '#e9ebe5';
 
-  const data = {
-    labels,
-    datasets: [
-      {
-        label: 'تعداد شکایات',
-        data: values,
-
-        backgroundColor: labels.map((_, index) =>
-          index % 2 === 0 ? '#bcff40' : isDark ? '#ffffff' : '#000000',
-        ),
-
-        hoverBackgroundColor: labels.map((_, index) =>
-          index % 2 === 0 ? '#d2ff80' : isDark ? '#d9d9d9' : '#333333',
-        ),
-
-        borderRadius: 16,
-        borderSkipped: false,
-        barThickness: 50,
-      },
-    ],
-  };
+  const data = complaintsQuery.data
+    ? {
+        labels,
+        datasets: [
+          {
+            label: 'تعداد شکایات',
+            data: complaintsQuery.data,
+            backgroundColor: labels.map((_, index) =>
+              index % 2 === 0 ? '#bcff40' : isDark ? '#ffffff' : '#000000',
+            ),
+            hoverBackgroundColor: labels.map((_, index) =>
+              index % 2 === 0 ? '#d2ff80' : isDark ? '#d9d9d9' : '#333333',
+            ),
+            borderRadius: 16,
+            borderSkipped: false,
+            barThickness: 40,
+          },
+        ],
+      }
+    : null;
 
   const options = {
     responsive: true,
@@ -151,7 +227,21 @@ export default function ChartCompaints() {
         ease: 'easeOut',
       }}
     >
-      <Bar data={data} options={options} />
+      {complaintsQuery.isLoading ? (
+        <p dir="rtl" className="flex h-full items-center justify-center">
+          در حال دریافت آمار شکایت‌ها...
+        </p>
+      ) : complaintsQuery.isError || !data ? (
+        <p
+          dir="rtl"
+          role="alert"
+          className="flex h-full items-center justify-center"
+        >
+          دریافت آمار شکایت‌ها ناموفق بود.
+        </p>
+      ) : (
+        <Bar data={data} options={options} />
+      )}
     </motion.div>
   );
 }
