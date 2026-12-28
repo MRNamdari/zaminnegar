@@ -55,7 +55,7 @@ export function ProjectInformation() {
                   مساحت کل اراضی
                 </h4>
                 <div className="text-2xl font-bold flex gap-3">
-                  هکتار <span>{toPersianNumber(totalArea)}</span>
+                  هکتار <span>{toPersianNumber(totalArea/10000)}</span>
                 </div>
               </div>
               <div className="p-2 bg-black-fixed text-white rounded-full w-17 h-17 flex items-center justify-center">
