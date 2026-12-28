@@ -29,3 +29,29 @@ export const itemVariants: Variants = {
   }
 };
 
+export const landingContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      delayChildren: stagger(0.12),
+    },
+  },
+} satisfies Variants;
+
+export const landingItemVariants = {
+  hidden: {
+    scale: 0.95,
+    opacity: 0,
+  },
+  visible: {
+    scale: 1,
+    opacity: 1,
+    transition: {
+      type: 'spring',
+      damping: 20,
+      stiffness: 300,
+      duration: 0.3,
+    },
+  },
+} satisfies Variants;
+
