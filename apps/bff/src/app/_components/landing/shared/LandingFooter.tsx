@@ -1,5 +1,5 @@
+'use client';
 import { useId, type FC } from 'react';
-import Link from 'next/link';
 import { Map } from 'lucide-react';
 
 const footerLinks = [
@@ -60,15 +60,18 @@ const LandingFooter: FC = () => {
         <div className="mx-auto max-w-7xl px-5 pb-7 pt-28 sm:px-8 lg:px-12 lg:pt-36">
           <div className="grid gap-10 border-b border-white/15 pb-10 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
-              <Link
-                href="#home"
+              <button
+                type="button"
+                onClick={() =>
+                  document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                }
                 className="inline-flex items-center gap-3 text-2xl font-black"
               >
                 <span className="flex size-11 items-center justify-center rounded-xl bg-[#baff38] text-[#0d3425]">
                   <Map size={25} />
                 </span>
                 زمین‌نگار
-              </Link>
+              </button>
               <p className="mt-4 max-w-md text-sm leading-7 text-white/65">
                 سامانه هوشمند مدیریت اراضی کشاورزی؛ برای ارتباط بهتر میان زمین،
                 داده و تصمیم.
@@ -79,13 +82,16 @@ const LandingFooter: FC = () => {
               className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75"
             >
               {footerLinks.map(([label, href]) => (
-                <Link
+                <button
                   key={href}
-                  href={href}
+                  type="button"
+                  onClick={() =>
+                    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  }
                   className="transition hover:text-lime-300"
                 >
                   {label}
-                </Link>
+                </button>
               ))}
             </nav>
           </div>
