@@ -21,7 +21,7 @@ export function PendingDocuments() {
       </h2>
       <div className="flex flex-col items-end gap-2 mt-5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2">
         {mockData.map((document) => (
-          <div className="flex flex-row-reverse items-center justify-between rounded-2xl bg-surface p-3 w-full cursor-pointer transition duration-300 hover:scale-101">
+          <div key={document.title} className="flex flex-row-reverse items-center justify-between rounded-2xl bg-surface p-3 w-full cursor-pointer transition duration-300 hover:scale-101">
             <div className="flex items-center flex-row-reverse gap-4">
               <div className="w-14 h-14 bg-black flex items-center justify-center rounded-full">
                 <FileText className="stroke-action-primary" />
