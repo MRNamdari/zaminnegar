@@ -90,8 +90,7 @@ export default function ThemeToggle({
       aria-label={isDark ? 'فعال‌سازی حالت روشن' : 'فعال‌سازی حالت تاریک'}
       aria-pressed={isDark}
       title={isDark ? 'حالت روشن' : 'حالت تاریک'}
-      className={`p-4 rounded-lg
-    bg-background
+      className={`p-4 rounded-full
     text-text
     font-medium
     transition duration-300
@@ -99,6 +98,7 @@ export default function ThemeToggle({
     disabled:bg-action-primary/50
     disabled:cursor-not-allowed
     inline-flex items-center justify-center gap-2
+    neu neu-depth-xs neu-surface-surface neu-interactive
     ${className}
   `}
     >

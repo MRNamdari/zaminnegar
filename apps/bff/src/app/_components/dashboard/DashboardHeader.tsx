@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
@@ -338,14 +338,14 @@ export default function DashboardHeader() {
 
   return (
     <div className="px-4 py-6 w-full flex items-center justify-between">
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-3">
         <div ref={profileMenuRef} className="relative">
           <button
             type="button"
             aria-haspopup="menu"
             aria-expanded={isProfileMenuOpen}
             onClick={() => setIsProfileMenuOpen((open) => !open)}
-            className="bg-background flex items-center cursor-pointer gap-2 rounded-2xl p-4"
+            className="neu neu-depth-xs neu-surface-surface neu-interactive flex items-center cursor-pointer gap-2 rounded-full p-4"
           >
             <UserRound size={20} />
             <span className="font-medium text-sm hidden sm:block">
@@ -371,7 +371,7 @@ export default function DashboardHeader() {
                 animate="visible"
                 exit="exit"
                 style={{ transformOrigin: 'top left' }}
-                className="absolute left-0 top-full z-50 mt-2 min-w-52 overflow-hidden rounded-xl border border-border bg-background p-1.5 shadow-xl"
+                className="bg-background absolute left-0 top-full z-50 mt-2 min-w-52 overflow-hidden rounded-xl border border-border  p-1.5 shadow-xl"
               >
                 {[
                   {
@@ -422,10 +422,9 @@ export default function DashboardHeader() {
           </AnimatePresence>
         </div>
 
-        <button>
-          <div className="bg-background flex items-center cursor-pointer rounded-xl justify-center p-4 relative">
+        <button className="neu neu-depth-xs neu-surface-surface neu-interactive rounded-full">
+          <div className=" flex items-center cursor-pointer rounded-full justify-center p-4 relative">
             <Bell size={20} />
-            <span className="w-3 h-3 bg-background-contrast absolute rounded-full top-0 right-0"></span>
           </div>
         </button>
 

@@ -39,7 +39,7 @@ export function NumberField({
           {required && <span className="text-red-400">*</span>}
         </label>
       )}
-      <div className={shadow ? 'neu neu-depth-sm neu-interactive neu-light-top neu-raised':''}>
+      <div className={shadow ? 'neu neu-depth-sm neu-interactive neu-light-top neu-raised rounded-full':''}>
         <input
           type="number"
           required={required}

@@ -40,14 +40,15 @@ export default function OwnerCreateDialog() {
     }
 
     try {
-      if (!result.value.data?.id && shares.length > 0) {
+      const {data} = result.value;
+      if (!data) {
         throw new Error('شناسه مالک ایجادشده از سرور دریافت نشد.');
       }
 
       for (const share of shares) {
         await api.client.post('/parcels/{id}/owners', {
           path: { id: share.parcelId },
-          body: { ownerId: result.value.data.id, sharePct: share.sharePct },
+          body: { ownerId: data.id, sharePct: share.sharePct },
         });
       }
     } catch (error) {
@@ -89,7 +90,7 @@ export default function OwnerCreateDialog() {
           setCreateStep(0);
           setIsCreateDialogOpen(true);
         }}
-        className="cursor-pointer p-4 rounded-full bg-action-primary fixed left-4 bottom-15 shadow-lg shadow-action-primary-hover/20"
+        className="neu neu-interactive neu-light-top neu-depth-sm not-dark:neu-shadow-dark-lime-200 dark:neu-shadow-light-lime-600 p-4 rounded-full neu-surface-action-primary fixed left-4 bottom-15"
       >
         <Plus className="text-black-fixed" />
       </button>

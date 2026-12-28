@@ -24,7 +24,7 @@ export default function Search({ initialValue = '', onSearch }: SearchProps) {
   });
 
   return (
-    <div dir="rtl" className="flex items-center bg-background p-4 rounded-2xl">
+    <div dir="rtl" className="flex items-top p-4">
       <motion.form
         initial={{
           opacity: 0,

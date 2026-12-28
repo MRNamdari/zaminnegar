@@ -80,10 +80,10 @@ export function Table<TData extends RowData>({
   const columns = table.getVisibleLeafColumns();
 
   return (
-    <div className="w-full space-y-4">
-      <div className="overflow-x-auto rounded-xl bg-background p-4">
+    <div className="w-full space-y-4 pb-15">
+      <div className="neu neu-inset neu-depth-[1px] neu-light-top neu-surface-background overflow-x-auto rounded-xl p-4">
         <table dir="rtl" className="w-full text-left font-normal">
-          <thead>
+          <thead className='select-none'>
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => (
@@ -128,7 +128,7 @@ export function Table<TData extends RowData>({
                 </td>
               </tr>
             ) : (
-              rows.map((row, index) => (
+              rows.map((row) => (
                 <motion.tr
                   variants={itemVariants}
                   key={row.id}

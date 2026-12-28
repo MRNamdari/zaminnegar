@@ -53,7 +53,7 @@ export default function SubmitButton({
             isSubmitting ||
             isLoading
           }
-          className="w-full p-4 rounded-lg bg-action-primary font-medium neu neu-light-top neu-depth-xs neu-raised neu-shadow-dark-lime-400 neu-interactive text-dark disabled:bg-action-primary/50 disabled:neu-flat disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full p-4 rounded-full bg-action-primary font-medium neu neu-light-top neu-depth-xs neu-raised not-dark:neu-shadow-dark-lime-200 dark:neu-shadow-light-lime-600 neu-interactive text-dark disabled:bg-action-primary/50 disabled:neu-flat disabled:cursor-not-allowed flex items-center justify-center gap-2"
           {...buttonAttributes}
           {...(otherMotionProps as Record<string, unknown>)}
           style={motionStyle as CSSProperties | undefined}

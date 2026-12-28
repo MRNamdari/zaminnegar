@@ -78,7 +78,7 @@ export default function DashboardNavigation({
                 aria-selected:neu-flat
                 aria-selected:neu-shadow-light-lime-600
                 
-                neu-light-bottom
+                neu-light-top
                 neu-flat
                 neu-depth-sm
                 

@@ -76,9 +76,9 @@
   --neu-text: #3d4659;
   --neu-focus: #4f6ef7;
   --neu-shade: #000;
-  --neu-shade-strength: 16%;
+  --neu-shade-strength: 12%;
   --neu-highlight: #fff;
-  --neu-highlight-strength: 70%;
+  --neu-highlight-strength: 100%;
   --neu-depth: 5px;
   --neu-inset-scale: 0.8;
   --neu-x: 0;
@@ -98,9 +98,9 @@
 [data-theme='dark'] {
   --neu-surface: #272b34;
   --neu-text: #d6dae4;
-  --neu-focus: #8fa4ff;
+  --neu-focus: var(--color-action-primary);
   --neu-shade-strength: 45%;
-  --neu-highlight-strength: 7%;
+  --neu-highlight-strength: 25%;
 }
 
 /* Animated levels, and per-element elevation settings that must not reach children. */
@@ -134,7 +134,7 @@
     );
 
     position: relative;
-    border-radius: 1rem;
+    /* border-radius: 1rem; */
     background-color: var(--neu-surface);
     color: var(--neu-text);
 

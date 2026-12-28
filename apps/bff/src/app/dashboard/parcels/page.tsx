@@ -29,15 +29,15 @@ export default async function Page({
     <div className="p-4 space-y-4 pb-20">
       <ParcelsTable {...tableParams} permission={permissions} />
 
-      {permissions.create &&
-      <Link
-        title="افزودن قطعه"
-        href={'/dashboard/map?create=parcel'}
-        className="cursor-pointer p-4 rounded-full bg-action-primary fixed left-4 bottom-15 shadow-lg shadow-action-primary-hover/20"
-      >
-        <Plus className="text-black-fixed" />
-      </Link>
-      }
+      {permissions.create && (
+        <Link
+          title="افزودن قطعه"
+          href={'/dashboard/map?create=parcel'}
+          className="neu neu-interactive neu-light-top neu-depth-sm not-dark:neu-shadow-dark-lime-200 dark:neu-shadow-light-lime-600 p-4 rounded-full neu-surface-action-primary fixed left-4 bottom-15"
+        >
+          <Plus className="text-black-fixed" />
+        </Link>
+      )}
     </div>
   );
 }

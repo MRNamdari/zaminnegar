@@ -32,19 +32,23 @@ export default async function LoginPage() {
         screenReaderText="در حال ورود به نقشه، لطفاً منتظر بمانید"
       />
       <figure className="min-h-screen w-full bg-cover bg-bottom bg-no-repeat grid">
-        <LoginContainer>
+        <LoginContainer className='place-self-end'>
           <LoginForm />
         </LoginContainer>
         <Image
           src={LightModeBackground}
-          alt="Login background image"
+          alt="Golden Sunrise Over Verdant Valley"
+          placeholder="blur"
+          sizes="100vw"
           fill
           className="object-cover opacity-100 -z-2 block dark:hidden"
           fetchPriority="low"
         />
         <Image
           src={DarkModeBackground}
-          alt="Login background image"
+          alt="Luminous Full Moon Over Misty Village"
+          placeholder="blur"
+          sizes="100vw"
           fill
           className="object-cover opacity-100 -z-2 hidden dark:block"
           fetchPriority="low"

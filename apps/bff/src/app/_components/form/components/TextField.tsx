@@ -37,7 +37,7 @@ export function TextField({
         </label>
       )}
       <div 
-        className='neu neu-depth-xs neu-light-top neu-raised neu-interactive' 
+        className='neu neu-depth-xs neu-light-top neu-raised neu-interactive rounded-full' 
       >
         <input
           id={id}
@@ -47,7 +47,7 @@ export function TextField({
           onBlur={field.handleBlur}
           onChange={(e) => field.handleChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full px-2.5 py-4 text-text font-medium rounded-lg bg-surface outline-none ${className ?? ''}`}
+          className={`w-full px-2.5 py-4 rounded-full text-text font-medium bg-surface outline-none ${className ?? ''}`}
           {...inputAttributes}
         />
       </div>
