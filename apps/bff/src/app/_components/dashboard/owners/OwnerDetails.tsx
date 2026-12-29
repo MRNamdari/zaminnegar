@@ -419,7 +419,7 @@ function GeneralInfo({ data, ownerships }: GeneralInfoProps) {
             className="col-start-1 row-start-2"
             label="شماره تلفن دوم"
             icon={<Phone />}
-            value={faNum(data.phone)}
+            value={faNum(data.secondPhoneNumber)}
           />
 
           {/* Name and Status */}
