@@ -5,6 +5,7 @@ import {
   LayoutPanelLeft,
   LayoutPanelTop,
   ListChevronsDownUp,
+  TextAlignEnd,
   TextInitial,
   VectorPolygon,
   VectorPolygonIcon,
@@ -174,10 +175,10 @@ function GeneralInfo({ data }: { data: RegionDetailResponseDto }) {
           <p>اطلاعات شناسایی و محدوده این منطقه</p>
         </div>
 
-        <div className="grid grid-cols-3 grid-rows-2 gap-4">
+        <div className="grid grid-cols-4 grid-rows-2 gap-4">
           <motion.div
             variants={itemVariants}
-            className="col-span-3 p-4 rounded-xl bg-surface col-start-1 row-start-1 flex flex-col justify-between font-normal"
+            className="col-span-4 p-4 rounded-xl bg-surface col-start-1 row-start-1 flex flex-col justify-between font-normal"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">کد منطقه</span>
@@ -238,7 +239,7 @@ function GeneralInfo({ data }: { data: RegionDetailResponseDto }) {
 
           <motion.div
             variants={itemVariants}
-            className="col-start-1 col-span-full p-4 rounded-xl bg-surface row-start-3 text-right"
+            className="col-start-4 col-span-full p-4 rounded-xl bg-surface row-start-2 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">تعداد قطعه ها</span>
@@ -248,6 +249,20 @@ function GeneralInfo({ data }: { data: RegionDetailResponseDto }) {
             <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl text-right w-full">
               <span>قطعه</span>
               {faNum(data.parcels.length)}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-start-1 col-span-full p-4 rounded-xl bg-surface row-start-3 text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">توضیحات</span>
+              <TextAlignEnd />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-semibold text-md text-right w-full">
+              {data.description}
             </strong>
           </motion.div>
         </div>

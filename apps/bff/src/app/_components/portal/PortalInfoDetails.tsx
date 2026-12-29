@@ -6,6 +6,7 @@ import {
   Info,
   Mail,
   Phone,
+  TextAlignEnd,
   TextInitial,
   UserRound,
   UserRoundPen,
@@ -225,7 +226,7 @@ export default function PortalInfoDetails({
 
           <motion.div
             variants={itemVariants}
-            className="col-start-1 row-start-10 xl:col-start-1 xl:row-start-4 lg:col-start-2 lg:row-start-6 p-4 rounded-xl bg-surface text-right"
+            className="col-start-1 row-start-10 xl:col-start-1 xl:row-start-4 lg:col-span-full lg:row-start-6 p-4 rounded-xl bg-surface text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">وضعیت</span>
@@ -240,6 +241,22 @@ export default function PortalInfoDetails({
             }`}
             >
               {statusMap.get(owner.status)}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-span-full row-start-11 xl:col-span-full xl:row-start-5 lg:col-span-full lg:row-start-7 p-4 rounded-xl bg-surface text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">توضیحات</span>
+              <TextAlignEnd  />
+            </div>
+
+            <strong
+            className='mt-5 flex items-center justify-end gap-2 font-semibold text-base xl:text-md'
+            >
+              {owner.notes}
             </strong>
           </motion.div>
         </div>

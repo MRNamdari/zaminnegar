@@ -5,6 +5,7 @@ import {
   LayoutPanelTop,
   ListChevronsDownUp,
   LucideVectorPolygon,
+  TextAlignEnd,
   TextInitial,
 } from 'lucide-react';
 import { EditFeatureButton } from '../feature-details/EditFeatureButton';
@@ -176,7 +177,7 @@ function GeneralInfo({ data }: { data: BlockDetailResponseDto }) {
 
           <motion.div
             variants={itemVariants}
-            className="col-start-2 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-3 p-4 rounded-xl bg-surface row-start-2 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">نام بلوک</span>
@@ -196,7 +197,7 @@ function GeneralInfo({ data }: { data: BlockDetailResponseDto }) {
 
           <motion.div
             variants={itemVariants}
-            className="col-start-3 p-4 rounded-xl bg-surface row-start-2 text-right"
+            className="col-start-2 p-4 rounded-xl bg-surface row-start-2 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">منطقه</span>
@@ -220,6 +221,20 @@ function GeneralInfo({ data }: { data: BlockDetailResponseDto }) {
             <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl text-right w-full">
               <span>قطعه</span>
               {faNum(data.parcels.length)}
+            </strong>
+          </motion.div>
+
+          <motion.div
+            variants={itemVariants}
+            className="col-span-full p-4 rounded-xl bg-surface row-start-3 text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">توضیحات</span>
+              <TextAlignEnd />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-semibold text-md text-right w-full">
+              {data.description}
             </strong>
           </motion.div>
         </div>

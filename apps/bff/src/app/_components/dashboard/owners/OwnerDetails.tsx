@@ -11,6 +11,7 @@ import {
   LayoutPanelLeft,
   Mail,
   Phone,
+  TextAlignEnd,
   TextInitial,
   UserRound,
   VectorPolygon,
@@ -324,8 +325,6 @@ interface GeneralInfoProps {
 
 function GeneralInfo({ data, ownerships }: GeneralInfoProps) {
   const totalParcels = ownerships.length;
-  const visibleParcels = ownerships.slice(0, 3);
-  const hasMoreParcels = totalParcels > 4;
 
   return (
     <motion.div
@@ -350,19 +349,9 @@ function GeneralInfo({ data, ownerships }: GeneralInfoProps) {
             </span>
           </div>
 
-          <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-2">
-            {hasMoreParcels && (
-              <button
-                type="button"
-                className="col-span-1 col-start-1 row-start-2 flex cursor-pointer items-center justify-center rounded-xl bg-coal-fixed/70 p-3 transition duration-300 hover:bg-coal-fixed"
-              >
-                <h4 dir="rtl" className="font-semibold text-action-primary">
-                  مشاهده همه...
-                </h4>
-              </button>
-            )}
+          <div className="grid h-full w-full grid-cols-2 grid-rows-3 gap-2">
 
-            {visibleParcels.map((ownership) => (
+            {ownerships.map((ownership) => (
               <OwnerParcelCard
                 key={ownership.parcel.id}
                 ownership={ownership}
@@ -472,6 +461,21 @@ function GeneralInfo({ data, ownerships }: GeneralInfoProps) {
             icon={<Mail />}
             value={data.email}
           />
+
+          {/* Descripstion */}
+
+          <motion.div
+            variants={itemVariants}
+            className='rounded-xl bg-surface p-4 text-right col-span-3 row-start-4'
+          >
+            <div className="flex place-self-end items-center gap-2 font-normal">
+              <span className="text-sm">توضیحات</span>
+              <TextAlignEnd />
+            </div>
+            <strong className="mt-5 flex items-center justify-end gap-2 text-md font-semibold">
+              {data.notes}
+            </strong>
+          </motion.div>
         </div>
       </div>
     </motion.div>
@@ -536,7 +540,7 @@ function OwnerParcelCard({
       onClick={handleClick}
       className={
         compact
-          ? 'col-span-1 flex cursor-pointer flex-col items-end justify-center gap-1 rounded-xl bg-coal-fixed/70 p-3 transition duration-300 hover:bg-coal-fixed'
+          ? 'h-fit col-span-1 flex cursor-pointer flex-col items-end justify-center gap-1 rounded-xl bg-coal-fixed/70 p-3 transition duration-300 hover:bg-coal-fixed'
           : 'flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl bg-surface p-4 transition duration-300 hover:bg-surface-hover'
       }
     >
