@@ -56,6 +56,7 @@ export const draftConfigurationPropertiesSchema = z.looseObject({
   parentId: z.string().nullable().optional(),
   description: z.string().optional(),
   status: z.enum(["active", "inactive"]).optional(),
+  manualAreaM2: z.number().nonnegative().nullable().optional(),
 });
 export type DraftConfigurationProperties = z.infer<
   typeof draftConfigurationPropertiesSchema
@@ -71,6 +72,7 @@ export const createFeatureRequestSchema = z.object({
     parentId: z.string().nullable().optional(),
     description: z.string().optional(),
     status: z.enum(["active", "inactive"]).optional(),
+    manualAreaM2: z.number().nonnegative().nullable().optional(),
   }),
 });
 export type CreateFeatureRequest = z.infer<typeof createFeatureRequestSchema>;
@@ -80,7 +82,12 @@ export const updateFeatureRequestSchema = z.object({
   /** Version the edit was based on; the backend rejects stale writes. */
   expectedVersion: z.number().int().nonnegative().optional(),
   geometry: polygonGeometrySchema,
-  properties: z.object({ name: z.string().min(1).optional() }).optional(),
+  properties: z
+    .object({
+      name: z.string().min(1).optional(),
+      manualAreaM2: z.number().nonnegative().nullable().optional(),
+    })
+    .optional(),
 });
 export type UpdateFeatureRequest = z.infer<typeof updateFeatureRequestSchema>;
 

@@ -42,6 +42,7 @@ export default function ParcelsUpdateForm({
   const [values, setValues] = useState<Partial<FeatureCreateValues>>({
     name: parcel?.name ?? '',
     status: parcel?.status ?? 'active',
+    manualAreaM2: parcel?.boundary?.manualAreaM2 ?? undefined,
   });
 
   const parcelOwnershipsQuery = api.get('/parcels/{id}/owners', {
@@ -71,9 +72,17 @@ export default function ParcelsUpdateForm({
     setValues({
       name: parcel?.name ?? '',
       status: parcel?.status ?? 'active',
+      manualAreaM2: parcel?.boundary?.manualAreaM2 ?? undefined,
     });
     onStepChange(0);
-  }, [isOpen, onStepChange, parcel?.id, parcel?.name, parcel?.status]);
+  }, [
+    isOpen,
+    onStepChange,
+    parcel?.boundary?.manualAreaM2,
+    parcel?.id,
+    parcel?.name,
+    parcel?.status,
+  ]);
 
   const handleParcelInformationSubmit: ParcelCreateFormProps['onSubmit'] = (
     nextValues,
@@ -97,7 +106,13 @@ export default function ParcelsUpdateForm({
       'ownerships' in updatedValues ? updatedValues.ownerships ?? [] : [];
 
     await onUpdate(
-      { name: updatedValues.name, status: updatedValues.status },
+      {
+        name: updatedValues.name,
+        status: updatedValues.status,
+        manualAreaM2:
+          updatedValues.manualAreaM2 ??
+          (parcel?.boundary?.manualAreaM2 != null ? null : undefined),
+      },
       ownerships,
       initialOwnerships,
     );

@@ -74,7 +74,7 @@ export function createFeatureGateway({ api, onDiagnostic }: FeatureGatewayOption
       const input = parseRequest(createFeatureRequestSchema, request, "create");
       if (input.isErr()) return errAsync(input.error);
       const { geometry, properties } = input.value;
-      const { level, name, description, status } = properties;
+      const { level, name, description, status, manualAreaM2 } = properties;
 
       return run(
         () =>
@@ -85,6 +85,7 @@ export function createFeatureGateway({ api, onDiagnostic }: FeatureGatewayOption
               geometry,
               ...(description !== undefined ? { description } : {}),
               ...(status !== undefined ? { status } : {}),
+              ...(manualAreaM2 !== undefined ? { manualAreaM2 } : {}),
             },
           }),
         { operation: "create" },
@@ -97,13 +98,17 @@ export function createFeatureGateway({ api, onDiagnostic }: FeatureGatewayOption
       );
       if (input.isErr()) return errAsync(input.error);
       const { id, geometry, properties } = input.value;
-      const name = properties?.name;
+      const { name, manualAreaM2 } = properties ?? {};
 
       return run(
         () =>
           api.patch("/map/features/{id}", {
             path: { id },
-            body: { geometry, ...(name !== undefined ? { name } : {}) },
+            body: {
+              geometry,
+              ...(name !== undefined ? { name } : {}),
+              ...(manualAreaM2 !== undefined ? { manualAreaM2 } : {}),
+            },
           }),
         { operation: "update", featureId: id },
       ).andThen(toFeature);

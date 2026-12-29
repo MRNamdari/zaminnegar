@@ -1,10 +1,22 @@
 'use client';
 
 import { CreateBlockDto } from '@zaminnegar/api-client';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { useAppForm } from '../../form/hooks/form';
 import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
+
+type BlockCreateFormValues = Omit<
+  z.input<typeof CreateBlockDto>,
+  'manualAreaM2'
+> & {
+  manualAreaM2: number | '';
+};
+
+const blockCreateFormSchema = CreateBlockDto.extend({
+  manualAreaM2: z
+    .union([z.number().nonnegative(), z.literal('')]),
+});
 
 export function BlockCreateForm({
   draft,
@@ -17,21 +29,26 @@ export function BlockCreateForm({
   console.log(values);
   const description = 'description' in values ? (values.description ?? '') : '';
 
-  const defaultValues: z.input<typeof CreateBlockDto> = {
+  const defaultValues: BlockCreateFormValues = {
     name: '',
     description,
     status: values.status ?? 'active',
+    manualAreaM2: values.manualAreaM2 ?? '',
   };
   const form = useAppForm({
     defaultValues,
     validators: {
-      onSubmit: CreateBlockDto,
+      onSubmit: blockCreateFormSchema,
     },
     onSubmit: async ({ value, formApi }) => {
       onSubmit({
         name: value.name,
         description: value.description ?? '',
         status: value.status,
+        manualAreaM2:
+          typeof value.manualAreaM2 === 'number'
+            ? value.manualAreaM2
+            : undefined,
       });
       formApi.reset();
     },
@@ -70,6 +87,20 @@ export function BlockCreateForm({
             <field.TextareaField
               label="توضیحات بلوک"
               placeholder="توضیحات بلوک را وارد کنید"
+            />
+          )}
+        </form.AppField>
+
+        <form.AppField
+          name="manualAreaM2"
+          validators={{ onBlur: blockCreateFormSchema.shape.manualAreaM2 }}
+        >
+          {(field) => (
+            <field.NumberField
+              label="مساحت دستی (متر مربع)"
+              placeholder="اختیاری"
+              min={0}
+              step={0.01}
             />
           )}
         </form.AppField>

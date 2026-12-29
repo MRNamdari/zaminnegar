@@ -1,10 +1,22 @@
 'use client';
 
 import { CreateRegionDto } from '@zaminnegar/api-client';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { useAppForm } from '../../form/hooks/form';
 import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 import type { FeatureCreateFormProps } from './feature-create-form.types';
+
+type RegionCreateFormValues = Omit<
+  z.input<typeof CreateRegionDto>,
+  'manualAreaM2'
+> & {
+  manualAreaM2: number | '';
+};
+
+const regionCreateFormSchema = CreateRegionDto.extend({
+  manualAreaM2: z
+    .union([z.number().nonnegative(), z.literal('')]),
+});
 
 export function RegionCreateForm({
   draft,
@@ -16,21 +28,26 @@ export function RegionCreateForm({
   const formId = useDialogFormId();
   const description = 'description' in values ? (values.description ?? '') : '';
 
-  const defaultValues: z.input<typeof CreateRegionDto> = {
+  const defaultValues: RegionCreateFormValues = {
     name: '',
     description,
     status: values.status ?? 'active',
+    manualAreaM2: values.manualAreaM2 ?? '',
   };
   const form = useAppForm({
     defaultValues,
     validators: {
-      onSubmit: CreateRegionDto,
+      onSubmit: regionCreateFormSchema,
     },
     onSubmit: async ({ value, formApi }) => {
       onSubmit({
         name: value.name,
         description: value.description ?? '',
         status: value.status,
+        manualAreaM2:
+          typeof value.manualAreaM2 === 'number'
+            ? value.manualAreaM2
+            : undefined,
       });
       formApi.reset();
     },
@@ -68,6 +85,20 @@ export function RegionCreateForm({
             <field.TextareaField
               label="توضیحات منطقه"
               placeholder="توضیحات منطقه را وارد کنید"
+            />
+          )}
+        </form.AppField>
+
+        <form.AppField
+          name="manualAreaM2"
+          validators={{ onBlur: regionCreateFormSchema.shape.manualAreaM2 }}
+        >
+          {(field) => (
+            <field.NumberField
+              label="مساحت دستی (متر مربع)"
+              placeholder="اختیاری"
+              min={0}
+              step={0.01}
             />
           )}
         </form.AppField>

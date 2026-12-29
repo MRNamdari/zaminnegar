@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  BoundaryResponseDto,
   RegionResponseDto,
   UpdateRegionDto as UpdateRegionValues,
 } from '@zaminnegar/api-client';
@@ -9,10 +10,17 @@ import { useAppForm } from '@/app/_components/form/hooks/form';
 import { DialogFooter, useDialogFormId } from '@/app/_components/Dialog';
 
 interface RegionsUpdateFormProps {
-  region?: RegionResponseDto;
+  region?: RegionResponseDto & { boundary?: BoundaryResponseDto };
   isOpen: boolean;
   onUpdate: (value: UpdateRegionValues) => void | Promise<void>;
 }
+
+type RegionUpdateFormValues = {
+  name: string;
+  description: string;
+  status: RegionResponseDto['status'];
+  manualAreaM2: number | '';
+};
 
 export default function RegionsUpdateForm({
   region,
@@ -20,14 +28,24 @@ export default function RegionsUpdateForm({
   onUpdate,
 }: RegionsUpdateFormProps) {
   const formId = useDialogFormId();
+  const defaultValues: RegionUpdateFormValues = {
+    name: region?.name ?? '',
+    description: region?.description ?? '',
+    status: region?.status ?? 'active',
+    manualAreaM2: region?.boundary?.manualAreaM2 ?? '',
+  };
   const form = useAppForm({
-    defaultValues: {
-      name: region?.name ?? '',
-      description: region?.description ?? '',
-      status: region?.status ?? 'active',
-    },
+    defaultValues,
     onSubmit: async ({ value }) => {
-      await onUpdate(value);
+      await onUpdate({
+        ...value,
+        manualAreaM2:
+          typeof value.manualAreaM2 === 'number'
+            ? value.manualAreaM2
+            : region?.boundary?.manualAreaM2 != null
+              ? null
+              : undefined,
+      });
     },
   });
 
@@ -37,6 +55,7 @@ export default function RegionsUpdateForm({
         name: '',
         description: '',
         status: 'active',
+        manualAreaM2: '',
       });
       return;
     }
@@ -45,6 +64,7 @@ export default function RegionsUpdateForm({
       name: region?.name ?? '',
       description: region?.description ?? '',
       status: region?.status ?? 'active',
+      manualAreaM2: region?.boundary?.manualAreaM2 ?? '',
     });
   }, [form, isOpen, region]);
 
@@ -73,6 +93,17 @@ export default function RegionsUpdateForm({
           <field.TextareaField
             label="توضیحات منطقه"
             placeholder="توضیحات منطقه را وارد کنید"
+          />
+        )}
+      </form.AppField>
+
+      <form.AppField name="manualAreaM2">
+        {(field) => (
+          <field.NumberField
+            label="مساحت دستی (متر مربع)"
+            placeholder="اختیاری"
+            min={0}
+            step={0.01}
           />
         )}
       </form.AppField>

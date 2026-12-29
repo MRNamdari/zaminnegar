@@ -14,20 +14,37 @@ interface BlocksUpdateFormProps {
   onUpdate: (value: UpdateBlockValues) => void | Promise<void>;
 }
 
+type BlockUpdateFormValues = {
+  name: string;
+  description: string;
+  status: BlockResponseDto['status'];
+  manualAreaM2: number | '';
+};
+
 export default function BlocksUpdateForm({
   block,
   isOpen,
   onUpdate,
 }: BlocksUpdateFormProps) {
   const formId = useDialogFormId();
+  const defaultValues: BlockUpdateFormValues = {
+    name: block?.name ?? '',
+    description: block?.description ?? '',
+    status: block?.status ?? 'active',
+    manualAreaM2: block?.boundary?.manualAreaM2 ?? '',
+  };
   const form = useAppForm({
-    defaultValues: {
-      name: block?.name ?? '',
-      description: block?.description ?? '',
-      status: block?.status ?? 'active',
-    },
+    defaultValues,
     onSubmit: async ({ value }) => {
-      await onUpdate(value);
+      await onUpdate({
+        ...value,
+        manualAreaM2:
+          typeof value.manualAreaM2 === 'number'
+            ? value.manualAreaM2
+            : block?.boundary?.manualAreaM2 != null
+              ? null
+              : undefined,
+      });
     },
   });
 
@@ -37,6 +54,7 @@ export default function BlocksUpdateForm({
         name: '',
         description: '',
         status: 'active',
+        manualAreaM2: '',
       });
       return;
     }
@@ -45,6 +63,7 @@ export default function BlocksUpdateForm({
       name: block?.name ?? '',
       description: block?.description ?? '',
       status: block?.status ?? 'active',
+      manualAreaM2: block?.boundary?.manualAreaM2 ?? '',
     });
   }, [form, isOpen, block]);
 
@@ -73,6 +92,17 @@ export default function BlocksUpdateForm({
           <field.TextareaField
             label="توضیحات بلوک"
             placeholder="توضیحات بلوک را وارد کنید"
+          />
+        )}
+      </form.AppField>
+
+      <form.AppField name="manualAreaM2">
+        {(field) => (
+          <field.NumberField
+            label="مساحت دستی (متر مربع)"
+            placeholder="اختیاری"
+            min={0}
+            step={0.01}
           />
         )}
       </form.AppField>
