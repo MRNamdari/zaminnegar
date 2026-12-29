@@ -269,7 +269,7 @@ const menuItemVariants: Variants = {
             aria-haspopup="menu"
             aria-expanded={isProfileMenuOpen}
             onClick={() => setIsProfileMenuOpen((open) => !open)}
-            className="bg-background flex items-center cursor-pointer gap-2 rounded-2xl p-4"
+            className="neu neu-depth-xs neu-surface-surface neu-interactive flex items-center cursor-pointer gap-2 rounded-full p-4"
           >
             <UserRound size={20} />
             <span className="font-medium text-sm hidden sm:block">
@@ -390,10 +390,9 @@ const menuItemVariants: Variants = {
           </AnimatePresence>
         </div>
 
-        <button>
-          <div className="bg-background flex items-center cursor-pointer rounded-xl justify-center p-4 relative">
+        <button className="neu neu-depth-xs neu-surface-surface neu-interactive rounded-full">
+          <div className=" flex items-center cursor-pointer rounded-full justify-center p-4 relative">
             <Bell size={20} />
-            <span className="w-3 h-3 bg-background-contrast absolute rounded-full top-0 right-0"></span>
           </div>
         </button>
 
