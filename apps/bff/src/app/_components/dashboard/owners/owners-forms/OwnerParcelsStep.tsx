@@ -59,6 +59,18 @@ export default function OwnerParcelsStep({
         (total, ownership) => total + Math.round(ownership.sharePct * 10_000),
         0,
       );
+  const getAvailableShare = (parcel: (typeof availableParcels)[number]) => {
+    const assignedToOwner = selectedParcels
+      .filter((share) => share.parcelId === parcel.id)
+      .reduce(
+        (total, share) => total + Math.round(share.sharePct * 10_000),
+        0,
+      );
+    return Math.max(
+      0,
+      1_000_000 - getAllocatedShare(parcel) - assignedToOwner,
+    );
+  };
 
   const initialShares = useMemo<OwnerParcelShare[]>(
     () =>
@@ -103,25 +115,36 @@ export default function OwnerParcelsStep({
         setFormError('قطعه و درصد سهم معتبر را وارد کنید.');
         return;
       }
-      if (
-        selectedParcels.some(({ parcelId }) => parcelId === selectedParcelId)
-      ) {
-        setFormError('این قطعه قبلاً به مالک اختصاص داده شده است.');
-        return;
-      }
-
       const parcel = availableParcels.find(({ id }) => id === selectedParcelId);
-      const allocatedShare = parcel ? getAllocatedShare(parcel) : 0;
       const requestedShare = Math.round(value.sharePct * 10_000);
-      if (allocatedShare + requestedShare > 1_000_000) {
-        setFormError('مجموع سهم مالکان این قطعه نمی‌تواند بیشتر از ۱۰۰٪ شود.');
+      const availableShare = parcel ? getAvailableShare(parcel) : 0;
+      if (requestedShare > availableShare) {
+        setFormError('درصد واردشده از سهم باقی‌ماندهٔ قطعه بیشتر است.');
         return;
       }
 
-      setSelectedParcels((current) => [
-        ...current,
-        { parcelId: selectedParcelId, sharePct: value.sharePct as number },
-      ]);
+      setSelectedParcels((current) => {
+        const existingShare = current.find(
+          ({ parcelId }) => parcelId === selectedParcelId,
+        );
+        if (!existingShare) {
+          return [
+            ...current,
+            { parcelId: selectedParcelId, sharePct: value.sharePct as number },
+          ];
+        }
+
+        return current.map((share) =>
+          share.parcelId === selectedParcelId
+            ? {
+                ...share,
+                sharePct:
+                  (Math.round(share.sharePct * 10_000) + requestedShare) /
+                  10_000,
+              }
+            : share,
+        );
+      });
       setSelectedParcelId('');
       setParcelSearch('');
       formApi.reset({ sharePct: '' });
@@ -138,16 +161,9 @@ export default function OwnerParcelsStep({
   );
   const searchQuery = parcelSearch.trim().toLocaleLowerCase();
   const matchingParcels = availableParcels.filter((parcel) => {
-    const allocatedShare = getAllocatedShare(parcel);
-    return (
-      allocatedShare < 1_000_000 &&
-      !selectedParcels.some((selected) => selected.parcelId === parcel.id) &&
-      (!searchQuery || parcel.name.toLocaleLowerCase().includes(searchQuery))
-    );
+    return !searchQuery || parcel.name.toLocaleLowerCase().includes(searchQuery);
   });
-  const selectableParcels = (
-    searchQuery ? matchingParcels : matchingParcels.slice(0, 3)
-  ).slice(0, 10);
+  const selectableParcels = matchingParcels;
   const hasInitialSharesLoaded = !ownerId || parcelsResponse !== undefined;
   const hasInvalidShare = selectedParcels.some(
     ({ sharePct }) =>
@@ -220,25 +236,29 @@ export default function OwnerParcelsStep({
                 aria-label="نتایج جستجوی قطعه"
                 className="max-h-48 overflow-y-auto rounded-lg border border-border bg-background"
               >
-                {selectableParcels.map((parcel) => (
-                  <button
-                    key={parcel.id}
-                    type="button"
-                    aria-pressed={selectedParcelId === parcel.id}
-                    onClick={() => setSelectedParcelId(parcel.id)}
-                    className={`flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
-                      selectedParcelId === parcel.id
-                        ? 'bg-surface-hover font-semibold text-foreground'
-                        : 'text-text'
-                    }`}
-                  >
+                {selectableParcels.map((parcel) => {
+                  const availableShare = getAvailableShare(parcel);
+                  const isUnavailable = availableShare === 0;
+
+                  return (
+                    <button
+                      key={parcel.id}
+                      type="button"
+                      disabled={isUnavailable}
+                      aria-pressed={selectedParcelId === parcel.id}
+                      onClick={() => setSelectedParcelId(parcel.id)}
+                      className={`flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-right text-sm transition hover:bg-surface-hover ${
+                        selectedParcelId === parcel.id
+                          ? 'bg-surface-hover font-semibold text-foreground'
+                          : 'text-text'
+                      } disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent`}
+                    >
                       <span className="min-w-0 truncate">{parcel.name}</span>
                       <span className="shrink-0 rounded-full bg-surface px-2 py-1 text-xs text-text/70">
                         سهم قابل واگذاری:{' '}
-                        {(
-                          (1_000_000 - getAllocatedShare(parcel)) /
-                          10_000
-                        ).toLocaleString('fa-IR', { maximumFractionDigits: 4 })}
+                        {(availableShare / 10_000).toLocaleString('fa-IR', {
+                          maximumFractionDigits: 4,
+                        })}
                         ٪
                       </span>
                       {selectedParcelId === parcel.id && (
@@ -246,13 +266,14 @@ export default function OwnerParcelsStep({
                           انتخاب‌شده
                         </span>
                       )}
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
                 {!isLoading && !isError && selectableParcels.length === 0 && (
                   <p className="px-3 py-2 text-sm text-text/65" role="status">
                     {searchQuery
-                      ? 'قطعهٔ قابل انتخابی با این نام پیدا نشد.'
-                      : 'قطعهٔ قابل انتخابی با سهم باقی‌مانده وجود ندارد.'}
+                      ? 'قطعه‌ای با این نام پیدا نشد.'
+                      : 'قطعه‌ای برای نمایش وجود ندارد.'}
                   </p>
                 )}
               </div>

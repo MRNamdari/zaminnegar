@@ -54,7 +54,10 @@ export default function OwnerCreateDialog() {
     } catch (error) {
       console.error('خطا در ثبت سهم قطعه‌های مالک:', error);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ownersQuery.queryKey }),
+        queryClient.invalidateQueries({
+          queryKey: ownersQuery.queryKey,
+          refetchType: 'all',
+        }),
         queryClient.invalidateQueries({
           queryKey: api.get('/parcels').queryOptions.queryKey,
         }),
@@ -71,6 +74,7 @@ export default function OwnerCreateDialog() {
 
     await queryClient.invalidateQueries({
       queryKey: ownersQuery.queryKey,
+      refetchType: 'all',
     });
     await queryClient.invalidateQueries({
       queryKey: api.get('/parcels').queryOptions.queryKey,

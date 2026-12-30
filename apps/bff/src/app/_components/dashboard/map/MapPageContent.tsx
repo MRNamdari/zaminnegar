@@ -211,9 +211,17 @@ export function MapPageContent() {
           body: ownership,
         });
       }
+      await queryClient.invalidateQueries({
+        queryKey: api.get('/owners').queryOptions.queryKey,
+        refetchType: 'all',
+      });
       toast.success('قطعه و مالکان آن با موفقیت ثبت شدند.');
     } catch (error) {
       console.error('خطا در ثبت مالکان قطعه:', error);
+      await queryClient.invalidateQueries({
+        queryKey: api.get('/owners').queryOptions.queryKey,
+        refetchType: 'all',
+      });
       toast.error(
         error instanceof Error
           ? error.message

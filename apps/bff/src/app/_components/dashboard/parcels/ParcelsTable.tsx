@@ -88,9 +88,20 @@ export default function ParcelsTable({
       throw new Error(result.message);
     }
 
-    await queryClient.invalidateQueries({
-      queryKey: parcelsQuery.queryKey,
-    });
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: parcelsQuery.queryKey,
+        refetchType: 'all',
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ['map-editor', 'features'],
+        refetchType: 'all',
+      }),
+      queryClient.invalidateQueries({
+        queryKey: api.get('/owners').queryOptions.queryKey,
+        refetchType: 'all',
+      }),
+    ]);
     toast.success('قطعه با موفقیت حذف شد');
   };
 
@@ -145,6 +156,10 @@ export default function ParcelsTable({
   const invalidateParcelQueries = async (parcelId: string) => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: parcelsQuery.queryKey }),
+      queryClient.invalidateQueries({
+        queryKey: api.get('/owners').queryOptions.queryKey,
+        refetchType: 'all',
+      }),
       queryClient.invalidateQueries({
         queryKey: api.get('/parcels/{id}/owners', {
           path: { id: parcelId },

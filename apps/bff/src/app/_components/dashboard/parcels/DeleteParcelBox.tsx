@@ -20,9 +20,20 @@ export function DeleteParcelBox({parcel}: {parcel: ParcelDetailResponseDto}) {
     const op = await fromPromise(
       new Promise<void>(async (res) => {
         await deleteParcelMutation.mutateAsync(parcel.id);
-        await queryClient.invalidateQueries({
-          queryKey: api.get('/parcels').queryOptions.queryKey,
-        });
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: api.get('/parcels').queryOptions.queryKey,
+            refetchType: 'all',
+          }),
+          queryClient.invalidateQueries({
+            queryKey: ['map-editor', 'features'],
+            refetchType: 'all',
+          }),
+          queryClient.invalidateQueries({
+            queryKey: api.get('/owners').queryOptions.queryKey,
+            refetchType: 'all',
+          }),
+        ]);
         res();
       }),
       () => {},

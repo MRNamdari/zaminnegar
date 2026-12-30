@@ -90,13 +90,20 @@ async function invalidateOwnerQueries(
 ) {
   await Promise.all([
     queryClient.invalidateQueries({
+      queryKey: api.get('/owners').queryOptions.queryKey,
+      refetchType: 'all',
+    }),
+    queryClient.invalidateQueries({
       queryKey: getOwnerQueryOptions(id).queryKey,
+      refetchType: 'all',
     }),
     queryClient.invalidateQueries({
       queryKey: getOwnerParcelsQueryOptions(id).queryKey,
+      refetchType: 'all',
     }),
     queryClient.invalidateQueries({
       queryKey: api.get('/parcels').queryOptions.queryKey,
+      refetchType: 'all',
     }),
   ]);
 }

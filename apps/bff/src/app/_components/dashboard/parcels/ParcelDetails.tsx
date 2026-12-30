@@ -115,6 +115,10 @@ export function ParcleDetails({ id }: ParcelDetailsProp) {
         queryKey: api.get('/parcels/{id}/detail', { path: { id } }).queryKey,
       }),
       queryClient.invalidateQueries({
+        queryKey: api.get('/owners').queryOptions.queryKey,
+        refetchType: 'all',
+      }),
+      queryClient.invalidateQueries({
         queryKey: api.get('/parcels/{id}/owners', {
           path: { id: parcelId },
         }).queryOptions.queryKey,
