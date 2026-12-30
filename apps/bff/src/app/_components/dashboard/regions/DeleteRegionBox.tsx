@@ -16,6 +16,15 @@ export function DeleteRegionBox({region}: {region: RegionDetailResponseDto}) {
   const queryClient = useQueryClient();
   const deleteRegionMutation = useDeleteRegionMutation();
 
+  const handleOpenChange = (open: boolean) => {
+    if (open && (region.blocks.length > 0 || region.parcels.length > 0)) {
+      toast.error('برای حذف منطقه ابتدا بلوک‌ها و قطعه‌های وابسته را حذف کنید.');
+      return;
+    }
+
+    setIsOpen(open);
+  };
+
   const handleDeleteRegion = async () => {
     const op = await fromPromise(
       new Promise<void>(async (res) => {
@@ -45,7 +54,7 @@ export function DeleteRegionBox({region}: {region: RegionDetailResponseDto}) {
       open={isOpen}
       description={'قبل از حذف منطقه، مطمئن شوید بلوک یا قطعه‌ای در آن وجود نداشته باشد.'}
       confirmText="حذف منطقه"
-      onOpenChange={setIsOpen}
+      onOpenChange={handleOpenChange}
     />
   );
 }

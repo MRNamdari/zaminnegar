@@ -22,6 +22,7 @@ export function DeleteOwnerBox({owner}: {owner: OwnerResponseDto}) {
         await deleteOwnerMutation.mutateAsync(owner.id);
         await queryClient.invalidateQueries({
           queryKey: api.get('/owners').queryOptions.queryKey,
+          refetchType: 'all',
         });
         res();
       }),

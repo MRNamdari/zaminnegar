@@ -36,6 +36,13 @@ export function DeleteBlockBox({ block }: { block: BlockDetailResponseDto }) {
       toast.error('حذف بلوک با خطا مواجه شد.');
     }
   };
+
+  const handleOpenChange = (open: boolean) => {
+    if( open && (block.parcels.length > 0)) {
+      toast.error('برای حذف بلوک ابتدا قطعه های وابسته را حذف کنید.')
+    }
+  }
+
   return (
     <DeleteFeatureBox
       id={block.id}
@@ -45,7 +52,7 @@ export function DeleteBlockBox({ block }: { block: BlockDetailResponseDto }) {
       open={isOpen}
       description="با حذف این بلوک، اطلاعات آن از پروژه حذف خواهد شد."
       confirmText="حذف بلوک"
-      onOpenChange={setIsOpen}
+      onOpenChange={handleOpenChange}
     />
   );
 }
