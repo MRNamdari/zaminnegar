@@ -92,6 +92,7 @@ export async function deleteBlockAction(id: string) {
     const response = await getServerApi().client.delete('/blocks/{id}', {
       path: { id },
       withResponse: true,
+      throwOnStatusError: true,
     });
 
     return {
