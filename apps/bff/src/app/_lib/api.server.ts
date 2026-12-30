@@ -26,7 +26,7 @@ const fetcher: Fetcher = {
 
     const response = await defaultFetcher({
       ...input,
-      overrides: { ...input.overrides, headers },
+      overrides: { ...input.overrides, headers, cache: 'no-store' },
     });
 
     await applySetCookies(response);

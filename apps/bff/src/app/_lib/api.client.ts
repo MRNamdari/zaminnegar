@@ -17,9 +17,15 @@ const origin =
     ? (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000')
     : window.location.origin;
 
+const fetcher: typeof defaultFetcher = (input) =>
+  defaultFetcher({
+    ...input,
+    overrides: { ...input.overrides, cache: 'no-store' },
+  });
+
 export const api = new TanstackQueryApiClient(
   createApiClient(
-    { fetch: defaultFetcher },
+    { fetch: fetcher },
     `${origin}/${API_PROXY_PREFIX}`,
     API_CLIENT_OPTIONS,
   ),
