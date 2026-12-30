@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { useAppForm } from './form/hooks/form';
 import { Dialog } from './Dialog';
@@ -21,6 +22,7 @@ interface DialogPopupProps {
   isLoading?: boolean;
 
   onConfirm: () => void | Promise<void>;
+  children?: ReactNode;
 }
 
 // ========================================
@@ -39,6 +41,7 @@ export default function DialogPopup({
   isLoading = false,
 
   onConfirm,
+  children,
 }: DialogPopupProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formId = useId();
@@ -95,8 +98,10 @@ export default function DialogPopup({
             event.stopPropagation();
             void form.handleSubmit();
           }}
-          className="flex items-center justify-start gap-3"
-        />
+          className="space-y-4"
+        >
+          {children}
+        </form>
       </form.AppForm>
     </Dialog>
   );

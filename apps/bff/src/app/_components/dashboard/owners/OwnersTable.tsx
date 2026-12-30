@@ -90,6 +90,18 @@ export default function OwnersTable({
   } = useQuery({
     ...ownersQuery,
   });
+  const ownerParcelsQuery = api.get('/owners/{id}/parcels', {
+    path: { id: selectedOwner?.id ?? '' },
+  }).queryOptions;
+  const {
+    data: ownerParcels,
+    isPending: areOwnerParcelsPending,
+    isError: areOwnerParcelsError,
+  } = useQuery({
+    ...ownerParcelsQuery,
+    enabled: isDeleteDialogOpen && Boolean(selectedOwner?.id),
+    refetchOnMount: 'always',
+  });
 
   // ========================================
   // Mutations
@@ -144,6 +156,7 @@ export default function OwnersTable({
 
     await queryClient.invalidateQueries({
       queryKey: ownersQuery.queryKey,
+      refetchType: 'all',
     });
     setIsDeleteDialogOpen(false);
     setSelectedOwner(undefined);
@@ -205,7 +218,10 @@ export default function OwnersTable({
 
   const invalidateOwnerAndParcelQueries = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ownersQuery.queryKey }),
+      queryClient.invalidateQueries({
+        queryKey: ownersQuery.queryKey,
+        refetchType: 'all',
+      }),
       queryClient.invalidateQueries({
         queryKey: api.get('/parcels').queryOptions.queryKey,
       }),
@@ -415,11 +431,53 @@ export default function OwnersTable({
         open={isDeleteDialogOpen}
         onOpenChange={handleCloseDeleteDialog}
         title="حذف مالک"
-        description={`آیا از حذف مالک  «${selectedOwner?.name ?? ''}» اطمینان دارید؟`}
+        description={`آیا از حذف مالک «${selectedOwner?.name ?? ''}» اطمینان دارید؟`}
         confirmText="حذف مالک"
         isLoading={deleteOwnerMutation.isPending}
         onConfirm={handleConfirmDelete}
-      />
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-text/70">
+            با حذف مالک، سهم‌های او از قطعه‌های زیر آزاد می‌شود:
+          </p>
+          {areOwnerParcelsPending ? (
+            <p role="status" className="text-sm text-text/65">
+              در حال دریافت قطعه‌های مالک...
+            </p>
+          ) : areOwnerParcelsError ? (
+            <p role="alert" className="text-sm text-action-error">
+              دریافت قطعه‌های مالک ناموفق بود.
+            </p>
+          ) : ownerParcels?.length ? (
+            <ul
+              aria-label="قطعه‌ها و سهم‌های مالک"
+              className="max-h-48 space-y-2 overflow-y-auto"
+            >
+              {ownerParcels.map(({ parcelId, parcel, sharePct }) => (
+                <li
+                  key={parcelId}
+                  className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-sm"
+                >
+                  <span className="min-w-0 truncate font-medium text-foreground">
+                    {parcel.name ?? `قطعه ${parcelId}`}
+                  </span>
+                  <span className="shrink-0 text-text/70">
+                    سهم مالک:{' '}
+                    {sharePct.toLocaleString('fa-IR', {
+                      maximumFractionDigits: 4,
+                    })}
+                    ٪
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-text/65">
+              این مالک در حال حاضر سهمی از هیچ قطعه‌ای ندارد.
+            </p>
+          )}
+        </div>
+      </DialogPopup>
       )}
     </div>
   );
