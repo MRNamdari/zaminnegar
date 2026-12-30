@@ -5,6 +5,7 @@ import {
   LayoutPanelLeft,
   LayoutPanelTop,
   ListChevronsDownUp,
+  MapPin,
   TextInitial,
   UserRound,
   VectorPolygon,
@@ -175,6 +176,18 @@ export function ParcleDetails({ id }: ParcelDetailsProp) {
 }
 
 function GeneralInfo({ data }: { data: ParcelDetailResponseDto }) {
+
+  const copyLocationNeshan = () => {
+    toast.success('موقعیت مکانی کپی شد.');
+    navigator.clipboard.writeText(`https://neshan.org/maps/@${data.location.coordinates[1]},${data.location.coordinates[0]},19z`)
+  }
+
+  const copyLocationGoogleMap = () => {
+    toast.success('موقعیت مکانی کپی شد.');
+    navigator.clipboard.writeText(`https://www.google.com/maps?q=${data.location.coordinates[1]},${data.location.coordinates[0]}`)
+  }
+
+
   return (
     <motion.div
       animate="visible"
@@ -283,7 +296,7 @@ function GeneralInfo({ data }: { data: ParcelDetailResponseDto }) {
 
           <motion.div
             variants={itemVariants}
-            className="col-start-1 col-span-full p-4 rounded-xl bg-surface row-start-3 text-right"
+            className="col-start-3 p-4 rounded-xl bg-surface row-start-3 text-right"
           >
             <div className="flex items-center gap-2 font-normal place-self-end">
               <span className="text-sm">نام بلوک</span>
@@ -294,6 +307,36 @@ function GeneralInfo({ data }: { data: ParcelDetailResponseDto }) {
               {data.block?.name}
             </strong>
           </motion.div>
+
+          <motion.button
+            variants={itemVariants}
+            onClick={copyLocationGoogleMap}
+            className="neu neu-depth-xs neu-surface-surface neu-interactive col-start-2 p-4 rounded-xl bg-surface row-start-3 text-right"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">موقعیت مکانی</span>
+              <MapPin />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
+              گوگل مپ
+            </strong>
+          </motion.button>
+
+          <motion.button
+            variants={itemVariants}
+            onClick={copyLocationNeshan}
+            className="neu neu-depth-xs neu-surface-surface neu-interactive col-start-1 p-4 rounded-xl bg-surface row-start-3 text-right cursor-pointer"
+          >
+            <div className="flex items-center gap-2 font-normal place-self-end">
+              <span className="text-sm">موقعیت مکانی</span>
+              <MapPin />
+            </div>
+
+            <strong className="mt-5 flex items-center justify-end gap-2 font-bold text-xl">
+              نشان
+            </strong>
+          </motion.button>
         </div>
       </div>
     </motion.div>
