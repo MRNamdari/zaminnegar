@@ -6,3 +6,9 @@ export interface IMultiPolygon {
   type: 'MultiPolygon';
   coordinates: Position[][][];
 }
+
+/** A GeoJSON Point in WGS 84 (EPSG:4326), `[longitude, latitude]`. */
+export interface IPoint {
+  type: 'Point';
+  coordinates: Position;
+}

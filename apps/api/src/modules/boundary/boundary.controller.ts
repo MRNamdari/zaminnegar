@@ -49,6 +49,8 @@ import { TilesMergeService } from '../tiles/tiles-merge.service';
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { createBoundarySnapshotSvg } from './utils/boundary-snapshot';
 import { BoundarySnapshotResponseDto } from './dto/boundary-snapshot-response.dto';
+import { BoundaryLocationResponseDto } from './dto/boundary-location-response.dto';
+import { boundaryLocation } from './utils/boundary-location';
 
 @ApiTags('boundaries')
 @ApiSessionAuth()
@@ -174,6 +176,32 @@ export class BoundaryController {
       new GetBoundaryQuery(id),
     );
     return BoundaryResponseDto.from(entity);
+  }
+
+  @Get(':id/location')
+  @RequirePermission(Resource.boundary, Action.read)
+  @ApiOperation({
+    summary: 'Get the location of a boundary',
+    description:
+      'Returns a GeoJSON Point derived from the boundary vertex coordinates.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    format: 'uuid',
+    description: 'Boundary identifier',
+  })
+  @ApiOkResponse({
+    type: BoundaryLocationResponseDto,
+    description: 'The geographic location derived from the boundary',
+  })
+  async getLocation(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<BoundaryLocationResponseDto> {
+    const boundary = await this.queryBus.execute<GetBoundaryQuery, Boundary>(
+      new GetBoundaryQuery(id),
+    );
+    return BoundaryLocationResponseDto.from(boundaryLocation(boundary.geometry));
   }
 
   @Patch(':id')

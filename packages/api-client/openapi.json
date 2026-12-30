@@ -1903,6 +1903,45 @@
         ]
       }
     },
+    "/boundaries/{id}/location": {
+      "get": {
+        "description": "Returns a GeoJSON Point derived from the boundary vertex coordinates.",
+        "operationId": "BoundaryController_getLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Boundary identifier",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The geographic location derived from the boundary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundaryLocationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get the location of a boundary",
+        "tags": [
+          "boundaries"
+        ]
+      }
+    },
     "/tiles/{z}/{x}/{y}": {
       "get": {
         "description": "Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.",
@@ -7280,6 +7319,34 @@
           "d"
         ]
       },
+      "BoundaryLocationResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "Point"
+            ]
+          },
+          "coordinates": {
+            "type": "array",
+            "description": "Geographic location in WGS 84, [longitude, latitude]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "example": [
+              8.685,
+              50.115
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ]
+      },
       "UpdateBoundaryDto": {
         "type": "object",
         "properties": {
@@ -7912,6 +7979,14 @@
             "type": "number",
             "description": "Area in square meters: the boundary's manualAreaM2 when set, otherwise its computedAreaM2"
           },
+          "location": {
+            "description": "Geographic location derived from the unique boundary vertex positions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryLocationResponseDto"
+              }
+            ]
+          },
           "regionOccupancyPct": {
             "type": "number",
             "minimum": 0,
@@ -7980,6 +8055,7 @@
           "name",
           "status",
           "areaM2",
+          "location",
           "regionOccupancyPct",
           "createdAt",
           "updatedAt"
@@ -8683,6 +8759,14 @@
             "type": "number",
             "description": "Area in square meters: the boundary's manualAreaM2 when set, otherwise its computedAreaM2"
           },
+          "location": {
+            "description": "Geographic location derived from the unique boundary vertex positions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryLocationResponseDto"
+              }
+            ]
+          },
           "regionOccupancyPct": {
             "type": "number",
             "minimum": 0,
@@ -8747,6 +8831,7 @@
           "name",
           "status",
           "areaM2",
+          "location",
           "regionOccupancyPct",
           "createdAt",
           "updatedAt",

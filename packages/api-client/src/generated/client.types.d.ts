@@ -321,6 +321,13 @@ export namespace Schemas {
      */
     d: string;
   };
+  export type BoundaryLocationResponseDto = {
+    type: "Point";
+    /**
+     * Geographic location in WGS 84, [longitude, latitude]
+     */
+    coordinates: Array<number>;
+  };
   export type UpdateBoundaryDto = Partial<{
     name: string;
     /**
@@ -509,6 +516,7 @@ export namespace Schemas {
      * Area in square meters: the boundary's manualAreaM2 when set, otherwise its computedAreaM2
      */
     areaM2: number;
+    location: BoundaryLocationResponseDto;
     /**
      * % of the region this parcel occupies
      */
@@ -663,6 +671,7 @@ export namespace Schemas {
      * Area in square meters: the boundary's manualAreaM2 when set, otherwise its computedAreaM2
      */
     areaM2: number;
+    location: BoundaryLocationResponseDto;
     /**
      * % of the region this parcel occupies
      */
@@ -1509,6 +1518,19 @@ export namespace Endpoints {
       path: { id: string };
     };
     responses: { 204: unknown };
+  };
+  /**
+   * Returns a GeoJSON Point derived from the boundary vertex coordinates.
+   */
+  export type get_BoundaryController_getLocation = {
+    method: "GET";
+    path: "/boundaries/{id}/location";
+    requestFormat: "json";
+    responseFormat: "json";
+    parameters: {
+      path: { id: string };
+    };
+    responses: { 200: Schemas.BoundaryLocationResponseDto };
   };
   /**
    * Returns a cached 256x256 PNG or JPEG tile. On a cache miss, request headers are forwarded to Esri except credentials and hop-by-hop headers.
@@ -2497,6 +2519,7 @@ export type EndpointByMethod = {
     "/boundaries": Endpoints.get_BoundaryController_list;
     "/boundaries/{id}/tiles/snapshot": Endpoints.get_BoundaryController_getBoundaryTiles;
     "/boundaries/{id}": Endpoints.get_BoundaryController_get;
+    "/boundaries/{id}/location": Endpoints.get_BoundaryController_getLocation;
     "/tiles/{z}/{x}/{y}": Endpoints.get_TilesController_getTile;
     "/tiles/elevation/{z}/{x}/{y}": Endpoints.get_TilesController_getElevationTile;
     "/map/features": Endpoints.get_MapController_getFeatures;

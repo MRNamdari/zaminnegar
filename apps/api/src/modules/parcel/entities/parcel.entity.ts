@@ -15,7 +15,9 @@ import {
 import { AuditedEntity } from '@/common/base/audited.entity';
 import { ParcelStatus } from '@/common/enums/parcel-status.enum';
 import { IParcel } from '@/common/interfaces/parcel.interface';
+import type { IPoint } from '@/common/interfaces/geometry.interface';
 import { effectiveAreaSql } from '@/common/utils/effective-area';
+import { boundaryLocationSql } from '@/common/utils/boundary-location-sql';
 import { numericTransformer } from '@/database/transformers/numeric.transformer';
 import { Block } from '@/modules/block/entities/block.entity';
 import { Boundary } from '@/modules/boundary/entities/boundary.entity';
@@ -87,6 +89,10 @@ export class Parcel extends AuditedEntity implements IParcel {
    */
   @VirtualColumn({ type: 'double precision', query: effectiveAreaSql })
   areaM2!: number;
+
+  /** Read-only geographic location derived from the boundary's unique vertices. */
+  @VirtualColumn({ type: 'json', query: boundaryLocationSql })
+  location!: IPoint;
 
   /** Maintained by trigger `trg_parcels_assign_references`. */
   @Column({

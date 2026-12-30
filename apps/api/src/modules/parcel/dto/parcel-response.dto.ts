@@ -6,6 +6,7 @@ import { BlockResponseDto } from '@/modules/block/dto/block-response.dto';
 import { RegionResponseDto } from '@/modules/region/dto/region-response.dto';
 import { OwnershipWithOwnerResponseDto } from './ownership-with-owner-response.dto';
 import { BoundaryResponseDto } from '@/modules/boundary/dto/boundary-response.dto';
+import { BoundaryLocationResponseDto } from '@/modules/boundary/dto/boundary-location-response.dto';
 
 export class ParcelResponseDto {
   @ApiProperty({ format: 'uuid' }) @Expose() id!: string;
@@ -40,6 +41,14 @@ export class ParcelResponseDto {
   })
   @Expose()
   areaM2!: number;
+
+  @ApiProperty({
+    type: () => BoundaryLocationResponseDto,
+    description: 'Geographic location derived from the unique boundary vertex positions',
+  })
+  @Expose()
+  @Type(() => BoundaryLocationResponseDto)
+  location!: BoundaryLocationResponseDto;
 
   @ApiProperty({
     type: 'number',

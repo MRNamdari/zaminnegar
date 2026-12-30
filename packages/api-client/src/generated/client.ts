@@ -423,6 +423,12 @@ export const BoundarySnapshotResponseDto = z.strictObject({
   d: z.string().describe("SVG path data for the boundary overlay, in snapshot pixels"),
 });
 
+export type BoundaryLocationResponseDto = __TypedOpenapi.Schemas.BoundaryLocationResponseDto;
+export const BoundaryLocationResponseDto = z.strictObject({
+  type: z.literal("Point"),
+  coordinates: z.array(z.number()).min(2).max(2).describe("Geographic location in WGS 84, [longitude, latitude]"),
+});
+
 export type UpdateBoundaryDto = __TypedOpenapi.Schemas.UpdateBoundaryDto;
 export const UpdateBoundaryDto = z
   .strictObject({
@@ -695,6 +701,7 @@ export const ParcelResponseDto = z.strictObject({
   areaM2: z
     .number()
     .describe("Area in square meters: the boundary's manualAreaM2 when set, otherwise its computedAreaM2"),
+  location: BoundaryLocationResponseDto,
   regionOccupancyPct: z.number().min(0).max(100).describe("% of the region this parcel occupies"),
   blockOccupancyPct: z
     .number()
@@ -909,6 +916,7 @@ export const ParcelDetailResponseDto = z.strictObject({
   areaM2: z
     .number()
     .describe("Area in square meters: the boundary's manualAreaM2 when set, otherwise its computedAreaM2"),
+  location: BoundaryLocationResponseDto,
   regionOccupancyPct: z.number().min(0).max(100).describe("% of the region this parcel occupies"),
   blockOccupancyPct: z
     .number()
@@ -1977,6 +1985,16 @@ export const delete_BoundaryController_remove = {
   responses: { 204: z.unknown() },
 };
 
+export type get_BoundaryController_getLocation = __TypedOpenapi.Endpoints.get_BoundaryController_getLocation;
+export const get_BoundaryController_getLocation = {
+  method: z.literal("GET"),
+  path: z.literal("/boundaries/{id}/location"),
+  requestFormat: z.literal("json"),
+  responseFormat: z.literal("json"),
+  parameters: { path: z.strictObject({ id: z.uuid() }) },
+  responses: { 200: BoundaryLocationResponseDto },
+};
+
 export type get_TilesController_getTile = __TypedOpenapi.Endpoints.get_TilesController_getTile;
 export const get_TilesController_getTile = {
   method: z.literal("GET"),
@@ -2982,6 +3000,7 @@ export const EndpointByMethod = {
     "/boundaries": get_BoundaryController_list,
     "/boundaries/{id}/tiles/snapshot": get_BoundaryController_getBoundaryTiles,
     "/boundaries/{id}": get_BoundaryController_get,
+    "/boundaries/{id}/location": get_BoundaryController_getLocation,
     "/tiles/{z}/{x}/{y}": get_TilesController_getTile,
     "/tiles/elevation/{z}/{x}/{y}": get_TilesController_getElevationTile,
     "/map/features": get_MapController_getFeatures,
@@ -3130,6 +3149,7 @@ export const endpointParameterStyles = {
       path: { id: { style: "simple", explode: false, allowReserved: false } },
     },
     "/boundaries/{id}": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
+    "/boundaries/{id}/location": { path: { id: { style: "simple", explode: false, allowReserved: false } } },
     "/tiles/{z}/{x}/{y}": {
       path: {
         y: { style: "simple", explode: false, allowReserved: false },
