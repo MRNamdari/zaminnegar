@@ -59,8 +59,8 @@ export class User extends AuditedEntity {
 
   /**
    * A second Iranian mobile in E.164 form. Optional, and set only once the number has proved ownership: there is no
-   * pending state, the code is keyed by the number itself. Unique together with `phone` (see the `users_check_phones`
-   * trigger): no number is ever held twice, whichever column it is in.
+   * pending state, the code is keyed by the number itself. Owner accounts may store the same number in both phone
+   * fields; the `users_check_phones` trigger still prevents either number from being used by another account.
    */
   @Column({ type: 'varchar', length: 13, name: 'secondary_phone', nullable: true })
   secondaryPhone!: E164Phone | null;

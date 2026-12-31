@@ -43,11 +43,6 @@ export class OwnerAccountService {
       'INVALID_SECOND_PHONE',
       'secondPhoneNumber',
     );
-    if (phone && phone === secondaryPhone)
-      throw badRequest(
-        'SECOND_PHONE_SAME_AS_PHONE',
-        'secondPhoneNumber must differ from phone',
-      );
     const email =
       raw.email === undefined
         ? undefined
@@ -125,14 +120,6 @@ export class OwnerAccountService {
     }
     if (Object.keys(changes).length === 0) return;
 
-    const phone = 'phone' in changes ? changes.phone : user.phone;
-    const secondaryPhone =
-      'secondaryPhone' in changes ? changes.secondaryPhone : user.secondaryPhone;
-    if (phone && phone === secondaryPhone)
-      throw badRequest(
-        'SECOND_PHONE_SAME_AS_PHONE',
-        'secondPhoneNumber must differ from phone',
-      );
     for (const number of [changes.phone, changes.secondaryPhone]) {
       if (number && (await this.users.phoneInUse(number, user.id, manager)))
         throw new PhoneTakenError();
