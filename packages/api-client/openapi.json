@@ -9829,6 +9829,11 @@
             "type": "string",
             "nullable": true
           },
+          "trackingCode": {
+            "type": "string",
+            "pattern": "^[0-9]{8}$",
+            "example": "00482719"
+          },
           "subject": {
             "allOf": [
               {
@@ -9882,6 +9887,7 @@
           "parcelName",
           "ownerId",
           "ownerName",
+          "trackingCode",
           "subject",
           "title",
           "status",
@@ -9923,6 +9929,11 @@
           "ownerName": {
             "type": "string",
             "nullable": true
+          },
+          "trackingCode": {
+            "type": "string",
+            "pattern": "^[0-9]{8}$",
+            "example": "00482719"
           },
           "subject": {
             "allOf": [
@@ -9969,6 +9980,7 @@
           "parcelName",
           "ownerId",
           "ownerName",
+          "trackingCode",
           "subject",
           "title",
           "status",

@@ -18,6 +18,7 @@ export class TicketResponseDto {
   @ApiProperty({ type: String, nullable: true }) parcelName!: string | null;
   @ApiProperty({ format: 'uuid', description: 'The owner record the ticket is for' }) ownerId!: string;
   @ApiProperty({ type: String, nullable: true }) ownerName!: string | null;
+  @ApiProperty({ type: String, pattern: '^[0-9]{8}$', example: '00482719' }) trackingCode!: string;
   @ApiProperty({ enum: TicketSubject, enumName: 'TicketSubject' }) subject!: TicketSubject;
   @ApiProperty({ type: String, required: true }) title!: string;
   @ApiProperty({ enum: TicketStatus, enumName: 'TicketStatus' }) status!: TicketStatus;
@@ -35,6 +36,7 @@ export class TicketResponseDto {
       parcelName: ticket.ownership?.parcel?.name ?? null,
       ownerId: ticket.ownerId,
       ownerName: ticket.ownership?.owner?.name ?? null,
+      trackingCode: ticket.trackingCode,
       subject: ticket.subject,
       title: ticket.title,
       status: ticket.status,

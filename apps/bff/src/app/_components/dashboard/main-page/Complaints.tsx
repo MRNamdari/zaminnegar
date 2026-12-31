@@ -5,6 +5,7 @@ import { formatHistoryDate } from '@/app/util';
 import { useQuery } from '@tanstack/react-query';
 import { FileExclamationPoint } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import TrackingCode from '../../portal/complaints/TrackingCode';
 
 const actionLabels = {
   OPEN: 'باز',
@@ -61,8 +62,11 @@ export function Complaints() {
                     }`}
                   />
 
-                  <div className="px-2 min-h-5.5 flex items-center text-xs font-normal rounded-xl bg-black-fixed text-white">
-                    {ticket.title}
+                  <div className="flex min-w-0 flex-col items-start gap-1">
+                    <div className="max-w-full truncate rounded-xl bg-black-fixed px-2 py-1 text-xs font-normal text-white">
+                      {ticket.title}
+                    </div>
+                    <TrackingCode value={ticket.trackingCode} />
                   </div>
 
                   <p

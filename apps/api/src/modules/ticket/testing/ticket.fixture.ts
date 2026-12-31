@@ -104,7 +104,11 @@ interface Staged {
  * its work finishes: one that throws leaves `state` as it was. Every write has to come with the transaction's
  * manager, and every command has to read the ticket under the lock: the fakes throw otherwise.
  */
-export function world(options: { tickets?: Record<string, unknown>[]; failOn?: 'ticket' | 'message' | 'attach' } = {}) {
+export function world(options: {
+  tickets?: Record<string, unknown>[];
+  failOn?: 'ticket' | 'message' | 'attach';
+  trackingCodeConflictOnce?: boolean;
+} = {}) {
   const state = {
     tickets: new Map<string, Record<string, unknown>>((options.tickets ?? []).map((t) => [t.id as string, { ...t }])),
     messages: [] as Record<string, unknown>[],
@@ -119,6 +123,7 @@ export function world(options: { tickets?: Record<string, unknown>[]; failOn?: '
     return staged;
   };
   let sequence = 0;
+  let shouldConflictOnTrackingCode = options.trackingCodeConflictOnce ?? false;
 
   const dataSource = {
     transaction: async <T>(work: (manager: EntityManager) => Promise<T>): Promise<T> => {
@@ -147,6 +152,12 @@ export function world(options: { tickets?: Record<string, unknown>[]; failOn?: '
       const s = inTx(manager);
       if (options.failOn === 'ticket') throw new Error('database is down');
       log.push('save-ticket');
+      if (shouldConflictOnTrackingCode) {
+        shouldConflictOnTrackingCode = false;
+        throw Object.assign(new Error('duplicate tracking code'), {
+          driverError: { code: '23505', constraint: 'uq_tickets__tracking_code' },
+        });
+      }
       s.tickets.set(entity.id as string, { ...entity });
       return entity;
     },

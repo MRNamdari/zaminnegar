@@ -1009,6 +1009,7 @@ export namespace Schemas {
      */
     ownerId: string;
     ownerName: string | null;
+    trackingCode: string;
     subject: TicketSubject;
     title: string;
     status: TicketStatus;
@@ -1038,6 +1039,7 @@ export namespace Schemas {
      */
     ownerId: string;
     ownerName: string | null;
+    trackingCode: string;
     subject: TicketSubject;
     title: string;
     status: TicketStatus;

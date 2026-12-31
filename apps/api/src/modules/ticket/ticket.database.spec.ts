@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { Client, Pool, type PoolClient } from 'pg';
 import { TicketStatus } from '@/common/enums/ticket-status.enum';
+import { generateTrackingCode } from './utils/tracking-code';
 import { databaseConfig, databaseEnabled, databaseSkipReason, makeIds, seedWorld, tag, uid } from './testing/database.fixture';
 import { canTransition } from './ticket-status.rules';
 
@@ -76,15 +77,25 @@ describe('tickets in the database', { skip: !databaseEnabled && databaseSkipReas
     }
   }
 
-  const newTicket = (c: PoolClient, over: { project?: string; parcel?: string; owner?: string; status?: string; closedAt?: string | null } = {}) =>
+  const newTicket = (
+    c: PoolClient,
+    over: { project?: string; parcel?: string; owner?: string; status?: string; closedAt?: string | null; trackingCode?: string } = {},
+  ) =>
     c
       .query<{ id: string }>(
-        `INSERT INTO tickets (project_id, parcel_id, owner_id, subject, status, closed_at)
-         VALUES ($1, $2, $3, 'TECHNICAL_SUPPORT', $4, $5) RETURNING id`,
-        [over.project ?? project1, over.parcel ?? parcelA, over.owner ?? owner1, over.status ?? 'OPEN', over.closedAt ?? null],
+        `INSERT INTO tickets (project_id, parcel_id, owner_id, subject, status, closed_at, tracking_code)
+         VALUES ($1, $2, $3, 'TECHNICAL_SUPPORT', $4, $5, $6) RETURNING id`,
+        [
+          over.project ?? project1,
+          over.parcel ?? parcelA,
+          over.owner ?? owner1,
+          over.status ?? 'OPEN',
+          over.closedAt ?? null,
+          over.trackingCode ?? generateTrackingCode(),
+        ],
       )
       .then((r) => r.rows[0].id);
-  const ticket = () => acting(ownerUser, (c) => newTicket(c));
+  const ticket = (over?: Parameters<typeof newTicket>[1]) => acting(ownerUser, (c) => newTicket(c, over));
   const message = (c: PoolClient, ticketId: string, sender: string, content = 'hello') =>
     c
       .query<{ id: string }>(`INSERT INTO ticket_messages (ticket_id, sender_id, content) VALUES ($1, $2, $3) RETURNING id`, [
@@ -101,7 +112,12 @@ describe('tickets in the database', { skip: !databaseEnabled && databaseSkipReas
       [ticketId, status],
     );
   const statusOf = (ticketId: string) =>
-    pool.query<{ status: string; closed_at: Date | null }>(`SELECT status, closed_at FROM tickets WHERE id = $1`, [ticketId]).then((r) => r.rows[0]);
+    pool
+      .query<{ status: string; closed_at: Date | null; tracking_code: string }>(
+        `SELECT status, closed_at, tracking_code FROM tickets WHERE id = $1`,
+        [ticketId],
+      )
+      .then((r) => r.rows[0]);
 
   before(async () => {
     pool = new Pool({ ...config, max: 30 });
@@ -117,6 +133,42 @@ describe('tickets in the database', { skip: !databaseEnabled && databaseSkipReas
       const ticketId = await ticket();
       const row = await pool.query(`SELECT status, closed_at, created_by FROM tickets WHERE id = $1`, [ticketId]);
       assert.deepEqual(row.rows[0], { status: 'OPEN', closed_at: null, created_by: ownerUser });
+    });
+
+    it('preserves leading zeroes and rejects concurrent duplicate tracking codes', async () => {
+      let trackingCode = generateTrackingCode();
+      while (!trackingCode.startsWith('0')) trackingCode = generateTrackingCode();
+      const outcomes = await Promise.allSettled([
+        ticket({ trackingCode }),
+        ticket({ trackingCode }),
+      ]);
+      assert.equal(outcomes.filter(({ status }) => status === 'fulfilled').length, 1);
+      const rejected = outcomes.find(({ status }) => status === 'rejected');
+      assert.ok(rejected && rejected.status === 'rejected');
+      assert.equal((rejected.reason as { code?: string }).code, '23505');
+      assert.equal((rejected.reason as { constraint?: string }).constraint, 'uq_tickets__tracking_code');
+
+      const saved = await pool.query<{ tracking_code: string }>(
+        `SELECT tracking_code FROM tickets WHERE tracking_code = $1`,
+        [trackingCode],
+      );
+      assert.equal(saved.rows[0].tracking_code, trackingCode);
+      assert.match(saved.rows[0].tracking_code, /^\d{8}$/);
+    });
+
+    it('rejects tracking codes that are not eight digits', async () => {
+      await rejects(ticket({ trackingCode: 'notdigits' }), {
+        code: '23514',
+        constraint: 'ck_tickets__tracking_code_format',
+      });
+    });
+
+    it('does not allow a tracking code to change after creation', async () => {
+      const ticketId = await ticket();
+      await rejects(
+        pool.query(`UPDATE tickets SET tracking_code = '00482719' WHERE id = $1`, [ticketId]),
+        { detail: 'TICKET_TRACKING_CODE_IMMUTABLE' },
+      );
     });
 
     it("cannot name a project other than the parcel's", async () => {
@@ -149,10 +201,12 @@ describe('tickets in the database', { skip: !databaseEnabled && databaseSkipReas
 
     it('has closed_at exactly when it is CLOSED', async () => {
       const ticketId = await ticket();
+      const { tracking_code: trackingCode } = await statusOf(ticketId);
       await rejects(pool.query(`UPDATE tickets SET closed_at = now() WHERE id = $1`, [ticketId]), { constraint: 'ck_tickets__closed_at_iff_closed' });
       await rejects(pool.query(`UPDATE tickets SET status = 'CLOSED' WHERE id = $1`, [ticketId]), { constraint: 'ck_tickets__closed_at_iff_closed' });
       await acting(staffUser, (c) => setStatus(c, ticketId, 'CLOSED'));
       assert.ok((await statusOf(ticketId)).closed_at instanceof Date);
+      assert.equal((await statusOf(ticketId)).tracking_code, trackingCode);
     });
 
     it('follows exactly the transitions of the TypeScript rules (all 25 pairs)', async () => {

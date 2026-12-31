@@ -10,6 +10,8 @@ import ComplaintsDetailsDocuments from './ComplaintsDetailtsDocuments';
 import { useEffect, useRef, useState } from 'react';
 import { faNum } from '@/app/util';
 import type { TicketAttachmentResponseDto } from '@zaminnegar/api-client';
+import TrackingCode from './TrackingCode';
+import { toast } from 'react-toastify';
 
 type ComplaintAttachmentProps = {
   attachment: TicketAttachmentResponseDto;
@@ -136,6 +138,16 @@ export default function ComplaintsDetails({ id }: { id: string }) {
     if (data) messagesEndRef.current?.scrollIntoView({ block: 'end' });
   }, [data?.items.length]);
 
+  const trackingCode = ticket?.trackingCode;
+  const copy = () => {
+    if(trackingCode) {
+      navigator.clipboard.writeText(trackingCode);
+      toast.success('کد پیگیری کپی شد.');
+    } else {
+      toast.error('کپی کد پیگیری انجام نشد.');
+    }
+  }
+
   return (
     <motion.div
       dir="rtl"
@@ -145,6 +157,21 @@ export default function ComplaintsDetails({ id }: { id: string }) {
     >
       <div className="flex flex-col gap-3">
         <h2 className="font-bold text-2xl">عنوان شکایت: {ticket?.title}</h2>
+        {ticket && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-text/70">کد پیگیری:</span>
+            <button
+              dir="ltr"
+              className="neu neu-surface-surface neu-interactive neu-depth-xs rounded-xl cursor-pointer px-2 py-1 font-mono font-semibold tracking-wider"
+              onClick={(event) => {
+                event.stopPropagation();
+                void copy();
+              }}
+            >
+              {trackingCode}
+          </button>
+          </div>
+        )}
         <p>موضوع: {subject.get(ticket?.subject ?? '')}</p>
       </div>
       <div className="flex flex-col gap-5 pb-25">

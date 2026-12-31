@@ -15,6 +15,11 @@ import { InvalidTicketSubjectError, TicketOwnerRequiredError } from '../errors';
 import { TicketMessageRepository } from '../repositories/ticket-message.repository';
 import { TicketRepository } from '../repositories/ticket.repository';
 import { TicketAttachmentService } from '../services/ticket-attachment.service';
+import {
+  generateTrackingCode,
+  isTrackingCodeUniqueViolation,
+  TRACKING_CODE_MAX_ATTEMPTS,
+} from '../utils/tracking-code';
 import { normalizeMessageContent } from '../utils/message-content';
 import { CreateTicketCommand } from './create-ticket.command';
 
@@ -47,31 +52,43 @@ export class CreateTicketHandler implements ICommandHandler<CreateTicketCommand,
     if (parcel.projectId !== input.projectId) throw new ProjectMismatchError('parcel', parcel.id);
     if (!(await this.ownerships.find(parcel.id, owner.id))) throw new OwnershipNotFoundError(parcel.id, owner.id);
 
-    return this.dataSource.transaction(async (manager) => {
-      const documents = await this.attachments.resolve(
-        actor,
-        { projectId: parcel.projectId, parcelId: parcel.id, ownerId: owner.id },
-        true,
-        input.documentIds ?? [],
-        manager,
-      );
-      const ticket = await this.tickets.save(
-        this.tickets.build({
-          projectId: parcel.projectId,
-          parcelId: parcel.id,
-          ownerId: owner.id,
-          subject: input.subject,
-          title: input.title,
-          status: TicketStatus.OPEN,
-          closedAt: null,
-        }),
-        manager,
-      );
-      const message = await this.messages.save(this.messages.build({ ticketId: ticket.id, senderId: actor.user.id, content }), manager);
-      message.attachments = await this.messages.attach(message.id, documents, manager);
-      message.fromOwner = true;
-      ticket.messages = [message];
-      return ticket;
-    });
+    for (let attempt = 1; attempt <= TRACKING_CODE_MAX_ATTEMPTS; attempt++) {
+      try {
+        return await this.dataSource.transaction(async (manager) => {
+          const documents = await this.attachments.resolve(
+            actor,
+            { projectId: parcel.projectId, parcelId: parcel.id, ownerId: owner.id },
+            true,
+            input.documentIds ?? [],
+            manager,
+          );
+          const ticket = await this.tickets.save(
+            this.tickets.build({
+              projectId: parcel.projectId,
+              parcelId: parcel.id,
+              ownerId: owner.id,
+              subject: input.subject,
+              title: input.title,
+              status: TicketStatus.OPEN,
+              closedAt: null,
+              trackingCode: generateTrackingCode(),
+            }),
+            manager,
+          );
+          const message = await this.messages.save(this.messages.build({ ticketId: ticket.id, senderId: actor.user.id, content }), manager);
+          message.attachments = await this.messages.attach(message.id, documents, manager);
+          message.fromOwner = true;
+          ticket.messages = [message];
+          return ticket;
+        });
+      } catch (error) {
+        if (!isTrackingCodeUniqueViolation(error)) throw error;
+        if (attempt === TRACKING_CODE_MAX_ATTEMPTS) {
+          throw new Error('Unable to allocate a unique ticket tracking code after repeated collisions', { cause: error });
+        }
+      }
+    }
+
+    throw new Error('Unable to allocate a unique ticket tracking code');
   }
 }

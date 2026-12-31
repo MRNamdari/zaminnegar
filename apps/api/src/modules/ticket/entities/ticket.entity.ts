@@ -26,7 +26,9 @@ import { TicketMessage } from './ticket-message.entity';
 @Index('ix_tickets__status_updated_at', ['status', 'updatedAt'])
 @Index('ix_tickets__project_id_parcel_id', ['projectId', 'parcelId'])
 @Index('ix_tickets__created_by', ['createdById'])
+@Index('uq_tickets__tracking_code', ['trackingCode'], { unique: true })
 @Check('ck_tickets__closed_at_iff_closed', `("status" = 'CLOSED') = ("closed_at" IS NOT NULL)`)
+@Check('ck_tickets__tracking_code_format', `"tracking_code" ~ '^[0-9]{8}$'`)
 export class Ticket extends AuditedEntity {
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'pk_tickets' })
   id!: string;
@@ -41,6 +43,9 @@ export class Ticket extends AuditedEntity {
   /** The owner record (`owners.id`) the ticket is for, not the user account. */
   @Column({ type: 'uuid', name: 'owner_id' })
   ownerId!: string;
+
+  @Column({ type: 'varchar', name: 'tracking_code' })
+  trackingCode!: string;
 
   @Column({ type: 'enum', enum: TicketSubject, enumName: 'ticket_subject' })
   subject!: TicketSubject;

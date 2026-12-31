@@ -8,6 +8,8 @@ import {
 } from '../../dashboard/table/Table';
 import Link from 'next/link';
 import type { TicketResponseDto, TicketStatus } from '@zaminnegar/api-client';
+import TrackingCode from './TrackingCode';
+import { toast } from 'react-toastify';
 
 const statusConfig: Record<
   TicketStatus,
@@ -56,6 +58,34 @@ export default function ComplaintsTable({data} : {data: TicketResponseDto[]}) {
           <code>{row.original.title ?? 'عنوان شکایت'}</code>
         </Link>
       )
+    },
+    {
+      accessorKey: 'trackingCode',
+      header: 'کد پیگیری',
+      cell: ({ row }) => {
+        const trackingCode = row.original.trackingCode;
+        const copy = () => {
+          if(trackingCode) {
+            navigator.clipboard.writeText(trackingCode);
+            toast.success('کد پیگیری کپی شد.');
+          } else {
+            toast.error('کپی کد پیگیری انجام نشد.');
+          }
+        }
+
+        return(
+          <button
+            dir="ltr"
+            className="neu neu-surface-surface neu-interactive rounded-xl cursor-pointer px-2 py-1 font-mono font-semibold tracking-wider"
+            onClick={(event) => {
+              event.stopPropagation();
+              void copy();
+            }}
+            >
+              {trackingCode}
+          </button>
+        )
+      },
     },
     {
       accessorKey: 'subject',

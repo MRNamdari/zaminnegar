@@ -38,6 +38,7 @@ describe('CreateTicketHandler', () => {
 
     assert.equal(ticket.status, TicketStatus.OPEN);
     assert.equal(ticket.closedAt, null);
+    assert.match(ticket.trackingCode, /^\d{8}$/);
     assert.deepEqual([ticket.projectId, ticket.parcelId, ticket.ownerId, ticket.subject], [P1, PARCEL, OWNER.id, TicketSubject.TECHNICAL_SUPPORT]);
     assert.equal(ticket.messages?.length, 1);
     assert.equal(ticket.messages?.[0].content, 'The map does not show my parcel');
@@ -46,6 +47,16 @@ describe('CreateTicketHandler', () => {
     assert.equal(w.state.tickets.size, 1);
     assert.equal(w.state.messages.length, 1);
     assert.deepEqual(w.log, ['begin', 'save-ticket', 'save-message', 'commit']);
+  });
+
+  it('retries the whole create transaction when another ticket already has the generated code', async () => {
+    const w = world({ trackingCodeConflictOnce: true });
+    const ticket = await handler(w).execute(new CreateTicketCommand(ownerPrincipal, input()));
+
+    assert.match(ticket.trackingCode, /^\d{8}$/);
+    assert.equal(w.state.tickets.size, 1);
+    assert.equal(w.state.messages.length, 1);
+    assert.deepEqual(w.log, ['begin', 'save-ticket', 'rollback', 'begin', 'save-ticket', 'save-message', 'commit']);
   });
 
   it('takes the owner and the sender from the caller, whatever the request says', async () => {
